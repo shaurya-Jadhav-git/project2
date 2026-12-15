@@ -1,0 +1,764 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="sv-pill mb-2"><i class="bi bi-speedometer2"></i> <span data-i18n="dash_pill">Personal Accessibility Hub</span></span>
+        <h1 class="sv-section-title text-white mb-0" data-i18n="dash_title">User Dashboard</h1>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% if current_user %}
+          <button type="button" id="logoutBtn" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-box-arrow-right me-1"></i><span data-i18n="dash_logout">Log Out</span>
+          </button>
+        {% else %}
+          <a href="/auth" class="btn btn-sv-primary btn-sm">
+            <i class="bi bi-person-plus-fill me-1"></i><span data-i18n="dash_sync_btn">Login / Create Account to Sync</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if not current_user %}
+    <div class="alert alert-info d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+      <div data-i18n="dash_guest_banner">
+        Guest Mode Active: Showing local browser progress and history. Sign in or create a free account to save your profile and progress permanently.
+      </div>
+      <a href="/auth" class="btn btn-sm btn-primary flex-shrink-0" data-i18n="dash_guest_cta">Sign In / Sign Up</a>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+      <!-- Left Column: Profile & Settings -->
+      <div class="col-lg-4">
+        <!-- User Profile Card -->
+        <div class="sv-card p-4 mb-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="sv-brand-mark" style="width: 54px; height: 54px; font-size: 1.4rem;">
+              <i class="bi bi-person-fill"></i>
+            </div>
+            <div>
+              <h2 class="h4 fw-bold text-white mb-0" id="dashUserName" {% if not current_user %}data-i18n="dash_guest_name"{% endif %}>
+                {{ current_user.full_name if current_user else "Guest Explorer" }}
+              </h2>
+              <div class="small sv-text-muted" id="dashUserEmail" {% if not current_user %}data-i18n="dash_guest_sub"{% endif %}>
+                {{ current_user.email if current_user else "Local browser session" }}
+              </div>
+              <span class="badge text-bg-info mt-1" id="dashUserRole">
+                {{ (current_user.role if current_user else "learner") | replace("_", " ") | title }}
+              </span>
+            </div>
+          </div>
+
+          <form id="profileSettingsForm" class="d-grid gap-3">
+            <div>
+              <label for="profName" class="form-label small sv-text-muted" data-i18n="dash_name_lbl">Full Name</label>
+              <input type="text" id="profName" class="form-control form-control-sm sv-input"
+                     value="{{ current_user.full_name if current_user else 'Guest Explorer' }}"
+                     {% if not current_user %}disabled{% endif %}>
+            </div>
+            <div>
+              <label for="profRole" class="form-label small sv-text-muted" data-i18n="dash_role_lbl">Communication Profile</label>
+              <select id="profRole" class="form-select form-select-sm sv-select" {% if not current_user %}disabled{% endif %}>
+                {% set r = current_user.role if current_user else 'learner' %}
+                <option value="deaf" {% if r == 'deaf' %}selected{% endif %} data-i18n="role_deaf">Deaf</option>
+                <option value="hard_of_hearing" {% if r == 'hard_of_hearing' %}selected{% endif %} data-i18n="role_hoh">Hard of Hearing</option>
+                <option value="speech_impaired" {% if r == 'speech_impaired' %}selected{% endif %} data-i18n="role_speech">Speech Impaired</option>
+                <option value="hearing" {% if r == 'hearing' %}selected{% endif %} data-i18n="role_hearing">Hearing Ally</option>
+                <option value="learner" {% if r == 'learner' %}selected{% endif %} data-i18n="role_learner">Sign Language Learner</option>
+              </select>
+            </div>
+
+            <hr class="border-secondary border-opacity-25 my-1">
+            <h3 class="h6 fw-bold text-white mb-0"><i class="bi bi-sliders me-2 text-info"></i><span data-i18n="dash_settings_title">Accessibility &amp; Voice Settings</span></h3>
+
+            <div>
+              <label for="dashAvatarSelect" class="form-label small sv-text-muted" data-i18n="dash_avatar_lbl">Preferred Signing Avatar</label>
+              <select id="dashAvatarSelect" class="form-select form-select-sm sv-select">
+                {% set av = current_user.avatar_style if current_user and current_user.avatar_style else 'cyber' %}
+                <option value="cyber" {% if av == 'cyber' %}selected{% endif %} data-i18n="avatar_cyber">Cyber Blue Avatar</option>
+                <option value="aurora" {% if av == 'aurora' %}selected{% endif %} data-i18n="avatar_aurora">Aurora Violet Avatar</option>
+                <option value="sunny" {% if av == 'sunny' %}selected{% endif %} data-i18n="avatar_sunny">Golden Amber Avatar</option>
+                <option value="classic" {% if av == 'classic' %}selected{% endif %} data-i18n="avatar_classic">Classic Emerald Avatar</option>
+              </select>
+            </div>
+            <div>
+              <label for="dashVoiceSelect" class="form-label small sv-text-muted" data-i18n="dash_voice_lbl">Preferred AI Voice</label>
+              <select id="dashVoiceSelect" class="form-select form-select-sm sv-select" data-voice-select></select>
+            </div>
+            <div>
+              <label for="dashVoiceRate" class="form-label small sv-text-muted">
+                <span data-i18n="dash_speed_lbl">Speech Speed:</span> <span id="dashRateLabel" class="text-info fw-bold">{{ current_user.speech_rate if current_user else 1.0 }}x</span>
+              </label>
+              <input id="dashVoiceRate" type="range" class="form-range" min="0.6" max="1.5" step="0.1"
+                     value="{{ current_user.speech_rate if current_user else 1.0 }}" data-voice-rate data-label-target="dashRateLabel">
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="dashHighContrast"
+                     {% if current_user and current_user.high_contrast %}checked{% endif %}>
+              <label class="form-check-label small text-white" for="dashHighContrast" data-i18n="dash_hc_lbl">High-Contrast Accessibility Theme</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="dashAutoSpeak"
+                     {% if not current_user or current_user.auto_speak %}checked{% endif %}>
+              <label class="form-check-label small text-white" for="dashAutoSpeak" data-i18n="dash_autospeak_lbl">Auto-Speak Translated Signs</label>
+            </div>
+            {% if current_user %}
+            <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-info border-opacity-25">
+              <div class="form-check form-switch mb-1">
+                <input class="form-check-input" type="checkbox" id="dashConsentCheck"
+                       {% if current_user.ai_improvement_consent %}checked{% endif %}>
+                <label class="form-check-label small fw-semibold text-white" for="dashConsentCheck" data-i18n="dash_consent_lbl">Allow Anonymized Chat Improvement Review</label>
+              </div>
+              <p class="small sv-text-muted mb-0" style="font-size: 0.72rem;" data-i18n="dash_consent_desc">
+                Off by default. Personal details (emails, passwords, names, phones) are stripped before any reviewer scoring, and nothing changes without admin approval.
+              </p>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-sv-primary btn-sm">
+              <i class="bi bi-check2-circle me-1"></i><span data-i18n="dash_save_settings">Save Settings</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Favourite Signs -->
+        <div class="sv-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold text-white mb-0"><i class="bi bi-star-fill text-warning me-2"></i><span data-i18n="dash_fav_title">Favourite Signs</span></h2>
+            <a href="/learning" class="small" data-i18n="dash_manage">Manage &rarr;</a>
+          </div>
+          <div id="dashFavoritesList" class="d-flex flex-wrap gap-2">
+            <span class="small sv-text-muted" data-i18n="dash_fav_empty">No favourite signs saved yet.</span>
+          </div>
+        </div>
+      </div>
+
+        <!-- Right Column: AI Token Wallet, AI Assistant, Learning Progress & History -->
+      <div class="col-lg-8">
+        <!-- AI Token Balance & Free Features Notice -->
+        <div class="sv-card p-4 mb-4" id="dashTokenCard" aria-labelledby="dashTokenHeading">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 id="dashTokenHeading" class="h5 fw-bold text-white mb-0">
+                <i class="bi bi-coin text-warning me-2" aria-hidden="true"></i><span data-i18n="dash_tok_title">AI Token Balance</span>
+              </h2>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="small sv-text-muted" data-i18n="dash_tok_remaining">Available Tokens</span>
+              <span id="dashTokenBalanceBadge" class="badge rounded-pill text-bg-info fs-6 px-3 py-2" aria-live="polite">
+                {{ "--" if not current_user else "…" }}
+              </span>
+            </div>
+          </div>
+
+          <div id="dashTokenOutAlert" class="alert alert-warning d-none mb-3" role="status" aria-live="assertive" data-i18n="dash_tok_empty_alert">
+            Out of AI tokens or daily limit reached. Sign lessons, pictograms, and emergency phrases remain free and continue working without AI.
+          </div>
+
+          {% if current_user %}
+          <div class="row g-2 mb-3 small">
+            <div class="col-12 col-sm-4">
+              <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-info border-opacity-25">
+                <span class="sv-text-muted" data-i18n="dash_tok_free_lbl">Daily Free:</span>
+                <strong id="dashTokenDailyFree" class="text-white ms-1">-</strong>
+              </div>
+            </div>
+            <div class="col-12 col-sm-4">
+              <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-info border-opacity-25">
+                <span class="sv-text-muted" data-i18n="dash_tok_user_cap_lbl">Your Daily Limit:</span>
+                <strong id="dashTokenUserUsage" class="text-white ms-1">-</strong>
+              </div>
+            </div>
+            <div class="col-12 col-sm-4">
+              <div class="p-2 rounded-3 bg-dark bg-opacity-50 border border-info border-opacity-25">
+                <span class="sv-text-muted" data-i18n="dash_tok_global_cap_lbl">Global Cap:</span>
+                <strong id="dashTokenGlobalUsage" class="text-white ms-1">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="small fw-semibold text-white mb-2" data-i18n="dash_tok_ledger_title">Recent Token Activity</div>
+            <div id="dashTokenLedgerList" class="d-grid gap-1 small sv-text-muted">
+              <span data-i18n="dash_tok_ledger_empty">No token activity yet.</span>
+            </div>
+          </div>
+
+          {% if current_user.is_admin %}
+          <hr class="border-secondary border-opacity-25">
+          <div id="dashAdminTokenPanel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <h3 class="h6 fw-bold text-info mb-0"><i class="bi bi-shield-check me-1" aria-hidden="true"></i><span data-i18n="dash_tok_admin_title">Admin Token Controls</span></h3>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="/admin/signs" id="dashAdminSignReviewLink" class="btn btn-sm btn-outline-info">
+                  <i class="bi bi-person-badge me-1" aria-hidden="true"></i><span data-i18n="admin_sign_review_link">Sign Verification Review</span>
+                </a>
+                <a href="/admin/improvements" id="dashAdminImprovementsLink" class="btn btn-sm btn-outline-warning">
+                  <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i><span data-i18n="admin_imp_link">Improvement Queue &amp; Evals</span>
+                </a>
+              </div>
+            </div>
+            <form id="adminTokenForm" class="row g-2 align-items-end">
+              <div class="col-12 col-md-4">
+                <label for="adminTokenEmail" class="form-label small sv-text-muted" data-i18n="dash_tok_admin_email">User Email</label>
+                <input type="email" id="adminTokenEmail" class="form-control form-control-sm sv-input" placeholder="user@example.com" required>
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="adminTokenAmount" class="form-label small sv-text-muted" data-i18n="dash_tok_admin_amt">Tokens</label>
+                <input type="number" id="adminTokenAmount" class="form-control form-control-sm sv-input" min="1" max="100000" value="25" required>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="adminTokenReason" class="form-label small sv-text-muted" data-i18n="dash_tok_admin_reason">Reason</label>
+                <input type="text" id="adminTokenReason" class="form-control form-control-sm sv-input" maxlength="200" placeholder="Support grant">
+              </div>
+              <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="button" id="adminGrantBtn" class="btn btn-sm btn-sv-primary flex-grow-1" data-i18n="dash_tok_grant_btn">Grant Tokens</button>
+                <button type="button" id="adminRevokeBtn" class="btn btn-sm btn-outline-warning flex-grow-1" data-i18n="dash_tok_revoke_btn">Revoke Tokens</button>
+              </div>
+            </form>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="small sv-text-muted mb-3" data-i18n="dash_tok_guest_note">
+            Sign lessons, pictograms, and emergency phrases are free without signing in. Log in to receive your free daily AI token allowance.
+          </p>
+          {% endif %}
+
+          <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+            <span class="small text-light" data-i18n="dash_tok_free_note">
+              Sign lessons, pictograms, and emergency phrases stay 100% free and work offline without AI.
+            </span>
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+              <a href="/learning" class="btn btn-sm btn-sv-outline" data-i18n="dash_tok_open_learn">Open Learning Mode</a>
+              <a href="/pictograms" class="btn btn-sm btn-sv-outline" data-i18n="dash_tok_open_picto">Open Emergency Pictograms</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Sign & App Help Assistant -->
+        <div class="sv-card p-4 mb-4" id="dashAiAssistantCard" aria-labelledby="dashAiHeading">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div>
+              <h2 id="dashAiHeading" class="h5 fw-bold text-white mb-0">
+                <i class="bi bi-stars text-info me-2" aria-hidden="true"></i><span data-i18n="dash_ai_title">AI Sign &amp; App Help Assistant</span>
+              </h2>
+              <p class="small sv-text-muted mb-0" data-i18n="dash_ai_sub">Grounded in SILENT VOICE's verified sign database and help docs.</p>
+            </div>
+          </div>
+          {% if current_user %}
+          <form id="dashAiForm" class="mb-3">
+            <label for="aiQueryInput" class="form-label small sv-text-muted" data-i18n="dash_ai_input_lbl">Ask about a sign, lesson, pictogram, or feature</label>
+            <div class="input-group">
+              <input type="text" id="aiQueryInput" class="form-control sv-input" maxlength="500"
+                     data-i18n-placeholder="dash_ai_input_ph"
+                     placeholder="e.g. How do I sign THANK YOU, or how does offline mode work?" required>
+              <button type="submit" id="aiAskBtn" class="btn btn-sv-primary">
+                <i class="bi bi-send-fill me-1" aria-hidden="true"></i><span data-i18n="dash_ai_ask_btn">Ask AI</span>
+              </button>
+            </div>
+          </form>
+          <div id="aiAnswerBox" class="sv-output-box mb-2" style="min-height: 82px;" aria-live="polite">
+            <span class="small sv-text-muted" data-i18n="dash_ai_sub">Grounded in SILENT VOICE's verified sign database and help docs.</span>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div id="aiMetaBar" class="small sv-text-muted"></div>
+            <div class="d-flex flex-wrap gap-1 align-items-center">
+              <button type="button" id="dashAiFeedbackUpBtn" class="btn btn-sm btn-outline-success py-0 px-2" aria-label="Thumbs up answer">
+                <i class="bi bi-hand-thumbs-up" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="dashAiFeedbackDownBtn" class="btn btn-sm btn-outline-warning py-0 px-2" aria-label="Thumbs down answer">
+                <i class="bi bi-hand-thumbs-down" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="dashAiFeedbackWrongBtn" class="btn btn-sm btn-outline-danger py-0 px-2" data-i18n="fb_wrong_sign_btn">
+                This sign is wrong
+              </button>
+              <button type="button" id="aiSpeakBtn" class="btn btn-sm btn-sv-outline" disabled>
+                <i class="bi bi-volume-up me-1" aria-hidden="true"></i><span data-i18n="dash_ai_speak_btn">Speak Answer</span>
+              </button>
+            </div>
+          </div>
+          {% else %}
+          <p class="small sv-text-muted mb-0" data-i18n="dash_ai_login_prompt">
+            Log in to ask the AI Sign Assistant (sign lessons and pictograms are always free).
+          </p>
+          {% endif %}
+        </div>
+
+        <!-- Learning Progress -->
+        <div class="sv-card p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold text-white mb-0"><i class="bi bi-graph-up-arrow text-info me-2"></i><span data-i18n="dash_progress_title">Learning Progress</span></h2>
+            <a href="/learning" class="btn btn-sm btn-sv-outline" data-i18n="dash_continue">Continue Learning</a>
+          </div>
+          <div class="row g-3 mb-4" id="dashProgressBars"></div>
+
+          <h3 class="h6 fw-bold text-white mb-2" data-i18n="dash_recent_title">Recently Learned Signs</h3>
+          <div id="dashRecentSigns" class="d-flex flex-wrap gap-2">
+            <span class="small sv-text-muted" data-i18n="dash_recent_empty">Practice signs in Learning Mode to track mastery here.</span>
+          </div>
+        </div>
+
+        <!-- Translation History -->
+        <div class="sv-card p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold text-white mb-0"><i class="bi bi-clock-history text-info me-2"></i><span data-i18n="dash_history_title">Translation History</span></h2>
+            <button type="button" id="clearAllHistoryBtn" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash3 me-1"></i><span data-i18n="dash_clear_all">Clear All</span>
+            </button>
+          </div>
+          <div id="dashHistoryList" class="d-grid gap-2">
+            <div class="small sv-text-muted" data-i18n="dash_history_empty">No translations logged yet. Try the Live Translator or Quick Pictograms!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SV_SIGNS_PAYLOAD = {{ signs_payload | tojson }};
+  window.SV_IS_AUTHENTICATED = {{ 'true' if current_user else 'false' }};
+  window.SV_USER_SETTINGS = {{ {
+    "preferred_voice": current_user.preferred_voice if current_user else "",
+    "speech_rate": current_user.speech_rate if current_user else 1.0,
+    "speech_pitch": current_user.speech_pitch if current_user else 1.0,
+    "auto_speak": current_user.auto_speak if current_user else True
+  } | tojson }};
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const t = (k) => (window.SVI18n ? window.SVI18n.t(k) : k);
+    const payload = window.SV_SIGNS_PAYLOAD || { alphabets: [], numbers: [], words: [] };
+    const isAuth = window.SV_IS_AUTHENTICATED;
+    const userSettings = window.SV_USER_SETTINGS || {};
+
+    if (isAuth) {
+      const voiceSelect = document.getElementById("dashVoiceSelect");
+      const voiceRate = document.getElementById("dashVoiceRate");
+      const rateLabel = document.getElementById("dashRateLabel");
+      const preferredVoice = userSettings.preferred_voice || "";
+      const speechRate = Number(userSettings.speech_rate) || 1.0;
+
+      if (voiceSelect) voiceSelect.value = preferredVoice;
+      if (voiceRate) voiceRate.value = speechRate;
+      if (rateLabel) rateLabel.textContent = `${speechRate.toFixed(1)}x`;
+
+      window.SVVoiceAssistant.selectedVoiceName = preferredVoice;
+      window.SVVoiceAssistant.rate = speechRate;
+      window.SVVoiceAssistant.pitch = Number(userSettings.speech_pitch) || 1.0;
+      document.getElementById("dashAutoSpeak").checked = Boolean(userSettings.auto_speak);
+    }
+
+    document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+      await window.SVFetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    });
+
+    const avatarSelect = document.getElementById("dashAvatarSelect");
+    if (!isAuth && avatarSelect) {
+      const gs = window.SVStorage.getGuestSettings();
+      if (gs.avatar_style) avatarSelect.value = gs.avatar_style;
+    }
+    avatarSelect?.addEventListener("change", () => {
+      window.SVApplyAvatarStyle?.(avatarSelect.value);
+    });
+
+    const hcToggle = document.getElementById("dashHighContrast");
+    if (!isAuth) {
+      const gs = window.SVStorage.getGuestSettings();
+      if (hcToggle) hcToggle.checked = Boolean(gs.high_contrast);
+    }
+    hcToggle?.addEventListener("change", () => {
+      document.body.classList.toggle("high-contrast", hcToggle.checked);
+    });
+
+    document.getElementById("profileSettingsForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const settings = {
+        preferred_voice: document.getElementById("dashVoiceSelect")?.value || "",
+        speech_rate: parseFloat(document.getElementById("dashVoiceRate")?.value || "1.0"),
+        high_contrast: Boolean(hcToggle?.checked),
+        auto_speak: Boolean(document.getElementById("dashAutoSpeak")?.checked),
+        avatar_style: avatarSelect?.value || "cyber",
+        ai_improvement_consent: Boolean(document.getElementById("dashConsentCheck")?.checked),
+      };
+      window.SVStorage.saveGuestSettings(settings);
+      window.SVApplyAvatarStyle?.(settings.avatar_style);
+      window.SVVoiceAssistant.selectedVoiceName = settings.preferred_voice;
+      window.SVVoiceAssistant.rate = settings.speech_rate;
+
+      if (isAuth) {
+        const res = await window.SVFetch("/api/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...settings,
+            full_name: document.getElementById("profName")?.value || "",
+            role: document.getElementById("profRole")?.value || "learner",
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById("dashUserName").textContent = data.user.full_name;
+          document.getElementById("dashUserRole").textContent = data.user.role.replace(/_/g, " ");
+          window.SVToast(t("msg_settings_saved_acct"), "success");
+          return;
+        }
+      }
+      window.SVToast(t("msg_settings_saved_local"), "success");
+    });
+
+    let cachedHistory = [];
+    let cachedProgress = [];
+    let cachedFavorites = [];
+
+    async function loadDashboardData() {
+      let history = [];
+      let progressList = [];
+      let favorites = [];
+
+      if (isAuth) {
+        const [hRes, pRes, fRes] = await Promise.all([
+          fetch("/api/history"),
+          fetch("/api/learning/progress"),
+          fetch("/api/favorites"),
+        ]);
+        if (hRes.ok) history = (await hRes.json()).history || [];
+        if (pRes.ok) progressList = (await pRes.json()).progress || [];
+        if (fRes.ok) favorites = (await fRes.json()).favorites || [];
+      } else {
+        try {
+          history = JSON.parse(localStorage.getItem("sv_guest_history") || "[]");
+          progressList = Object.values(JSON.parse(localStorage.getItem("sv_guest_progress") || "{}"));
+          favorites = JSON.parse(localStorage.getItem("sv_guest_favorites") || "[]");
+        } catch {}
+      }
+
+      cachedHistory = history;
+      cachedProgress = progressList;
+      cachedFavorites = favorites;
+      renderAll();
+    }
+
+    function renderAll() {
+      renderProgress(cachedProgress);
+      renderFavorites(cachedFavorites);
+      renderHistory(cachedHistory);
+    }
+
+    function renderProgress(progressList) {
+      const doneSet = new Set(progressList.filter((p) => p.completed).map((p) => p.sign_key));
+      const cats = [
+        { name: t("dash_cat_alpha"), total: payload.alphabets.length, done: payload.alphabets.filter((s) => doneSet.has(s.key)).length, color: "bg-info" },
+        { name: t("dash_cat_num"), total: payload.numbers.length, done: payload.numbers.filter((s) => doneSet.has(s.key)).length, color: "bg-primary" },
+        { name: t("dash_cat_words"), total: payload.words.length, done: payload.words.filter((s) => doneSet.has(s.key)).length, color: "bg-success" },
+      ];
+      document.getElementById("dashProgressBars").innerHTML = cats
+        .map((c) => {
+          const pct = Math.round((c.done / Math.max(1, c.total)) * 100);
+          return `
+            <div class="col-md-4">
+              <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold text-white">${window.SVEscapeHtml(c.name)}</span>
+                  <span class="text-info fw-bold">${c.done}/${c.total}</span>
+                </div>
+                <div class="progress bg-dark" style="height: 8px;">
+                  <div class="progress-bar ${c.color}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const recentEl = document.getElementById("dashRecentSigns");
+      if (!progressList.length) {
+        recentEl.innerHTML = `<span class="small sv-text-muted">${window.SVEscapeHtml(t("dash_recent_empty"))}</span>`;
+      } else {
+        recentEl.innerHTML = progressList.slice(0, 12).map((p) => `
+          <span class="badge rounded-pill ${p.completed ? "text-bg-success" : "text-bg-secondary"} px-3 py-2">
+            ${window.SVEscapeHtml(p.sign_key)} · ${p.mastery_score || 0}%
+          </span>
+        `).join(" ");
+      }
+    }
+
+    function renderFavorites(favorites) {
+      const el = document.getElementById("dashFavoritesList");
+      if (!favorites.length) {
+        el.innerHTML = `<span class="small sv-text-muted">${window.SVEscapeHtml(t("dash_fav_empty"))}</span>`;
+        return;
+      }
+      el.innerHTML = favorites.map((f) => `
+        <button type="button" class="btn btn-sm btn-outline-warning rounded-pill sv-fav-speak" data-word="${window.SVEscapeHtml(f.sign_key)}">
+          <i class="bi bi-star-fill me-1"></i>${window.SVEscapeHtml(f.sign_key)} <i class="bi bi-volume-up ms-1"></i>
+        </button>
+      `).join("");
+
+      el.querySelectorAll(".sv-fav-speak").forEach((btn) => {
+        btn.addEventListener("click", () => window.SVVoiceAssistant.speak(btn.dataset.word));
+      });
+    }
+
+    function renderHistory(history) {
+      const el = document.getElementById("dashHistoryList");
+      if (!history.length) {
+        el.innerHTML = `<div class="small sv-text-muted">${window.SVEscapeHtml(t("dash_history_empty"))}</div>`;
+        return;
+      }
+      el.innerHTML = history.slice(0, 20).map((item) => {
+        const badge =
+          item.direction === "sign_to_speech"
+            ? '<span class="badge text-bg-info">Sign &rarr; Speech</span>'
+            : item.direction === "speech_to_sign"
+            ? '<span class="badge text-bg-primary">Speech &rarr; Sign</span>'
+            : '<span class="badge text-bg-secondary">Pictogram</span>';
+
+        return `
+          <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 d-flex justify-content-between align-items-center gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                ${badge}
+                <span class="small sv-text-muted">${window.SVEscapeHtml((item.created_at || "").slice(0, 16).replace("T", " "))}</span>
+              </div>
+              <div class="fw-semibold text-white">${window.SVEscapeHtml(item.translated_text)}</div>
+              <div class="small sv-text-muted">${window.SVEscapeHtml(t("dash_input_lbl"))} ${window.SVEscapeHtml(item.source_text)}</div>
+            </div>
+            <div class="d-flex gap-2 flex-shrink-0">
+              <button type="button" class="btn btn-sm btn-sv-outline sv-hist-speak" data-text="${window.SVEscapeHtml(item.translated_text)}" title="Speak">
+                <i class="bi bi-volume-up"></i>
+              </button>
+              ${isAuth ? `<button type="button" class="btn btn-sm btn-outline-danger sv-hist-del" data-id="${item.id}" title="Delete"><i class="bi bi-trash"></i></button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el.querySelectorAll(".sv-hist-speak").forEach((btn) => {
+        btn.addEventListener("click", () => window.SVVoiceAssistant.speak(btn.dataset.text));
+      });
+      el.querySelectorAll(".sv-hist-del").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await window.SVFetch(`/api/history/${btn.dataset.id}`, { method: "DELETE" });
+          loadDashboardData();
+        });
+      });
+    }
+
+    document.getElementById("clearAllHistoryBtn")?.addEventListener("click", async () => {
+      localStorage.removeItem("sv_guest_history");
+      if (isAuth) await window.SVFetch("/api/history", { method: "DELETE" });
+      loadDashboardData();
+      window.SVToast(t("msg_history_cleared"), "info");
+    });
+
+    window.SVI18n && window.SVI18n.onChange(() => renderAll());
+    await loadDashboardData();
+
+    // ---------------------------------------------------------
+    // AI TOKEN BALANCE, ADMIN GRANT/REVOKE & AI ASSISTANT
+    // ---------------------------------------------------------
+    const tokBadge = document.getElementById("dashTokenBalanceBadge");
+    const tokAlert = document.getElementById("dashTokenOutAlert");
+    const tokDailyFree = document.getElementById("dashTokenDailyFree");
+    const tokUserUsage = document.getElementById("dashTokenUserUsage");
+    const tokGlobalUsage = document.getElementById("dashTokenGlobalUsage");
+    const tokLedgerList = document.getElementById("dashTokenLedgerList");
+
+    let forceTokenOutAlert = false;
+
+    function updateTokenDisplay(summary) {
+      if (!summary || !tokBadge) return;
+      tokBadge.textContent = String(summary.balance);
+      const out =
+        forceTokenOutAlert ||
+        summary.balance <= 5 ||
+        summary.user_daily_remaining <= 0 ||
+        summary.global_daily_remaining <= 0;
+      tokBadge.className = `badge rounded-pill ${out ? "text-bg-warning" : "text-bg-info"} fs-6 px-3 py-2`;
+      if (tokAlert) tokAlert.classList.toggle("d-none", !out);
+      if (Number(summary.balance) <= 5) {
+        window.SVEmitCompanionEvent?.("low_tokens", { balance: summary.balance });
+      }
+      if (tokDailyFree) tokDailyFree.textContent = String(summary.daily_free_allowance);
+      if (tokUserUsage) tokUserUsage.textContent = `${summary.user_daily_spent}/${summary.user_daily_cap}`;
+      if (tokGlobalUsage) tokGlobalUsage.textContent = `${summary.global_daily_spent}/${summary.global_daily_cap}`;
+    }
+
+    async function loadTokenWallet() {
+      if (!isAuth) return;
+      try {
+        const [bRes, hRes] = await Promise.all([
+          fetch("/api/tokens/balance"),
+          fetch("/api/tokens/history?limit=6"),
+        ]);
+        if (bRes.ok) {
+          updateTokenDisplay(await bRes.json());
+        }
+        if (hRes.ok && tokLedgerList) {
+          const hist = await hRes.json();
+          const entries = hist.ledger || [];
+          if (!entries.length) {
+            tokLedgerList.innerHTML = `<span data-i18n="dash_tok_ledger_empty">${window.SVEscapeHtml(t("dash_tok_ledger_empty"))}</span>`;
+          } else {
+            tokLedgerList.innerHTML = entries
+              .map((row) => {
+                const sign = row.delta > 0 ? `+${row.delta}` : String(row.delta);
+                const cls = row.delta >= 0 ? "text-success" : "text-info";
+                return `<div class="d-flex justify-content-between border-bottom border-secondary border-opacity-25 pb-1">
+                  <span>${window.SVEscapeHtml(row.entry_type)} · ${window.SVEscapeHtml(row.note || "")}</span>
+                  <span class="${cls} fw-bold">${window.SVEscapeHtml(sign)} (${row.balance_after})</span>
+                </div>`;
+              })
+              .join("");
+          }
+        }
+      } catch {}
+    }
+
+    async function submitAdminTokenAction(endpoint) {
+      const email = (document.getElementById("adminTokenEmail")?.value || "").trim();
+      const amount = parseInt(document.getElementById("adminTokenAmount")?.value || "0", 10);
+      const reason = (document.getElementById("adminTokenReason")?.value || "").trim();
+      const res = await window.SVFetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, amount, reason }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        window.SVToast(data.error || "Token action failed.", "danger");
+        return;
+      }
+      forceTokenOutAlert = false;
+      window.SVToast(`Updated balance: ${data.balance}`, "success");
+      await loadTokenWallet();
+    }
+
+    document.getElementById("adminGrantBtn")?.addEventListener("click", () => submitAdminTokenAction("/api/tokens/grant"));
+    document.getElementById("adminRevokeBtn")?.addEventListener("click", () => submitAdminTokenAction("/api/tokens/revoke"));
+
+    const aiForm = document.getElementById("dashAiForm");
+    const aiInput = document.getElementById("aiQueryInput");
+    const aiAskBtn = document.getElementById("aiAskBtn");
+    const aiAnswerBox = document.getElementById("aiAnswerBox");
+    const aiMetaBar = document.getElementById("aiMetaBar");
+    const aiSpeakBtn = document.getElementById("aiSpeakBtn");
+    let lastAiAnswer = "";
+
+    aiSpeakBtn?.addEventListener("click", () => {
+      if (lastAiAnswer) window.SVVoiceAssistant.speak(lastAiAnswer);
+    });
+
+    function submitDashFeedback(rating) {
+      window.SVSubmitFeedback?.({
+        targetType: "assistant_reply",
+        rating,
+        targetRef: "dashboard_ai",
+        sourceText: lastAiAnswer || aiInput?.value || "",
+      });
+    }
+    document.getElementById("dashAiFeedbackUpBtn")?.addEventListener("click", () => submitDashFeedback("up"));
+    document.getElementById("dashAiFeedbackDownBtn")?.addEventListener("click", () => submitDashFeedback("down"));
+    document.getElementById("dashAiFeedbackWrongBtn")?.addEventListener("click", () => submitDashFeedback("wrong_sign"));
+
+    aiForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const query = (aiInput?.value || "").trim();
+      if (!query || !aiAnswerBox) return;
+      if (aiAskBtn) aiAskBtn.disabled = true;
+      if (aiSpeakBtn) aiSpeakBtn.disabled = true;
+      aiAnswerBox.textContent = t("dash_ai_thinking");
+      if (aiMetaBar) aiMetaBar.textContent = "";
+
+      try {
+        const res = await window.SVFetch("/api/ai/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query }),
+        });
+
+        if (!res.ok) {
+          let errMsg = t("dash_tok_empty_alert");
+          try {
+            const errData = await res.json();
+            if (res.status === 402 || res.status === 429) {
+              forceTokenOutAlert = true;
+              errMsg = t("dash_tok_empty_alert");
+              tokAlert?.classList.remove("d-none");
+            } else if (errData.error) {
+              errMsg = errData.error;
+            }
+          } catch {}
+          aiAnswerBox.textContent = errMsg;
+          await loadTokenWallet();
+          return;
+        }
+        forceTokenOutAlert = false;
+
+        if (res.body && res.body.getReader) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let streamed = "";
+          aiAnswerBox.textContent = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const ln of lines) {
+              if (!ln.startsWith("data:")) continue;
+              try {
+                const evt = JSON.parse(ln.slice(5).trim());
+                if (evt.event === "chunk") {
+                  streamed += evt.text;
+                  aiAnswerBox.textContent = streamed;
+                } else if (evt.event === "replace") {
+                  streamed = evt.text;
+                  aiAnswerBox.textContent = streamed;
+                } else if (evt.event === "error") {
+                  aiAnswerBox.textContent = evt.error || t("dash_ai_offline_err");
+                } else if (evt.event === "done") {
+                  lastAiAnswer = evt.answer || streamed;
+                  aiAnswerBox.textContent = lastAiAnswer;
+                  if (aiSpeakBtn) aiSpeakBtn.disabled = !lastAiAnswer;
+                  if (aiMetaBar) {
+                    aiMetaBar.textContent = `${evt.model_used} · -${evt.usage_tokens} tokens · ${(evt.sources || []).join(", ")}`;
+                  }
+                }
+              } catch {}
+            }
+          }
+        } else {
+          const fallbackRes = await window.SVFetch("/api/ai/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query }),
+          });
+          const data = await fallbackRes.json();
+          lastAiAnswer = data.answer || data.error || "";
+          aiAnswerBox.textContent = lastAiAnswer;
+          if (aiSpeakBtn) aiSpeakBtn.disabled = !lastAiAnswer;
+        }
+        await loadTokenWallet();
+      } catch {
+        aiAnswerBox.textContent = t("dash_ai_offline_err");
+      } finally {
+        if (aiAskBtn) aiAskBtn.disabled = false;
+      }
+    });
+
+    await loadTokenWallet();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,79 @@
+const CACHE_NAME = "silent-voice-v16";
+const OFFLINE_ASSETS = [
+  "/",
+  "/pictograms",
+  "/learning",
+  "/video-studio",
+  "/about",
+  "/features",
+  "/contact",
+  "/offline",
+  "/manifest.json",
+  "/static/css/styles.css",
+  "/static/js/app.js",
+  "/static/js/i18n.js",
+  "/static/js/animations3d.js",
+  "/static/js/voice-assistant.js",
+  "/static/js/sign-svg.js",
+  "/static/js/sign-planner.js",
+  "/static/js/sign-avatar.js",
+  "/static/js/pictograms.js",
+  "/static/js/video-studio.js",
+  "/static/data/assistant_rules.json",
+  "/static/js/assistant.js",
+  "/static/icons/icon-192.png",
+  "/static/icons/icon-512.png"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(OFFLINE_ASSETS).catch(() => {});
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (url.pathname.startsWith("/api/")) {
+    return;
+  }
+
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (
+          response &&
+          response.status === 200 &&
+          url.origin === self.location.origin &&
+          url.pathname !== "/dashboard" &&
+          url.pathname !== "/auth"
+        ) {
+          const cloned = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, cloned));
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === "navigate") {
+          return (await caches.match("/pictograms")) || (await caches.match("/offline"));
+        }
+        return new Response("Offline", { status: 503, statusText: "Offline" });
+      })
+  );
+});

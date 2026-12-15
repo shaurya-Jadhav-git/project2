@@ -1,0 +1,663 @@
+{
+  "version": 1,
+  "page_summaries": {
+    "home": {
+      "sign_key": "HELLO",
+      "en": "Preview the 3D signing avatar here or launch Translator, Lessons, and Video Studio.",
+      "hi": "यहाँ 3D संकेत अवतार देखें या अनुवादक, पाठ और वीडियो स्टूडियो खोलें।",
+      "mr": "येथे 3D संकेत अवतार पहा किंवा अनुवादक, धडे व व्हिडिओ स्टुडिओ उघडा."
+    },
+    "translator": {
+      "sign_key": "HELLO",
+      "en": "Use your webcam for Sign-to-Speech or type/speak words for 3D signing.",
+      "hi": "साइन-टू-स्पीच के लिए कैमरा चलाएँ या 3D संकेत हेतु बोलें या लिखें।",
+      "mr": "साइन-टू-स्पीचसाठी कॅमेरा सुरू करा किंवा 3D संकेतासाठी बोला किंवा लिहा."
+    },
+    "learning": {
+      "sign_key": "EDUCATION",
+      "en": "Practice free lessons, A–Z, and 0–9 signs with 3D demos and webcam checks.",
+      "hi": "बिना टोकन के मुफ्त पाठ, A–Z और 0–9 संकेत 3D डेमो व कैमरे से सीखें।",
+      "mr": "मोफत धडे, A–Z आणि 0–9 संकेत 3D डेमो व कॅमेऱ्यासह सराव करा."
+    },
+    "pictograms": {
+      "sign_key": "EMERGENCY",
+      "en": "Tap large emergency or daily phrase cards to display and speak offline.",
+      "hi": "बड़े आपातकालीन व दैनिक कार्ड दबाकर ऑफ़लाइन दिखाएँ और बुलवाएँ।",
+      "mr": "मोठ्या आपत्कालीन व दैनंदिन कार्डवर टॅप करून ऑफलाइन दाखवा व बोला."
+    },
+    "video_studio": {
+      "sign_key": "PLEASE",
+      "en": "Request a short script, confirm tokens, and record WebM/MP4 sign videos.",
+      "hi": "छोटी स्क्रिप्ट चुनें, टोकन पुष्टि करें और WebM/MP4 वीडियो रिकॉर्ड करें।",
+      "mr": "लहान स्क्रिप्ट मागवा, टोकन निश्चित करा आणि WebM/MP4 व्हिडिओ रेकॉर्ड करा."
+    },
+    "dashboard": {
+      "sign_key": "GOOD",
+      "en": "Choose your avatar style, voice, high-contrast theme, tokens, and history.",
+      "hi": "यहाँ अवतार शैली, आवाज़, हाई-कंट्रास्ट, टोकन और इतिहास प्रबंधित करें।",
+      "mr": "येथे अवतार शैली, आवाज, हाय-कंट्रास्ट, टोकन व इतिहास व्यवस्थापित करा."
+    },
+    "contact": {
+      "sign_key": "THANK YOU",
+      "en": "Send feedback, accessibility suggestions, or support questions to our team.",
+      "hi": "टीम को सुझाव, सुगम्यता फीडबैक या सहायता संदेश भेजें।",
+      "mr": "टीमला अभिप्राय, सुलभता सूचना किंवा मदतीचा संदेश पाठवा."
+    },
+    "auth": {
+      "sign_key": "HELLO",
+      "en": "Sign in or create a free account to sync progress, avatar, and daily tokens.",
+      "hi": "प्रगति, अवतार और दैनिक टोकन सहेजने के लिए लॉगिन या साइन अप करें।",
+      "mr": "प्रगती, अवतार आणि दैनंदिन टोकन जतन करण्यासाठी लॉगिन किंवा साइन अप करा."
+    },
+    "features": {
+      "sign_key": "GOOD",
+      "en": "Compare real-time sign recognition, speech-to-sign, and offline tools.",
+      "hi": "साइन पहचान, स्पीच-टू-साइन और ऑफ़लाइन टूल्स की विशेषताएँ देखें।",
+      "mr": "साइन ओळख, स्पीच-टू-साइन आणि ऑफलाइन साधनांची वैशिष्ट्ये पहा."
+    },
+    "about": {
+      "sign_key": "HELP",
+      "en": "Learn how Silent Voice protects camera privacy and builds honest sign tools.",
+      "hi": "जानें कि Silent Voice कैमरा गोपनीयता और सटीक संकेत कैसे सुरक्षित रखता है।",
+      "mr": "Silent Voice कॅमेरा गोपनीयता व अचूक संकेत कसे जपतो ते वाचा."
+    },
+    "offline": {
+      "sign_key": "STOP",
+      "en": "You are viewing cached offline access; pictograms and fixed tips work locally.",
+      "hi": "आप ऑफ़लाइन कैश पेज पर हैं; चित्रसंकेत और नियम ऑफ़लाइन काम करते हैं।",
+      "mr": "तुम्ही ऑफलाइन कॅश पेजवर आहात; चित्रसंकेत व नियम ऑफलाइन चालतात."
+    },
+    "admin_signs": {
+      "sign_key": "YES",
+      "en": "Inspect signs from four 3D angles and record human verification sign-off.",
+      "hi": "चार 3D कोणों से संकेतों की जाँच कर मानव सत्यापन दर्ज करें।",
+      "mr": "चार 3D कोनांतून संकेत तपासून मानवी पडताळणी नोंदवा."
+    }
+  },
+  "walkthroughs": {
+    "learn_first_sign": {
+      "id": "learn_first_sign",
+      "page": "learning",
+      "title": {
+        "en": "Guide: Practice a Sign",
+        "hi": "गाइड: एक संकेत अभ्यास",
+        "mr": "मार्गदर्शक: संकेताचा सराव"
+      },
+      "steps": [
+        {
+          "id": "nav_learning",
+          "page": "any_except:learning",
+          "selector": "a.nav-link[href='/learning'], a.btn[href='/learning'], .navbar-toggler",
+          "sign_key": "EDUCATION",
+          "caption": {
+            "en": "Step 1: Open Learning Mode to start a free lesson.",
+            "hi": "चरण 1: मुफ्त पाठ शुरू करने के लिए लर्निंग मोड खोलें।",
+            "mr": "पायरी 1: मोफत धडा सुरू करण्यासाठी लर्निंग मोड उघडा."
+          },
+          "wait_for": { "event": "navigate", "page": "learning" }
+        },
+        {
+          "id": "pick_lesson_sign",
+          "page": "learning",
+          "selector": "[data-lesson-id='lesson-1'] .sv-practice-btn, .sv-practice-btn",
+          "sign_key": "HELLO",
+          "caption": {
+            "en": "Step 2: Tap this lesson sign to see the 3D demo and hand guide.",
+            "hi": "चरण 2: 3D डेमो और गाइड देखने के लिए इस पाठ संकेत पर टैप करें।",
+            "mr": "पायरी 2: 3D डेमो आणि मार्गदर्शक पाहण्यासाठी या संकेतावर टॅप करा."
+          },
+          "wait_for": { "event": "click" }
+        },
+        {
+          "id": "mark_practiced",
+          "page": "learning",
+          "selector": "#practiceMarkDoneBtn, #practiceStartCamBtn",
+          "sign_key": "YES",
+          "caption": {
+            "en": "Step 3: Try the practice camera or click Mark Sign as Practiced when done.",
+            "hi": "चरण 3: अभ्यास कैमरा चलाएँ या पूरा होने पर अभ्यासित चिह्नित करें दबाएँ।",
+            "mr": "पायरी 3: सराव कॅमेरा वापरा किंवा पूर्ण झाल्यावर सराव पूर्ण चिन्हांकित करा."
+          },
+          "wait_for": { "event": "click" }
+        }
+      ],
+      "complete": {
+        "sign_key": "THANK YOU",
+        "en": "Walkthrough done! Great work practicing your sign.",
+        "hi": "गाइड पूरा हुआ! आपका संकेत अभ्यास बहुत बढ़िया रहा।",
+        "mr": "मार्गदर्शन पूर्ण झाले! संकेताचा सराव छान झाला."
+      }
+    },
+    "translator_speech_to_sign": {
+      "id": "translator_speech_to_sign",
+      "page": "translator",
+      "title": {
+        "en": "Guide: Text to 3D Sign",
+        "hi": "गाइड: टेक्स्ट से 3D संकेत",
+        "mr": "मार्गदर्शक: मजकूर ते 3D संकेत"
+      },
+      "steps": [
+        {
+          "id": "nav_trans",
+          "page": "any_except:translator",
+          "selector": "a.nav-link[href='/translator']",
+          "sign_key": "HELLO",
+          "caption": {
+            "en": "Step 1: Open the Live Translator page.",
+            "hi": "चरण 1: लाइव अनुवादक पेज खोलें।",
+            "mr": "पायरी 1: लाइव्ह अनुवादक पान उघडा."
+          },
+          "wait_for": { "event": "navigate", "page": "translator" }
+        },
+        {
+          "id": "type_phrase",
+          "page": "translator",
+          "selector": "#speechTextInput",
+          "sign_key": "PLEASE",
+          "caption": {
+            "en": "Step 2: Type a word like Hello or Thank You in this box.",
+            "hi": "चरण 2: इस बॉक्स में Hello या Thank You जैसा शब्द लिखें।",
+            "mr": "पायरी 2: या बॉक्समध्ये Hello किंवा Thank You सारखा शब्द टाइप करा."
+          },
+          "wait_for": { "event": "input", "min_length": 2 }
+        },
+        {
+          "id": "click_sign",
+          "page": "translator",
+          "selector": "#translateTextToSignBtn",
+          "sign_key": "YES",
+          "caption": {
+            "en": "Step 3: Click Convert to Sign Language to watch the avatar sign it.",
+            "hi": "चरण 3: अवतार को संकेत करते देखने के लिए सांकेतिक भाषा में बदलें दबाएँ।",
+            "mr": "पायरी 3: अवतारावर संकेत पाहण्यासाठी सांकेतिक भाषेत रूपांतरित करा दाबा."
+          },
+          "wait_for": { "event": "click" }
+        }
+      ],
+      "complete": {
+        "sign_key": "GOOD",
+        "en": "Done! You can also switch between ASL and ISL above.",
+        "hi": "पूरा हुआ! आप ऊपर ASL और ISL भी बदल सकते हैं।",
+        "mr": "पूर्ण झाले! तुम्ही वरून ASL आणि ISL देखील बदलू शकता."
+      }
+    },
+    "emergency_picto": {
+      "id": "emergency_picto",
+      "page": "pictograms",
+      "title": {
+        "en": "Guide: Quick Pictograms",
+        "hi": "गाइड: त्वरित चित्रसंकेत",
+        "mr": "मार्गदर्शक: त्वरित चित्रसंकेत"
+      },
+      "steps": [
+        {
+          "id": "nav_picto",
+          "page": "any_except:pictograms",
+          "selector": "a[href='/pictograms']",
+          "sign_key": "EMERGENCY",
+          "caption": {
+            "en": "Step 1: Open Quick Pictograms for instant offline help cards.",
+            "hi": "चरण 1: तुरंत ऑफ़लाइन मदद कार्ड के लिए चित्रसंकेत खोलें।",
+            "mr": "पायरी 1: त्वरित ऑफलाइन मदत कार्डसाठी चित्रसंकेत उघडा."
+          },
+          "wait_for": { "event": "navigate", "page": "pictograms" }
+        },
+        {
+          "id": "tap_help_card",
+          "page": "pictograms",
+          "selector": "[data-picto-id='help'], [data-picto-id='emergency'], [data-picto-card]",
+          "sign_key": "HELP",
+          "caption": {
+            "en": "Step 2: Tap any pictogram card to show and speak the message.",
+            "hi": "चरण 2: संदेश दिखाने और सुनने के लिए किसी कार्ड पर टैप करें।",
+            "mr": "पायरी 2: संदेश दाखवण्यासाठी व ऐकण्यासाठी कोणत्याही कार्डवर टॅप करा."
+          },
+          "wait_for": { "event": "click" }
+        },
+        {
+          "id": "repeat_speech",
+          "page": "pictograms",
+          "selector": "#pictogramRepeatBtn",
+          "sign_key": "PLEASE",
+          "caption": {
+            "en": "Step 3: Use Repeat Speech anytime to play the phrase again.",
+            "hi": "चरण 3: वाक्य फिर से सुनने के लिए दोबारा बोलें दबाएँ।",
+            "mr": "पायरी 3: वाक्य पुन्हा ऐकण्यासाठी पुन्हा बोला बटण दाबा."
+          },
+          "wait_for": { "event": "click" }
+        }
+      ],
+      "complete": {
+        "sign_key": "GOOD",
+        "en": "All done! Pictograms stay available even without internet.",
+        "hi": "पूरा हुआ! चित्रसंकेत बिना इंटरनेट भी उपलब्ध रहते हैं।",
+        "mr": "पूर्ण झाले! चित्रसंकेत इंटरनेटशिवायही उपलब्ध राहतात."
+      }
+    },
+    "video_studio_create": {
+      "id": "video_studio_create",
+      "page": "video_studio",
+      "title": {
+        "en": "Guide: Create Sign Video",
+        "hi": "गाइड: संकेत वीडियो बनाएँ",
+        "mr": "मार्गदर्शक: संकेत व्हिडिओ बनवा"
+      },
+      "steps": [
+        {
+          "id": "nav_vs",
+          "page": "any_except:video_studio",
+          "selector": "a.nav-link[href='/video-studio']",
+          "sign_key": "PLEASE",
+          "caption": {
+            "en": "Step 1: Open Video Studio to draft and record a sign video.",
+            "hi": "चरण 1: संकेत वीडियो बनाने के लिए वीडियो स्टूडियो खोलें।",
+            "mr": "पायरी 1: संकेत व्हिडिओ तयार करण्यासाठी व्हिडिओ स्टुडिओ उघडा."
+          },
+          "wait_for": { "event": "navigate", "page": "video_studio" }
+        },
+        {
+          "id": "enter_vs_script",
+          "page": "video_studio",
+          "selector": "#vsScriptEditor, #vsPromptInput",
+          "sign_key": "WATER",
+          "caption": {
+            "en": "Step 2: Type a short sign script or prompt here first.",
+            "hi": "चरण 2: यहाँ पहले एक छोटी स्क्रिप्ट या अनुरोध लिखें।",
+            "mr": "पायरी 2: येथे आधी एक लहान स्क्रिप्ट किंवा विनंती लिहा."
+          },
+          "wait_for": { "event": "input", "min_length": 2 }
+        },
+        {
+          "id": "preview_vs_signs",
+          "page": "video_studio",
+          "selector": "#vsPlanScriptBtn",
+          "sign_key": "YES",
+          "caption": {
+            "en": "Step 3: Click Preview Signs to inspect planned and unverified signs.",
+            "hi": "चरण 3: नियोजित और असत्यापित संकेत देखने के लिए संकेत पूर्वावलोकन दबाएँ।",
+            "mr": "पायरी 3: नियोजित व अपडताळलेले संकेत तपासण्यासाठी संकेत पहा दाबा."
+          },
+          "wait_for": { "event": "click" }
+        }
+      ],
+      "complete": {
+        "sign_key": "THANK YOU",
+        "en": "Ready! Click Render & Record Video when you want to export.",
+        "hi": "तैयार! डाउनलोड करने के लिए वीडियो रेंडर और रिकॉर्ड करें दबाएँ।",
+        "mr": "तयार! डाउनलोड करण्यासाठी व्हिडिओ रेंडर व रेकॉर्ड करा दाबा."
+      }
+    }
+  },
+  "event_tips": {
+    "camera_blocked": {
+      "id": "camera_blocked",
+      "priority": "problem",
+      "sign_key": "STOP",
+      "caption": {
+        "en": "Camera is blocked. Allow camera permission in browser settings or switch to typing.",
+        "hi": "कैमरा ब्लॉक है। ब्राउज़र में कैमरा अनुमति दें या टाइप करके संकेत देखें।",
+        "mr": "कॅमेरा ब्लॉक आहे. ब्राउझरमध्ये कॅमेरा परवानगी द्या किंवा टाइप करून पहा."
+      },
+      "action": {
+        "type": "focus_selector",
+        "selector": "#speechTextInput, #practiceMarkDoneBtn, #startCameraBtn",
+        "fallback_page": "translator",
+        "label": {
+          "en": "Use Text Mode",
+          "hi": "टेक्स्ट मोड खोलें",
+          "mr": "मजकूर मोड वापरा"
+        }
+      }
+    },
+    "mic_blocked": {
+      "id": "mic_blocked",
+      "priority": "problem",
+      "sign_key": "NO",
+      "caption": {
+        "en": "Microphone is blocked. Allow mic permission in browser or type your phrase.",
+        "hi": "माइक ब्लॉक है। ब्राउज़र में माइक्रोफ़ोन अनुमति दें या वाक्य टाइप करें।",
+        "mr": "मायक्रोफोन ब्लॉक आहे. ब्राउझर परवानगी द्या किंवा वाक्य टाइप करा."
+      },
+      "action": {
+        "type": "focus_selector",
+        "selector": "#speechTextInput, #vsPromptInput",
+        "label": {
+          "en": "Type Phrase",
+          "hi": "वाक्य टाइप करें",
+          "mr": "वाक्य टाइप करा"
+        }
+      }
+    },
+    "no_hand_detected": {
+      "id": "no_hand_detected",
+      "priority": "advisory",
+      "sign_key": "HELLO",
+      "caption": {
+        "en": "No hand detected yet. Hold one hand centered in front of the camera.",
+        "hi": "हाथ दिखाई नहीं दे रहा। एक हाथ को कैमरे के सामने बीच में रखें।",
+        "mr": "हात दिसत नाही. एक हात कॅमेऱ्यासमोर मधोमध धरा."
+      },
+      "action": {
+        "type": "start_walkthrough",
+        "walkthrough_id": "learn_first_sign",
+        "label": {
+          "en": "Open Guide",
+          "hi": "गाइड देखें",
+          "mr": "मार्गदर्शक पहा"
+        }
+      }
+    },
+    "poor_lighting": {
+      "id": "poor_lighting",
+      "priority": "problem",
+      "sign_key": "STOP",
+      "caption": {
+        "en": "Lighting looks dark. Move toward a brighter light so your fingers are clear.",
+        "hi": "रोशनी कम है। साफ़ पहचान के लिए उजाले वाली जगह पर जाएँ।",
+        "mr": "प्रकाश कमी आहे. बोटे स्पष्ट दिसण्यासाठी उजेडात जा."
+      },
+      "action": {
+        "type": "focus_selector",
+        "selector": "#vocabModeSelect, #practiceMarkDoneBtn",
+        "label": {
+          "en": "Check Setup",
+          "hi": "सेटिंग जाँचें",
+          "mr": "सेटअप तपासा"
+        }
+      }
+    },
+    "repeated_failed_signs": {
+      "id": "repeated_failed_signs",
+      "priority": "advisory",
+      "sign_key": "HELP",
+      "caption": {
+        "en": "Sign didn't match yet. Try Slow-Mo view and hold your handshape steady.",
+        "hi": "संकेत मेल नहीं खाया। स्लो-मो देखें और हाथ की मुद्रा स्थिर रखें।",
+        "mr": "संकेत जुळला नाही. स्लो-मो पहा आणि हाताची मुद्रा स्थिर ठेवा."
+      },
+      "action": {
+        "type": "trigger_slowmo_or_learn",
+        "label": {
+          "en": "Watch Slow-Mo",
+          "hi": "स्लो-मो देखें",
+          "mr": "स्लो-मो पहा"
+        }
+      }
+    },
+    "not_signed_in": {
+      "id": "not_signed_in",
+      "priority": "advisory",
+      "sign_key": "HELLO",
+      "caption": {
+        "en": "Sign in to save your avatar, learning progress, and daily free AI tokens.",
+        "hi": "अपना अवतार, प्रगति और मुफ्त AI टोकन सहेजने के लिए लॉगिन करें।",
+        "mr": "तुमचा अवतार, प्रगती आणि मोफत AI टोकन जतन करण्यासाठी लॉगिन करा."
+      },
+      "action": {
+        "type": "open_page",
+        "page": "auth",
+        "label": {
+          "en": "Sign In / Up",
+          "hi": "लॉगिन करें",
+          "mr": "लॉगिन करा"
+        }
+      }
+    },
+    "unsaved_translation": {
+      "id": "unsaved_translation",
+      "priority": "advisory",
+      "sign_key": "PLEASE",
+      "caption": {
+        "en": "You have an unsaved translation. Tap Save to keep it in your history.",
+        "hi": "आपका अनुवाद अभी सहेजा नहीं गया है। इतिहास में सहेजने के लिए सेव दबाएँ।",
+        "mr": "तुमचा अनुवाद जतन केलेला नाही. इतिहासात जतन करण्यासाठी सेव्ह दाबा."
+      },
+      "action": {
+        "type": "click_selector",
+        "selector": "#saveSignHistoryBtn",
+        "label": {
+          "en": "Save Now",
+          "hi": "अभी सहेजें",
+          "mr": "आत्ता जतन करा"
+        }
+      }
+    },
+    "offline": {
+      "id": "offline",
+      "priority": "problem",
+      "sign_key": "STOP",
+      "caption": {
+        "en": "You are offline. Emergency pictograms, lessons, and fixed sign rules still work.",
+        "hi": "आप ऑफ़लाइन हैं। आपातकालीन चित्रसंकेत, पाठ और नियम बिना इंटरनेट चलते हैं।",
+        "mr": "तुम्ही ऑफलाइन आहात. आपत्कालीन चित्रसंकेत, धडे व नियम इंटरनेटशिवाय चालतात."
+      },
+      "action": {
+        "type": "open_page",
+        "page": "pictograms",
+        "label": {
+          "en": "Open Pictograms",
+          "hi": "चित्रसंकेत खोलें",
+          "mr": "चित्रसंकेत उघडा"
+        }
+      }
+    },
+    "low_tokens": {
+      "id": "low_tokens",
+      "priority": "advisory",
+      "sign_key": "HELP",
+      "caption": {
+        "en": "AI tokens are running low. Sign lessons, pictograms, and tips remain 100% free.",
+        "hi": "AI टोकन कम हो रहे हैं। संकेत पाठ, चित्रसंकेत और गाइड हमेशा मुफ्त हैं।",
+        "mr": "AI टोकन कमी होत आहेत. संकेत धडे, चित्रसंकेत व मार्गदर्शक पूर्णपणे मोफत आहेत."
+      },
+      "action": {
+        "type": "open_page",
+        "page": "learning",
+        "label": {
+          "en": "Free Lessons",
+          "hi": "मुफ्त पाठ",
+          "mr": "मोफत धडे"
+        }
+      }
+    },
+    "unfinished_lesson": {
+      "id": "unfinished_lesson",
+      "priority": "advisory",
+      "sign_key": "EDUCATION",
+      "caption": {
+        "en": "You have an unfinished lesson in progress. Pick up right where you stopped.",
+        "hi": "आपका एक पाठ अभी अधूरा है। वहीं से फिर से अभ्यास जारी रखें।",
+        "mr": "तुमचा एक धडा अपूर्ण आहे. जिथे थांबलात तिथून पुन्हा सुरू करा."
+      },
+      "action": {
+        "type": "start_lesson_or_open",
+        "lesson_id": "lesson-1",
+        "label": {
+          "en": "Continue Lesson",
+          "hi": "पाठ जारी रखें",
+          "mr": "धडा सुरू ठेवा"
+        }
+      }
+    },
+    "user_stuck": {
+      "id": "user_stuck",
+      "priority": "advisory",
+      "sign_key": "HELP",
+      "caption": {
+        "en": "Do you need help? Start a quick walkthrough or ask using tap choices.",
+        "hi": "क्या आपको मदद चाहिए? तुरंत गाइड शुरू करें या विकल्प चुनें।",
+        "mr": "तुम्हाला मदत हवी आहे का? झटपट मार्गदर्शक सुरू करा किंवा पर्याय निवडा."
+      },
+      "action": {
+        "type": "start_walkthrough",
+        "walkthrough_id": "auto",
+        "label": {
+          "en": "Yes, Guide Me",
+          "hi": "हाँ, मदद करें",
+          "mr": "होय, मदत करा"
+        }
+      }
+    }
+  },
+  "sign_reply_map": {
+    "1": {
+      "intent": "confirm_or_next",
+      "sign_key": "1",
+      "en": "Camera saw sign '1': Confirmed action / next step.",
+      "hi": "कैमरे ने संकेत '1' पहचाना: पुष्टि की गई।",
+      "mr": "कॅमेऱ्याने संकेत '1' ओळखला: पुष्टी झाली."
+    },
+    "2": {
+      "intent": "start_walkthrough",
+      "sign_key": "2",
+      "en": "Camera saw sign '2': Starting guided walkthrough.",
+      "hi": "कैमरे ने संकेत '2' पहचाना: गाइड शुरू कर रहे हैं।",
+      "mr": "कॅमेऱ्याने संकेत '2' ओळखला: मार्गदर्शक सुरू करत आहोत."
+    },
+    "3": {
+      "intent": "repeat_step",
+      "sign_key": "3",
+      "en": "Camera saw sign '3': Repeating current guidance.",
+      "hi": "कैमरे ने संकेत '3' पहचाना: वर्तमान संकेत दोहराया गया।",
+      "mr": "कॅमेऱ्याने संकेत '3' ओळखला: सध्याचे मार्गदर्शन पुन्हा दाखवत आहोत."
+    },
+    "4": {
+      "intent": "skip_step",
+      "sign_key": "4",
+      "en": "Camera saw sign '4': Moving to next choice / step.",
+      "hi": "कैमरे ने संकेत '4' पहचाना: अगले चरण पर जा रहे हैं।",
+      "mr": "कॅमेऱ्याने संकेत '4' ओळखला: पुढच्या पायरीवर जात आहोत."
+    },
+    "5": {
+      "intent": "stop_or_quiet",
+      "sign_key": "5",
+      "en": "Camera saw sign '5' (open hand): Paused guide.",
+      "hi": "कैमरे ने संकेत '5' पहचाना: गाइड रोका गया।",
+      "mr": "कॅमेऱ्याने संकेत '5' ओळखला: मार्गदर्शक थांबवले."
+    },
+    "S": {
+      "intent": "dismiss_tip",
+      "sign_key": "S",
+      "en": "Camera saw sign 'S': Dismissing current tip.",
+      "hi": "कैमरे ने संकेत 'S' पहचाना: सुझाव बंद किया गया।",
+      "mr": "कॅमेऱ्याने संकेत 'S' ओळखला: सूचना बंद केली."
+    },
+    "V": {
+      "intent": "start_walkthrough",
+      "sign_key": "V",
+      "en": "Camera saw sign 'V': Starting step-by-step guide.",
+      "hi": "कैमरे ने संकेत 'V' पहचाना: गाइड शुरू कर रहे हैं।",
+      "mr": "कॅमेऱ्याने संकेत 'V' ओळखला: मार्गदर्शक सुरू करत आहोत."
+    },
+    "L": {
+      "intent": "open_learning",
+      "sign_key": "L",
+      "en": "Camera saw sign 'L': Opening Learning Mode.",
+      "hi": "कैमरे ने संकेत 'L' पहचाना: लर्निंग मोड खोल रहे हैं।",
+      "mr": "कॅमेऱ्याने संकेत 'L' ओळखला: लर्निंग मोड उघडत आहोत."
+    },
+    "W": {
+      "intent": "show_sign_and_speak",
+      "sign_key": "WATER",
+      "en": "Camera saw sign 'W': Tap thumb near chin for WATER.",
+      "hi": "कैमरे ने संकेत 'W' पहचाना: WATER के लिए ठुड्डी के पास स्पर्श करें।",
+      "mr": "कॅमेऱ्याने संकेत 'W' ओळखला: WATER साठी हनुवटीजवळ स्पर्श करा."
+    },
+    "LOVE": {
+      "intent": "confirm_or_next",
+      "sign_key": "LOVE",
+      "en": "Camera saw 'LOVE': Confirmed! Continuing guide.",
+      "hi": "कैमरे ने 'LOVE' पहचाना: पुष्टि हुई!",
+      "mr": "कॅमेऱ्याने 'LOVE' ओळखला: पुष्टी झाली!"
+    },
+    "YES": {
+      "intent": "confirm_or_next",
+      "sign_key": "YES",
+      "en": "Confirmed by your YES sign! Moving forward.",
+      "hi": "आपके YES संकेत की पुष्टि हुई! आगे बढ़ रहे हैं।",
+      "mr": "तुमच्या YES संकेताने पुष्टी झाली! पुढे जात आहोत."
+    },
+    "NO": {
+      "intent": "dismiss_tip",
+      "sign_key": "NO",
+      "en": "Understood (NO). Dismissing that prompt.",
+      "hi": "समझ गया (NO)। सुझाव बंद किया गया।",
+      "mr": "समजले (NO). सूचना बंद केली आहे."
+    },
+    "HELP": {
+      "intent": "start_walkthrough",
+      "sign_key": "HELP",
+      "en": "I saw your HELP sign! Starting a step-by-step guide.",
+      "hi": "आपका HELP संकेत मिला! चरण-दर-चरण गाइड शुरू कर रहे हैं।",
+      "mr": "तुमचा HELP संकेत मिळाला! टप्प्याटप्प्याने मार्गदर्शक सुरू करत आहोत."
+    },
+    "STOP": {
+      "intent": "stop_or_quiet",
+      "sign_key": "STOP",
+      "en": "Paused at your STOP sign. Quiet mode is ready if needed.",
+      "hi": "आपके STOP संकेत पर रुका। आवश्यकता हो तो शांत मोड चुनें।",
+      "mr": "तुमच्या STOP संकेतावर थांबवले. हवे असल्यास शांत मोड निवडा."
+    },
+    "WATER": {
+      "intent": "show_sign_and_speak",
+      "sign_key": "WATER",
+      "en": "Signed WATER: Form a W hand and tap your chin gently.",
+      "hi": "WATER संकेत: तीन उँगलियों से W बनाकर ठुड्डी के पास स्पर्श करें।",
+      "mr": "WATER संकेत: तीन बोटांनी W करून हनुवटीजवळ हलका स्पर्श करा."
+    },
+    "EMERGENCY": {
+      "intent": "open_pictograms_emergency",
+      "sign_key": "EMERGENCY",
+      "en": "Emergency detected! Opening urgent pictogram card now.",
+      "hi": "आपातकालीन संकेत! तुरंत आपातकालीन चित्रसंकेत खोल रहे हैं।",
+      "mr": "आणीबाणीचा संकेत! त्वरित आपत्कालीन चित्रसंकेत उघडत आहोत."
+    }
+  },
+  "quick_qa_rules": [
+    {
+      "id": "qa_offline",
+      "patterns": ["offline", "internet", "wifi", "without connection", "ऑफ़लाइन", "ऑफलाइन"],
+      "sign_key": "STOP",
+      "en": "Offline mode keeps Quick Pictograms, emergency cards, cached signs, and these rules working locally for free.",
+      "hi": "ऑफ़लाइन मोड में चित्रसंकेत, आपातकालीन कार्ड, सहेजे गए संकेत और नियम बिना इंटरनेट चलते हैं।",
+      "mr": "ऑफलाइन मोडमध्ये चित्रसंकेत, आपत्कालीन कार्ड, जतन केलेले संकेत व नियम इंटरनेटशिवाय चालतात.",
+      "actions": [{ "type": "open_page", "page": "pictograms" }]
+    },
+    {
+      "id": "qa_free_tokens",
+      "patterns": ["free", "token", "tokens", "cost", "allowance", "टोकन", "मुफ्त", "मोफत"],
+      "sign_key": "EDUCATION",
+      "en": "Sign lessons, webcam classifier, and pictograms are always 100% free. AI tokens are only for custom AI scripts/chat.",
+      "hi": "संकेत पाठ, वेबकैम अनुवाद और चित्रसंकेत हमेशा मुफ्त हैं। AI टोकन केवल कस्टम AI उत्तर व स्क्रिप्ट के लिए हैं।",
+      "mr": "संकेत धडे, वेबकॅम अनुवाद आणि चित्रसंकेत कायम मोफत आहेत. AI टोकन फक्त कस्टम AI उत्तरांसाठी आहेत.",
+      "actions": [{ "type": "open_page", "page": "learning" }]
+    },
+    {
+      "id": "qa_camera_privacy",
+      "patterns": ["camera", "privacy", "webcam", "video uploaded", "कैमरा", "कॅमेरा", "गोपनीयता"],
+      "sign_key": "GOOD",
+      "en": "Camera landmarks run locally in your browser; raw camera frames are never uploaded to servers.",
+      "hi": "कैमरा लैंडमार्क सीधे आपके ब्राउज़र में चलते हैं; वीडियो कभी सर्वर पर नहीं भेजा जाता।",
+      "mr": "कॅमेरा लँडमार्क्स थेट ब्राउझरमध्ये तपासले जातात; व्हिडिओ सर्व्हरवर पाठवला जात नाही.",
+      "actions": [{ "type": "open_page", "page": "translator" }]
+    },
+    {
+      "id": "qa_walkthrough_start",
+      "patterns": ["guide me", "walkthrough", "tour", "stuck", "help me", "मदद", "मदत", "गाइड", "मार्गदर्शक"],
+      "sign_key": "HELP",
+      "en": "Starting an interactive step-by-step walkthrough for this page.",
+      "hi": "इस पेज के लिए चरण-दर-चरण गाइड शुरू किया जा रहा है।",
+      "mr": "या पानासाठी टप्प्याटप्प्याने मार्गदर्शक सुरू करत आहे.",
+      "start_walkthrough": "auto"
+    },
+    {
+      "id": "qa_video_studio",
+      "patterns": ["video studio", "make a video", "record video", "वीडियो", "व्हिडिओ"],
+      "sign_key": "PLEASE",
+      "en": "In Video Studio, write a short request, review the token cost, edit signs, and download WebM or MP4.",
+      "hi": "वीडियो स्टूडियो में अनुरोध लिखें, टोकन पुष्टि करें, संकेत बदलें और WebM/MP4 डाउनलोड करें।",
+      "mr": "व्हिडिओ स्टुडिओमध्ये विनंती लिहा, टोकन निश्चित करा, संकेत बदला आणि WebM/MP4 डाउनलोड करा.",
+      "actions": [{ "type": "open_page", "page": "video_studio" }]
+    }
+  ]
+}

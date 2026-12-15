@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b142c">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="description" content="SILENT VOICE — Breaking Communication Barriers, Connecting Every Voice. AI-powered two-way Sign Language and Speech communication platform.">
+  <title>{% block title %}SILENT VOICE{% endblock %}</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% if current_user and current_user.high_contrast %}high-contrast{% endif %}">
+  <a href="#mainContent" class="sv-skip-link visually-hidden-focusable" data-i18n="nav_skip_main">Skip to main content</a>
+  <nav class="navbar navbar-expand-xl sticky-top sv-navbar" aria-label="Main Navigation">
+    <div class="container">
+      <a class="navbar-brand sv-brand" href="/">
+        <span class="sv-brand-mark" aria-hidden="true"><i class="bi bi-soundwave"></i></span>
+        <span data-i18n="brand_name">SILENT VOICE</span>
+      </a>
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#svNav" aria-controls="svNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="svNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-xl-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link sv-nav-link {% if active_page == 'home' %}active{% endif %}" href="/" data-i18n="nav_home">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sv-nav-link {% if active_page == 'about' %}active{% endif %}" href="/about" data-i18n="nav_about">About Us</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sv-nav-link {% if active_page == 'features' %}active{% endif %}" href="/features" data-i18n="nav_features">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sv-nav-link {% if active_page == 'translator' %}active{% endif %}" href="/translator" data-i18n="nav_translator">Live Translator</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sv-nav-link {% if active_page == 'learning' %}active{% endif %}" href="/learning" data-i18n="nav_learning">Learning Mode</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sv-nav-link {% if active_page == 'video_studio' %}active{% endif %}" href="/video-studio" data-i18n="nav_video_studio">Video Studio</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link sv-nav-link {% if active_page == 'contact' %}active{% endif %}" href="/contact" data-i18n="nav_contact">Contact Us</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <!-- Language Selector -->
+          <div class="sv-lang-wrap" title="Select Language">
+            <i class="bi bi-translate text-info" aria-hidden="true"></i>
+            <select id="svLangSelect" class="form-select form-select-sm sv-lang-select" aria-label="Language selector">
+              <option value="en">English</option>
+              <option value="mr">मराठी (Marathi)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+          </div>
+
+          <button id="pwaInstallBtn" class="btn btn-sm btn-sv-outline d-none" type="button">
+            <i class="bi bi-download me-1"></i><span data-i18n="nav_install">Install App</span>
+          </button>
+          <a href="/pictograms" class="btn btn-sm btn-sv-outline" title="Quick Pictograms">
+            <i class="bi bi-grid-fill me-1"></i><span data-i18n="nav_pictograms">Pictograms</span>
+          </a>
+          {% if current_user %}
+            <a href="/dashboard" class="btn btn-sm btn-sv-primary">
+              <i class="bi bi-person-circle me-1"></i>{{ current_user.full_name.split(' ')[0] }} · <span data-i18n="nav_dashboard">Dashboard</span>
+            </a>
+          {% else %}
+            <a href="/auth" class="btn btn-sm btn-sv-primary">
+              <i class="bi bi-box-arrow-in-right me-1"></i><span data-i18n="nav_login_signup">Login / Sign Up</span>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="mainContent" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="sv-footer">
+    <div class="container">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="sv-brand-mark" aria-hidden="true"><i class="bi bi-soundwave"></i></span>
+            <span class="fw-bold fs-5" data-i18n="brand_name">SILENT VOICE</span>
+          </div>
+          <p class="sv-text-muted small mb-2" data-i18n="footer_tagline">
+            "Breaking Communication Barriers, Connecting Every Voice."
+          </p>
+          <p class="sv-text-muted small mb-0" data-i18n="footer_desc">
+            AI-powered two-way accessibility platform translating Sign Language into Text &amp; Speech and Spoken Language into Sign Language. Communication is for Everyone.
+          </p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <p class="h6 fw-bold text-white mb-3" data-i18n="footer_explore">Explore</p>
+          <ul class="list-unstyled small d-grid gap-2">
+            <li><a href="/" data-i18n="nav_home">Home</a></li>
+            <li><a href="/about" data-i18n="nav_about">About Us</a></li>
+            <li><a href="/features" data-i18n="nav_features">Features</a></li>
+            <li><a href="/contact" data-i18n="nav_contact">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-3">
+          <p class="h6 fw-bold text-white mb-3" data-i18n="footer_platform">Platform</p>
+          <ul class="list-unstyled small d-grid gap-2">
+            <li><a href="/translator" data-i18n="footer_live_translator">Live Two-Way Translator</a></li>
+            <li><a href="/learning" data-i18n="footer_ai_learning">AI Learning Mode</a></li>
+            <li><a href="/pictograms" data-i18n="footer_quick_picto">Quick Pictograms (Offline)</a></li>
+            <li><a href="/dashboard" data-i18n="footer_user_dash">User Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-3">
+          <p class="h6 fw-bold text-white mb-3" data-i18n="footer_privacy_title">Privacy &amp; Accessibility</p>
+          <p class="sv-text-muted small mb-2">
+            <i class="bi bi-shield-lock text-info me-1"></i>
+            <span data-i18n="footer_privacy_desc">Camera landmarks are processed locally in your browser. Video frames are never uploaded or stored.</span>
+          </p>
+          <span class="sv-pill"><i class="bi bi-phone"></i> <span data-i18n="footer_pwa_badge">Installable PWA · Offline Ready</span></span>
+        </div>
+      </div>
+      <hr class="border-secondary border-opacity-25 my-4">
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small sv-text-muted">
+        <span data-i18n="footer_copyright">&copy; 2026 SILENT VOICE. Communication is for Everyone.</span>
+        <span data-i18n="footer_stack">Built with MediaPipe Hands, TensorFlow.js, Web Speech API &amp; Flask</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="svToastContainer" style="z-index: 1080;"></div>
+
+  <!-- Global Floating Live Signing Avatar Companion -->
+  <section id="svFloatingAssistant" class="sv-assistant-root" aria-label="Floating Signing Avatar Companion">
+    <button type="button" id="svAssistantToggleBtn" class="sv-companion-bubble" aria-expanded="false" aria-controls="svAvatarCompanionCard">
+      <span class="sv-companion-bubble-icon" aria-hidden="true"><i class="bi bi-person-raised-hand"></i></span>
+      <span class="sv-companion-bubble-label" data-i18n="ast_bubble_lbl">Sign Guide</span>
+      <span id="svCompanionBubbleDot" class="sv-companion-bubble-dot d-none" aria-hidden="true"></span>
+    </button>
+
+    <div id="svAvatarCompanionCard" class="sv-companion-card d-none" role="region" aria-labelledby="svCompanionTitle">
+      <div id="svAssistantHeader" class="sv-assistant-header" tabindex="0" aria-label="Drag companion avatar or use arrow keys to move">
+        <div class="d-flex align-items-center gap-1 min-w-0 flex-grow-1 overflow-hidden">
+          <i class="bi bi-person-bounding-box text-info flex-shrink-0" aria-hidden="true"></i>
+          <strong id="svCompanionTitle" class="small text-white text-truncate" data-i18n="ast_companion_title">Sign Avatar</strong>
+          <span id="svAssistantPageLabel" class="badge text-bg-dark border border-info border-opacity-50 text-truncate flex-shrink-1" style="max-width: 72px; font-size: 0.65rem;"></span>
+          <span id="svAssistantOfflineBadge" class="badge text-bg-warning text-dark d-none flex-shrink-0" style="font-size: 0.65rem;" data-i18n="ast_offline_badge">Offline</span>
+        </div>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          <button type="button" id="svCompanionQuietBtn" class="btn btn-sm btn-outline-light sv-header-icon-btn" aria-pressed="false" data-i18n-title="ast_quiet_title" title="Quiet mode">
+            <i class="bi bi-bell-slash" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="svCompanionSoundBtn" class="btn btn-sm btn-outline-info sv-header-icon-btn" aria-pressed="false" data-i18n-title="ast_sound_title" title="Speak captions">
+            <i class="bi bi-volume-up" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="svAssistantResetPosBtn" class="btn btn-sm btn-link text-light sv-header-icon-btn" data-i18n-title="ast_reset_pos" title="Reset position" aria-label="Reset companion position">
+            <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="svAssistantMinBtn" class="btn btn-sm btn-link text-light sv-header-icon-btn" data-i18n-title="ast_minimize" title="Shrink to bubble" aria-label="Shrink avatar to bubble">
+            <i class="bi bi-dash-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="svAssistantAvatarWrap" class="sv-companion-stage" role="img" aria-label="Live floating signing avatar">
+        <div id="svAssistantMiniAvatar" style="width: 100%; height: 100%;"></div>
+      </div>
+
+      <div class="sv-companion-caption-box">
+        <div class="d-flex align-items-start justify-content-between gap-2">
+          <p id="svCompanionCaption" class="small text-white mb-0 flex-grow-1" role="status" aria-live="polite" aria-atomic="true"></p>
+          <button type="button" id="svCompanionDismissTipBtn" class="btn btn-sm btn-link text-light p-0 d-none flex-shrink-0" aria-label="Dismiss tip" title="Dismiss tip">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="svCompanionPlanLine" class="small sv-text-muted mt-1 d-none" style="font-size: 0.72rem;"></div>
+        <div id="svCompanionFeedbackBar" class="d-flex align-items-center gap-1 mt-1 pt-1 border-top border-secondary border-opacity-25">
+          <button type="button" id="svFeedbackUpBtn" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size: 0.7rem;" aria-label="Thumbs up reply" title="Helpful">
+            <i class="bi bi-hand-thumbs-up" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="svFeedbackDownBtn" class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size: 0.7rem;" aria-label="Thumbs down reply" title="Not helpful">
+            <i class="bi bi-hand-thumbs-down" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="svFeedbackWrongSignBtn" class="btn btn-sm btn-outline-danger py-0 px-2 ms-auto" style="font-size: 0.7rem;" data-i18n="fb_wrong_sign_btn">
+            This sign is wrong
+          </button>
+        </div>
+      </div>
+
+      <div id="svCompanionTipActions" class="sv-companion-tip-actions d-none"></div>
+
+      <div id="svCompanionWalkBar" class="sv-companion-walk-bar d-none" role="group" aria-label="Walkthrough step controls">
+        <span id="svCompanionWalkStep" class="badge text-bg-info text-dark">1 / 3</span>
+        <div class="d-flex gap-1 ms-auto">
+          <button type="button" id="svWalkRepeatBtn" class="btn btn-sm btn-outline-light py-0 px-2" data-i18n="ast_walk_repeat">Repeat</button>
+          <button type="button" id="svWalkSkipBtn" class="btn btn-sm btn-outline-info py-0 px-2" data-i18n="ast_walk_skip">Skip</button>
+          <button type="button" id="svWalkStopBtn" class="btn btn-sm btn-outline-danger py-0 px-2" data-i18n="ast_walk_stop">Stop</button>
+        </div>
+      </div>
+
+      <div id="svCompanionChoices" class="sv-companion-choices" role="group" aria-label="Quick choices"></div>
+
+      <div id="svCompanionReplyControls" class="sv-companion-reply-bar">
+        <button type="button" id="svAssistantMicBtn" class="btn btn-sm btn-sv-outline sv-companion-reply-btn" data-i18n-title="ast_mic_title" title="Voice reply" aria-label="Voice reply">
+          <i class="bi bi-mic-fill" aria-hidden="true"></i> <span data-i18n="ast_voice_btn">Voice</span>
+        </button>
+        <button type="button" id="svCompanionSignReplyBtn" class="btn btn-sm btn-sv-outline sv-companion-reply-btn" data-i18n-title="ast_sign_reply_title" title="Reply with sign to camera" aria-label="Reply with sign">
+          <i class="bi bi-camera-video-fill" aria-hidden="true"></i> <span data-i18n="ast_sign_reply_btn">Sign</span>
+        </button>
+        <button type="button" id="svCompanionTypeToggleBtn" class="btn btn-sm btn-outline-light" aria-expanded="false" aria-controls="svCompanionTypeRow" data-i18n-title="ast_type_title" title="Type question" aria-label="Open optional type box">
+          <i class="bi bi-keyboard" aria-hidden="true"></i> <span data-i18n="ast_type_btn">Type</span>
+        </button>
+      </div>
+
+      <div id="svCompanionTypeRow" class="sv-companion-type-row d-none">
+        <form id="svAssistantForm" class="d-flex gap-1 align-items-center">
+          <label for="svAssistantInput" class="visually-hidden" data-i18n="ast_input_lbl">Type a question for Silent Voice</label>
+          <input type="text" id="svAssistantInput" class="form-control form-control-sm sv-input" maxlength="500"
+                 data-i18n-placeholder="ast_input_ph" placeholder="Ask what rules cannot answer...">
+          <button type="submit" id="svAssistantSendBtn" class="btn btn-sm btn-sv-primary flex-shrink-0" data-i18n="ast_send">Ask</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    window.SV_ACTIVE_PAGE = {{ (active_page or '') | tojson }};
+    window.SV_IS_AUTHENTICATED = {{ 'true' if current_user else 'false' }};
+    window.SV_USER_ID = {{ current_user.id if current_user else 'null' }};
+    window.SV_USER_AVATAR = {{ (current_user.avatar_style if current_user and current_user.avatar_style else '') | tojson }};
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/animations3d.js"></script>
+  <script src="/static/js/voice-assistant.js"></script>
+  <script src="/static/js/sign-svg.js"></script>
+  <script src="/static/js/sign-planner.js"></script>
+  {% block scripts %}{% endblock %}
+  {% if active_page not in ('home', 'translator', 'learning', 'video_studio', 'admin_signs') %}
+  <script src="/static/js/sign-avatar.js"></script>
+  {% endif %}
+  <script src="/static/js/assistant.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}AI Learning Mode — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center g-4 mb-4">
+      <div class="col-lg-7">
+        <span class="sv-pill mb-2"><i class="bi bi-mortarboard-fill"></i> <span data-i18n="learn_pill">Interactive Curriculum</span></span>
+        <h1 class="sv-section-title text-white mb-2" data-i18n="learn_title">AI Sign Language Learning Mode</h1>
+        <p class="sv-text-muted mb-0" data-i18n="learn_sub">
+          Explore alphabets (A–Z), numbers (0–9), and everyday words with 3D avatar demonstrations, visual hand guides, voice pronunciation, and real-time webcam practice feedback.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="sv-card p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold text-white" data-i18n="learn_overall_lbl">Overall Learning Progress</span>
+            <span id="learningOverallPct" class="fw-bold text-info">0%</span>
+          </div>
+          <div class="progress bg-dark mb-2" style="height: 10px;">
+            <div id="learningOverallBar" class="progress-bar bg-info" style="width: 0%;"></div>
+          </div>
+          <div class="d-flex justify-content-between small sv-text-muted">
+            <span id="learningCompletedCount">0 signs mastered</span>
+            <a href="/dashboard" data-i18n="learn_view_dash">View full progress &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <ul class="nav nav-pills sv-pills gap-2 mb-4" id="learningTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-lessons" data-bs-toggle="pill" data-bs-target="#pane-lessons" type="button" role="tab">
+          <i class="bi bi-journal-check me-1"></i><span data-i18n="learn_tab_lessons">Beginner Lessons</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-alphabets" data-bs-toggle="pill" data-bs-target="#pane-alphabets" type="button" role="tab">
+          <i class="bi bi-alphabet me-1"></i><span data-i18n="learn_tab_alpha">Alphabets (A–Z)</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-numbers" data-bs-toggle="pill" data-bs-target="#pane-numbers" type="button" role="tab">
+          <i class="bi bi-123 me-1"></i><span data-i18n="learn_tab_num">Numbers (0–9)</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-words" data-bs-toggle="pill" data-bs-target="#pane-words" type="button" role="tab">
+          <i class="bi bi-chat-heart me-1"></i><span data-i18n="learn_tab_words">Daily Words &amp; Greetings</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="pane-lessons" role="tabpanel">
+        <div class="row g-4" id="lessonsGrid"></div>
+      </div>
+      <div class="tab-pane fade" id="pane-alphabets" role="tabpanel">
+        <div class="row g-3" id="alphabetsGrid"></div>
+      </div>
+      <div class="tab-pane fade" id="pane-numbers" role="tabpanel">
+        <div class="row g-3" id="numbersGrid"></div>
+      </div>
+      <div class="tab-pane fade" id="pane-words" role="tabpanel">
+        <div class="row g-3" id="wordsGrid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Practice & 3D Avatar Demo Modal -->
+<div class="modal fade" id="practiceSignModal" tabindex="-1" aria-labelledby="practiceModalTitle" inert>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content sv-card border-info border-opacity-25 text-white">
+      <div class="modal-header border-secondary border-opacity-25">
+        <h2 class="h5 modal-title fw-bold" id="practiceModalTitle">Practice Sign</h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="practiceFeedbackBox" class="alert alert-info mb-3" role="status" data-i18n="learn_modal_prompt">
+          Click Start Practice Camera to begin, or inspect the 3D Avatar demonstration.
+        </div>
+        <div class="row g-3 align-items-start">
+          <div class="col-lg-6">
+            <!-- 3D Virtual Human Sign Tutor -->
+            <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <span class="small fw-bold text-info"><i class="bi bi-badge-3d-fill me-1"></i><span data-i18n="learn_3d_tutor">3D Virtual Avatar Demo</span></span>
+                <div class="d-flex flex-wrap gap-1">
+                  <button type="button" class="sv-angle-btn active" data-learn-angle="front" data-i18n="avatar_angle_front">Front</button>
+                  <button type="button" class="sv-angle-btn" data-learn-angle="left" data-i18n="avatar_angle_left">Left</button>
+                  <button type="button" class="sv-angle-btn" data-learn-angle="right" data-i18n="avatar_angle_right">Right</button>
+                  <button type="button" class="sv-angle-btn" data-learn-angle="hands" data-i18n="avatar_angle_hands">Hands</button>
+                </div>
+              </div>
+              <div id="practiceAvatar3dStage" class="sv-avatar-stage mb-2" style="aspect-ratio: 16 / 10;"></div>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex gap-2">
+                  <button type="button" id="practiceAvatarReplayBtn" class="btn btn-sm btn-sv-outline">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="trans_btn_replay">Replay</span>
+                  </button>
+                  <button type="button" id="practiceAvatarSlowBtn" class="btn btn-sm btn-sv-outline btn-sv-slowmo">
+                    <i class="bi bi-hourglass-split me-1"></i><span data-i18n="avatar_slowmo">Slow-Mo</span>
+                  </button>
+                </div>
+                <div id="practiceSvgPreview" class="d-flex align-items-center" style="transform: scale(0.75); transform-origin: right center;"></div>
+              </div>
+              <div id="practiceMetaRow" class="d-flex flex-wrap gap-2 mt-2"></div>
+              <p id="practiceInstruction" class="small sv-text-muted mb-0 mt-2"></p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="sv-video-stage mb-3">
+              <video id="practiceVideo" class="sv-video-mirrored" playsinline muted></video>
+              <canvas id="practiceCanvas" class="sv-video-mirrored"></canvas>
+            </div>
+            <div class="small sv-text-muted mb-1" data-i18n="learn_modal_conf">Pose Match Confidence</div>
+            <div class="progress bg-dark mb-3" style="height: 10px;">
+              <div id="practiceMatchBar" class="progress-bar bg-success" style="width: 0%;"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="practiceStartCamBtn" class="btn btn-sv-primary flex-grow-1">
+                <i class="bi bi-camera-video-fill me-2"></i><span data-i18n="learn_modal_start">Start Practice Camera</span>
+              </button>
+              <button type="button" id="practiceMarkDoneBtn" class="btn btn-sv-outline flex-grow-1">
+                <i class="bi bi-check2-circle me-2"></i><span data-i18n="learn_modal_mark">Mark Sign as Practiced</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SV_SIGNS_PAYLOAD = {{ signs_payload | tojson }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="/static/js/sign-svg.js"></script>
+<script src="/static/js/sign-avatar.js"></script>
+<script src="/static/js/sign-classifier.js"></script>
+<script src="/static/js/learning.js"></script>
+{% endblock %}

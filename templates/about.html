@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}About Us — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-7">
+        <span class="sv-pill mb-3"><i class="bi bi-heart-pulse"></i> <span data-i18n="about_pill">Our Mission</span></span>
+        <h1 class="sv-section-title text-white mb-3" data-i18n="about_title">
+          Reducing Communication Barriers with Human-Centered AI
+        </h1>
+        <p class="lead sv-text-muted mb-3" data-i18n="about_p1">
+          Silent Voice was created to bridge the everyday communication gap between deaf, hard-of-hearing, and speech-impaired individuals and people who are unfamiliar with sign language.
+        </p>
+        <p class="sv-text-muted" data-i18n="about_p2">
+          Whether at a hospital, school, workplace, or coffee shop, communication should never depend on whether both people share the exact same modality. By combining computer vision, speech recognition, natural text-to-speech, and an animated sign avatar inside a fast, mobile-friendly app, Silent Voice makes two-way conversations immediate and dignified.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="sv-card sv-card-hover p-4">
+          <h2 class="h4 fw-bold text-white mb-3"><i class="bi bi-bullseye text-info me-2"></i><span data-i18n="about_obj_title">Core Objectives</span></h2>
+          <ul class="list-unstyled d-grid gap-3 mb-0">
+            <li class="d-flex gap-3">
+              <i class="bi bi-check-circle-fill text-info fs-5"></i>
+              <span data-i18n="about_obj_1">Promote inclusive communication across deaf, hard-of-hearing, speech-impaired, and hearing communities.</span>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-check-circle-fill text-info fs-5"></i>
+              <span data-i18n="about_obj_2">Make everyday conversations easier in clinics, classrooms, transit, and social spaces.</span>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-check-circle-fill text-info fs-5"></i>
+              <span data-i18n="about_obj_3">Provide accessible learning resources with interactive webcam practice for beginners.</span>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-check-circle-fill text-info fs-5"></i>
+              <span data-i18n="about_obj_4">Use AI to support real-time communication without expensive specialized hardware.</span>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-check-circle-fill text-info fs-5"></i>
+              <span data-i18n="about_obj_5">Improve accessibility and equal opportunities with offline-ready emergency pictograms and high-contrast support.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-shield-lock-fill"></i></div>
+          <h2 class="h5 fw-bold text-white" data-i18n="about_c1_title">Privacy by Design</h2>
+          <p class="sv-text-muted small mb-0" data-i18n="about_c1_desc">
+            Webcam frames are analyzed directly inside your browser via MediaPipe Hands and TensorFlow.js. Raw video is never recorded or transmitted to external servers.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-exclamation-octagon-fill"></i></div>
+          <h2 class="h5 fw-bold text-white" data-i18n="about_c2_title">Honest AI Predictions</h2>
+          <p class="sv-text-muted small mb-0" data-i18n="about_c2_desc">
+            Silent Voice never fabricates translations. When a gesture or word is outside supported vocabulary or unclear, the app explicitly displays "Sign not recognized" or "Translation unavailable".
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-layers-fill"></i></div>
+          <h2 class="h5 fw-bold text-white" data-i18n="about_c3_title">Extensible Architecture</h2>
+          <p class="sv-text-muted small mb-0" data-i18n="about_c3_desc">
+            Built with modular sign vocabularies and dynamic classifier registration so communities and educators can expand regional signs over time.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

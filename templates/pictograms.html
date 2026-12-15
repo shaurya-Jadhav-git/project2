@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Quick Communication Pictograms — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+      <div>
+        <span class="sv-pill mb-2"><i class="bi bi-wifi-off"></i> <span data-i18n="picto_pill">Offline-Ready Emergency &amp; Daily Communication</span></span>
+        <h1 class="sv-section-title text-white mb-1" data-i18n="picto_title">Quick Communication Pictograms</h1>
+        <p class="sv-text-muted mb-0" data-i18n="picto_sub">
+          Large visual buttons for instant communication—tap any card to display the full message and speak it aloud.
+        </p>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" id="pictogramAutoSpeak" checked>
+          <label class="form-check-label text-white fw-medium" for="pictogramAutoSpeak" data-i18n="picto_autospeak">Auto-Speak on Tap</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Display Banner -->
+    <div class="sv-card p-4 mb-4 border-info border-opacity-50">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+          <span id="pictogramActiveCategory" class="badge text-bg-info mb-2" data-i18n="picto_ready">Ready</span>
+          <div id="pictogramActiveMessage" class="display-6 fs-3 fw-bold text-white" aria-live="assertive" data-i18n="picto_prompt">
+            Tap any pictogram card below to display and speak the message.
+          </div>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
+          <select class="form-select form-select-sm sv-select w-auto" data-voice-select aria-label="Voice selection"></select>
+          <button type="button" id="pictogramRepeatBtn" class="btn btn-sv-primary" disabled>
+            <i class="bi bi-volume-up-fill me-2"></i><span data-i18n="picto_repeat">Repeat Speech</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <button type="button" class="btn btn-sm btn-sv-outline active" data-picto-filter="all" data-i18n="picto_filter_all">All Categories</button>
+      <button type="button" class="btn btn-sm btn-sv-outline" data-picto-filter="Yes / No" data-i18n="picto_cat_yesno">Yes / No</button>
+      <button type="button" class="btn btn-sm btn-sv-outline" data-picto-filter="Help" data-i18n="picto_cat_help">Help</button>
+      <button type="button" class="btn btn-sm btn-sv-outline" data-picto-filter="Thank You" data-i18n="picto_cat_thanks">Thank You</button>
+      <button type="button" class="btn btn-sm btn-sv-outline" data-picto-filter="Emergency" data-i18n="picto_cat_emergency">Emergency</button>
+      <button type="button" class="btn btn-sm btn-sv-outline" data-picto-filter="Food and Water" data-i18n="picto_cat_food">Food and Water</button>
+      <button type="button" class="btn btn-sm btn-sv-outline" data-picto-filter="Hospital" data-i18n="picto_cat_hospital">Hospital</button>
+      <button type="button" class="btn btn-sm btn-sv-outline" data-picto-filter="Education" data-i18n="picto_cat_edu">Education</button>
+      <button type="button" class="btn btn-sm btn-sv-outline" data-picto-filter="Daily Needs" data-i18n="picto_cat_daily">Daily Needs</button>
+    </div>
+
+    <div class="row g-3">
+      {% for item in pictograms %}
+      <div class="col-sm-6 col-lg-4" data-picto-col>
+        <button type="button"
+                class="sv-pictogram-btn h-100"
+                data-picto-card
+                data-picto-id="{{ item.id }}"
+                data-label="{{ item.label }}"
+                data-phrase="{{ item.phrase }}"
+                data-category="{{ item.category }}"
+                data-category-key="{{ item.category }}">
+          <span class="sv-pictogram-icon" style="background: {{ item.color }};">
+            <i class="bi {{ item.icon }}"></i>
+          </span>
+          <div>
+            <div class="fs-5 fw-bold text-white" data-picto-label>{{ item.label }}</div>
+            <div class="small text-info mb-1" data-picto-category>{{ item.category }}</div>
+            <div class="small sv-text-muted" data-picto-phrase>{{ item.phrase }}</div>
+          </div>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pictograms.js"></script>
+{% endblock %}

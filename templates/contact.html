@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <span class="sv-pill mb-3"><i class="bi bi-envelope-paper"></i> <span data-i18n="contact_pill">Get in Touch</span></span>
+        <h1 class="sv-section-title text-white mb-3" data-i18n="contact_title">Contact the Silent Voice Team</h1>
+        <p class="sv-text-muted mb-4" data-i18n="contact_sub">
+          Have feedback on sign accuracy, want to contribute regional signs, or need accessibility support for your school or clinic? Send us a message anytime.
+        </p>
+
+        <div class="sv-card p-4 d-grid gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="sv-icon-box"><i class="bi bi-geo-alt"></i></div>
+            <div>
+              <div class="fw-bold text-white" data-i18n="contact_c1_title">Accessibility First</div>
+              <div class="small sv-text-muted" data-i18n="contact_c1_sub">Designed for inclusive web &amp; mobile PWA use</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="sv-icon-box"><i class="bi bi-envelope-at"></i></div>
+            <div>
+              <div class="fw-bold text-white" data-i18n="contact_c2_title">Support Email</div>
+              <div class="small sv-text-muted">support@silentvoice.ai</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="sv-icon-box"><i class="bi bi-people"></i></div>
+            <div>
+              <div class="fw-bold text-white" data-i18n="contact_c3_title">Community Collaboration</div>
+              <div class="small sv-text-muted" data-i18n="contact_c3_sub">Open to sign educators &amp; accessibility advocates</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="sv-card p-4 p-lg-5">
+          <h2 class="h3 fw-bold text-white mb-4" data-i18n="contact_form_title">Send a Message</h2>
+          <div id="contactAlert" class="alert d-none" role="alert"></div>
+          <form id="contactForm" class="row g-3" novalidate>
+            <div class="col-md-6">
+              <label for="contactName" class="form-label" data-i18n="contact_name_lbl">Name</label>
+              <input type="text" id="contactName" class="form-control sv-input" data-i18n-placeholder="contact_name_ph" placeholder="Your full name" required>
+            </div>
+            <div class="col-md-6">
+              <label for="contactEmail" class="form-label" data-i18n="contact_email_lbl">Email</label>
+              <input type="email" id="contactEmail" class="form-control sv-input" placeholder="you@example.com" required>
+            </div>
+            <div class="col-12">
+              <label for="contactSubject" class="form-label" data-i18n="contact_subject_lbl">Subject</label>
+              <input type="text" id="contactSubject" class="form-control sv-input" data-i18n-placeholder="contact_subject_ph" placeholder="Feature suggestion, accessibility feedback, partnership..." required>
+            </div>
+            <div class="col-12">
+              <label for="contactMessage" class="form-label" data-i18n="contact_msg_lbl">Message</label>
+              <textarea id="contactMessage" class="form-control sv-textarea" rows="5" data-i18n-placeholder="contact_msg_ph" placeholder="Write your message here..." required></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" id="contactSubmitBtn" class="btn btn-sv-primary px-4">
+                <i class="bi bi-send-fill me-2"></i><span data-i18n="contact_submit">Submit Message</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("contactForm");
+    const alertBox = document.getElementById("contactAlert");
+    const submitBtn = document.getElementById("contactSubmitBtn");
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.classList.add("d-none");
+      submitBtn.disabled = true;
+
+      const payload = {
+        name: document.getElementById("contactName").value,
+        email: document.getElementById("contactEmail").value,
+        subject: document.getElementById("contactSubject").value,
+        message: document.getElementById("contactMessage").value,
+      };
+
+      try {
+        const res = await window.SVFetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        const t = (k) => (window.SVI18n ? window.SVI18n.t(k) : k);
+        if (!res.ok) {
+          alertBox.className = "alert alert-danger";
+          alertBox.textContent = data.error || t("msg_contact_err");
+        } else {
+          alertBox.className = "alert alert-success";
+          alertBox.textContent = data.message;
+          form.reset();
+        }
+      } catch {
+        const t = (k) => (window.SVI18n ? window.SVI18n.t(k) : k);
+        alertBox.className = "alert alert-danger";
+        alertBox.textContent = t("msg_contact_net_err");
+      } finally {
+        alertBox.classList.remove("d-none");
+        submitBtn.disabled = false;
+      }
+    });
+  });
+</script>
+{% endblock %}

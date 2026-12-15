@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Admin Improvement Queue &amp; Evaluations — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+      <div>
+        <span class="sv-pill mb-2"><i class="bi bi-clipboard2-check"></i> <span data-i18n="admin_imp_pill">Human-Gated Improvement Loop</span></span>
+        <h1 class="sv-section-title text-white mb-1" data-i18n="admin_imp_title">AI Improvement Queue, Versioning &amp; Evaluations</h1>
+        <p class="sv-text-muted mb-0" data-i18n="admin_imp_sub">
+          Review feedback, score anonymized consenting chats, approve/reject suggestions (nothing changes automatically), roll back retrieval versions, and gate model/prompt updates with 54 multilingual tests.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/admin/signs" class="btn btn-sm btn-sv-outline">
+          <i class="bi bi-person-badge me-1"></i><span data-i18n="admin_sign_review_link">Sign Verification Review</span>
+        </a>
+        <a href="/dashboard" class="btn btn-sm btn-sv-outline">
+          <i class="bi bi-arrow-left me-1"></i><span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="sv-card p-3">
+          <div class="small sv-text-muted" data-i18n="imp_stat_consent">Consenting Users</div>
+          <div id="impConsentCount" class="fs-4 fw-bold text-info">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="sv-card p-3">
+          <div class="small sv-text-muted" data-i18n="imp_stat_feedback">Feedback (Up / Down / Wrong)</div>
+          <div id="impFeedbackCounts" class="fs-5 fw-bold text-white">0 / 0 / 0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="sv-card p-3">
+          <div class="small sv-text-muted" data-i18n="imp_stat_pending">Pending Suggestions</div>
+          <div id="impPendingCount" class="fs-4 fw-bold text-warning">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="sv-card p-3">
+          <div class="small sv-text-muted" data-i18n="imp_stat_version">Active Knowledge Version</div>
+          <div id="impActiveVer" class="fs-4 fw-bold text-success">v0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left: Reviewer Scoring + Approval Queue -->
+      <div class="col-lg-7">
+        <div class="sv-card p-3 p-md-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold text-white mb-0">
+              <i class="bi bi-list-check text-info me-2"></i><span data-i18n="imp_queue_title">Admin Approval Queue (Pending -> Approved)</span>
+            </h2>
+            <button type="button" id="impRunScoringBtn" class="btn btn-sm btn-sv-primary">
+              <i class="bi bi-cpu me-1" aria-hidden="true"></i><span data-i18n="imp_run_score_btn">Score Consenting Chats</span>
+            </button>
+          </div>
+          <div id="impQueueList" class="d-grid gap-2"></div>
+        </div>
+
+        <!-- Version History & Rollback -->
+        <div class="sv-card p-3 p-md-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold text-white mb-0">
+              <i class="bi bi-clock-history text-info me-2"></i><span data-i18n="imp_versions_title">Knowledge Versions &amp; Rollback</span>
+            </h2>
+            <button type="button" id="impRollbackBaselineBtn" class="btn btn-sm btn-outline-warning">
+              <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="imp_rollback_v0">Rollback to Baseline (v0)</span>
+            </button>
+          </div>
+          <div id="impVersionsList" class="d-grid gap-2"></div>
+        </div>
+
+        <!-- User Feedback & Wrong-Sign Reports -->
+        <div class="sv-card p-3 p-md-4">
+          <h2 class="h5 fw-bold text-white mb-3">
+            <i class="bi bi-flag text-warning me-2"></i><span data-i18n="imp_feedback_list_title">Recent Feedback &amp; Wrong-Sign Reports</span>
+          </h2>
+          <div id="impFeedbackList" class="d-grid gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Right: 54-Question Eval Gate + Provider Terms Compliance Guard -->
+      <div class="col-lg-5">
+        <div class="sv-card p-3 p-md-4 mb-4">
+          <h2 class="h5 fw-bold text-white mb-2">
+            <i class="bi bi-shield-check text-info me-2"></i><span data-i18n="imp_eval_title">50+ EN/HI/MR Evaluation Gate</span>
+          </h2>
+          <p class="small sv-text-muted mb-3" data-i18n="imp_eval_desc">
+            Runs all 54 English, Hindi, and Marathi checks before allowing any model or prompt change. Lower-scoring changes are automatically blocked.
+          </p>
+          <form id="impEvalForm" class="d-grid gap-2">
+            <div>
+              <label for="evalTagInput" class="form-label small sv-text-muted" data-i18n="imp_eval_tag_lbl">Change Tag</label>
+              <input type="text" id="evalTagInput" class="form-control form-control-sm sv-input" value="candidate-check" maxlength="100" required>
+            </div>
+            <div>
+              <label for="evalPrimaryInput" class="form-label small sv-text-muted" data-i18n="imp_eval_model_lbl">Candidate Primary Model</label>
+              <input type="text" id="evalPrimaryInput" class="form-control form-control-sm sv-input" value="sv-primary-v1" maxlength="100" required>
+            </div>
+            <div>
+              <label for="evalPromptInput" class="form-label small sv-text-muted" data-i18n="imp_eval_prompt_lbl">Optional System Prompt Addition</label>
+              <textarea id="evalPromptInput" class="form-control form-control-sm sv-input" rows="2" maxlength="1000"
+                        placeholder="Concise grounded instructions..."></textarea>
+            </div>
+            <button type="submit" id="evalRunBtn" class="btn btn-sm btn-sv-primary">
+              <i class="bi bi-play-circle me-1"></i><span data-i18n="imp_eval_run_btn">Evaluate &amp; Apply Change</span>
+            </button>
+          </form>
+          <div id="impEvalResultBox" class="alert alert-secondary py-2 small mt-3 d-none" role="status" aria-live="polite"></div>
+          <div id="impEvalHistoryList" class="d-grid gap-1 mt-3 small"></div>
+        </div>
+
+        <!-- Provider Terms Training Compliance Check -->
+        <div class="sv-card p-3 p-md-4">
+          <h2 class="h5 fw-bold text-white mb-2">
+            <i class="bi bi-file-earmark-lock2 text-warning me-2"></i><span data-i18n="imp_terms_title">Provider Terms Guard (Model Training)</span>
+          </h2>
+          <p class="small sv-text-muted mb-3" data-i18n="imp_terms_desc">
+            Verifies provider API terms before exporting or using model outputs to train another model.
+          </p>
+          <div class="d-grid gap-2">
+            <label for="termsProviderSelect" class="form-label small sv-text-muted mb-0" data-i18n="imp_terms_prov_lbl">Provider</label>
+            <select id="termsProviderSelect" class="form-select form-select-sm sv-select">
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI API</option>
+              <option value="custom">Custom / Self-Hosted Weights</option>
+              <option value="fake">Local Fake Test Provider</option>
+            </select>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="termsReviewedCheck">
+              <label class="form-check-label small text-light" for="termsReviewedCheck" data-i18n="imp_terms_chk_lbl">I have reviewed the provider Terms of Service</label>
+            </div>
+            <input type="text" id="termsPermRefInput" class="form-control form-control-sm sv-input" maxlength="120"
+                   placeholder="Written waiver / enterprise license reference (if any)">
+            <button type="button" id="termsCheckBtn" class="btn btn-sm btn-outline-warning" data-i18n="imp_terms_btn">Check Training Compliance</button>
+          </div>
+          <div id="impTermsResultBox" class="alert alert-secondary py-2 small mt-3 d-none" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin-improvements.js"></script>
+{% endblock %}

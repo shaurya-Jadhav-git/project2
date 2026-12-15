@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NOVA GOODS — Modern Tech, Audio, Wearables & Minimalist Everyday Carry Storefront">
+  <title>NOVA GOODS — Modern Tech &amp; Lifestyle Storefront</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Promo Bar -->
+  <div class="nv-promo-bar py-2 text-center px-3">
+    <span>Free express shipping on orders over $75 · Use code <strong class="text-info">WELCOME10</strong> for 10% off your first order</span>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top nv-navbar">
+    <div class="container">
+      <a class="nv-brand" href="#top">
+        <span class="nv-brand-icon"><i class="bi bi-bag-heart-fill"></i></span>
+        <span>NOVA GOODS</span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nvNav" aria-controls="nvNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="nvNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item"><a class="nav-link nv-nav-link active" href="#shopSection">Shop</a></li>
+          <li class="nav-item"><a class="nav-link nv-nav-link" href="#categoriesSection">Categories</a></li>
+          <li class="nav-item"><a class="nav-link nv-nav-link" href="#dealsSection">Deals</a></li>
+          <li class="nav-item"><a class="nav-link nv-nav-link" href="#aboutSection">About</a></li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="nv-search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="search" id="navSearchInput" class="form-control form-control-sm nv-search-input" placeholder="Search products..." aria-label="Search products">
+          </div>
+
+          <button type="button" class="nv-icon-btn" data-bs-toggle="modal" data-bs-target="#ordersModal" title="Order History" aria-label="Order History">
+            <i class="bi bi-receipt"></i>
+          </button>
+
+          <button type="button" class="nv-icon-btn" data-bs-toggle="offcanvas" data-bs-target="#wishlistOffcanvas" title="Wishlist" aria-label="Open Wishlist">
+            <i class="bi bi-heart"></i>
+            <span class="nv-badge-count d-none" id="wishlistCountBadge">0</span>
+          </button>
+
+          <button type="button" class="nv-icon-btn" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" title="Shopping Cart" aria-label="Open Shopping Cart">
+            <i class="bi bi-cart3"></i>
+            <span class="nv-badge-count" id="cartCountBadge">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="nv-hero" id="top">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="nv-hero-tag mb-3"><i class="bi bi-stars"></i> New Winter Collection 2026</span>
+          <h1 class="display-4 fw-extrabold mb-3" style="letter-spacing: -0.03em; font-weight: 800;">
+            Thoughtfully Crafted Tech &amp; Everyday Essentials.
+          </h1>
+          <p class="lead text-secondary mb-4">
+            Discover studio-grade audio, smart wearables, and minimalist workspace gear designed for clarity, comfort, and lasting performance.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mb-4">
+            <a href="#shopSection" class="btn nv-btn-primary btn-lg">
+              Shop Collection <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+            <a href="#dealsSection" class="btn nv-btn-outline btn-lg">
+              Explore Deals
+            </a>
+          </div>
+          <div class="d-flex flex-wrap gap-4 small text-secondary fw-medium">
+            <span><i class="bi bi-truck text-primary me-1"></i>Free Shipping $75+</span>
+            <span><i class="bi bi-shield-check text-primary me-1"></i>2-Year Warranty</span>
+            <span><i class="bi bi-arrow-repeat text-primary me-1"></i>30-Day Returns</span>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="nv-hero-showcase">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="badge rounded-pill text-bg-info px-3 py-2">Featured Drop</span>
+              <span class="small text-white-50">4.9 ★ (420+ Reviews)</span>
+            </div>
+            <div class="row align-items-center g-3">
+              <div class="col-sm-6 text-center" id="heroProductArtwork"></div>
+              <div class="col-sm-6">
+                <div class="small text-info fw-semibold mb-1">Audio &amp; Tech</div>
+                <h3 class="fw-bold mb-2">Aura ANC Studio Headphones</h3>
+                <p class="small text-white-50 mb-3">
+                  40-hour battery, spatial audio, and cloud-soft memory foam ear cushions.
+                </p>
+                <div class="d-flex align-items-baseline gap-2 mb-3">
+                  <span class="fs-3 fw-bold">$149.00</span>
+                  <span class="text-decoration-line-through text-white-50 small">$189.00</span>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-light btn-sm fw-bold px-3 rounded-3" id="heroAddCartBtn">
+                    <i class="bi bi-bag-plus me-1"></i>Add to Cart
+                  </button>
+                  <button type="button" class="btn btn-outline-light btn-sm rounded-3" id="heroQuickViewBtn">
+                    Quick View
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Featured Categories -->
+  <section class="py-5" id="categoriesSection">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="fw-bold mb-1">Shop by Category</h2>
+          <p class="text-secondary mb-0">Curated essentials organized for work, travel, and home.</p>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-6 col-lg-3">
+          <button type="button" class="w-100 text-start p-4 rounded-4 bg-white border shadow-sm nv-cat-jump" data-jump-cat="Audio & Tech">
+            <div class="nv-brand-icon mb-3"><i class="bi bi-headphones"></i></div>
+            <h5 class="fw-bold mb-1">Audio &amp; Tech</h5>
+            <span class="small text-secondary">Headphones, earbuds &amp; speakers</span>
+          </button>
+        </div>
+        <div class="col-6 col-lg-3">
+          <button type="button" class="w-100 text-start p-4 rounded-4 bg-white border shadow-sm nv-cat-jump" data-jump-cat="Wearables">
+            <div class="nv-brand-icon mb-3" style="background: linear-gradient(135deg, #0ea5e9, #10b981);"><i class="bi bi-smartwatch"></i></div>
+            <h5 class="fw-bold mb-1">Wearables</h5>
+            <span class="small text-secondary">Smartwatches &amp; fitness bands</span>
+          </button>
+        </div>
+        <div class="col-6 col-lg-3">
+          <button type="button" class="w-100 text-start p-4 rounded-4 bg-white border shadow-sm nv-cat-jump" data-jump-cat="Home & Desk">
+            <div class="nv-brand-icon mb-3" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);"><i class="bi bi-lamp"></i></div>
+            <h5 class="fw-bold mb-1">Home &amp; Desk</h5>
+            <span class="small text-secondary">Keyboards, lamps &amp; chargers</span>
+          </button>
+        </div>
+        <div class="col-6 col-lg-3">
+          <button type="button" class="w-100 text-start p-4 rounded-4 bg-white border shadow-sm nv-cat-jump" data-jump-cat="Accessories">
+            <div class="nv-brand-icon mb-3" style="background: linear-gradient(135deg, #f59e0b, #ef4444);"><i class="bi bi-backpack"></i></div>
+            <h5 class="fw-bold mb-1">Accessories</h5>
+            <span class="small text-secondary">Backpacks, sleeves &amp; bottles</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Catalog & Filters -->
+  <section class="py-4" id="shopSection">
+    <div class="container">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+          <h2 class="fw-bold mb-1">Featured Collection</h2>
+          <span class="small text-secondary" id="catalogCountText">Showing all products</span>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="d-flex align-items-center gap-2 bg-white px-3 py-2 rounded-3 border">
+            <label for="priceRangeFilter" class="small fw-semibold text-secondary mb-0">Max: <span id="priceRangeLabel" class="text-dark">$300</span></label>
+            <input type="range" id="priceRangeFilter" class="form-range" min="25" max="300" step="5" value="300" style="width: 120px;">
+          </div>
+
+          <select id="sortSelect" class="form-select form-select-sm w-auto rounded-3 py-2" aria-label="Sort products">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Pills -->
+      <div class="d-flex flex-wrap gap-2 mb-4" id="categoryFilterBar">
+        <button type="button" class="nv-cat-pill active" data-cat="all">All Products</button>
+        <button type="button" class="nv-cat-pill" data-cat="Audio & Tech">Audio &amp; Tech</button>
+        <button type="button" class="nv-cat-pill" data-cat="Wearables">Wearables</button>
+        <button type="button" class="nv-cat-pill" data-cat="Home & Desk">Home &amp; Desk</button>
+        <button type="button" class="nv-cat-pill" data-cat="Accessories">Accessories</button>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="row g-4" id="productGrid"></div>
+    </div>
+  </section>
+
+  <!-- Seasonal Deal Banner -->
+  <section class="py-5" id="dealsSection">
+    <div class="container">
+      <div class="nv-deal-banner p-4 p-lg-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <span class="badge text-bg-warning mb-2 px-3 py-2">Limited-Time Bundle Offer</span>
+            <h2 class="fw-bold mb-2">Save 20% on Your Workspace Upgrade</h2>
+            <p class="text-white-50 mb-0">
+              Apply promo code <strong class="text-white">SAVE20</strong> in your shopping cart to unlock 20% off your entire order—plus free express delivery over $75.
+            </p>
+          </div>
+          <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+            <button type="button" class="btn btn-light fw-bold px-4 rounded-3" id="copyPromoBtn">
+              <i class="bi bi-ticket-perforated me-2"></i>Copy Code: SAVE20
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About & Newsletter -->
+  <section class="py-4" id="aboutSection">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="bg-white border rounded-4 p-4 h-100 shadow-sm">
+            <h4 class="fw-bold mb-2">Why Shop NOVA GOODS?</h4>
+            <p class="text-secondary mb-3">
+              We partner directly with independent industrial designers to bring durable, repairable, and minimalist everyday products straight to your door without retail markups.
+            </p>
+            <div class="row g-3 small fw-semibold">
+              <div class="col-6"><i class="bi bi-check-circle-fill text-success me-1"></i>Verified Quality</div>
+              <div class="col-6"><i class="bi bi-check-circle-fill text-success me-1"></i>Eco-Friendly Packaging</div>
+              <div class="col-6"><i class="bi bi-check-circle-fill text-success me-1"></i>24/7 Customer Support</div>
+              <div class="col-6"><i class="bi bi-check-circle-fill text-success me-1"></i>Fast Order Tracking</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="bg-white border rounded-4 p-4 h-100 shadow-sm">
+            <h4 class="fw-bold mb-2">Join the Insider List</h4>
+            <p class="text-secondary mb-3">Get early access to product launches and exclusive member discounts.</p>
+            <form id="newsletterForm" class="input-group">
+              <input type="email" id="newsletterEmail" class="form-control" placeholder="Enter your email address" required>
+              <button type="submit" class="btn nv-btn-primary">Subscribe</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="nv-footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="nv-brand-icon"><i class="bi bi-bag-heart-fill"></i></span>
+            <span class="fw-bold fs-5 text-white">NOVA GOODS</span>
+          </div>
+          <p class="small text-secondary mb-0">
+            Modern tech, audio, wearables, and everyday carry designed for effortless living.
+          </p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="text-white fw-bold mb-3">Shop</h6>
+          <ul class="list-unstyled small d-grid gap-2">
+            <li><a href="#shopSection">All Products</a></li>
+            <li><a href="#categoriesSection">Categories</a></li>
+            <li><a href="#dealsSection">Seasonal Deals</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-3">
+          <h6 class="text-white fw-bold mb-3">Support</h6>
+          <ul class="list-unstyled small d-grid gap-2">
+            <li><a href="#aboutSection">2-Year Warranty</a></li>
+            <li><a href="#aboutSection">30-Day Returns</a></li>
+            <li><a href="#" data-bs-toggle="modal" data-bs-target="#ordersModal">Order History</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-3">
+          <h6 class="text-white fw-bold mb-3">Promo Codes</h6>
+          <p class="small text-secondary mb-1"><code>WELCOME10</code> — 10% off</p>
+          <p class="small text-secondary mb-0"><code>SAVE20</code> — 20% off</p>
+        </div>
+      </div>
+      <hr class="border-secondary border-opacity-25 my-4">
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small text-secondary">
+        <span>&copy; 2026 NOVA GOODS. All rights reserved.</span>
+        <span>Demo Storefront · Local Cart &amp; Order Persistence</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shopping Cart Offcanvas -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title fw-bold" id="cartOffcanvasLabel">
+        <i class="bi bi-cart3 me-2 text-primary"></i>Your Cart
+      </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <div id="cartItemsContainer" class="flex-grow-1 d-grid gap-3 align-content-start overflow-auto pe-1"></div>
+
+      <div class="border-top pt-3 mt-3">
+        <div class="input-group input-group-sm mb-3">
+          <input type="text" id="promoCodeInput" class="form-control" placeholder="Promo code (WELCOME10 / SAVE20)">
+          <button type="button" id="applyPromoBtn" class="btn btn-outline-primary fw-semibold">Apply</button>
+        </div>
+        <div class="d-flex justify-content-between small text-secondary mb-1">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">$0.00</span>
+        </div>
+        <div class="d-flex justify-content-between small text-success mb-1 d-none" id="cartDiscountRow">
+          <span>Discount (<span id="cartPromoLabel"></span>)</span>
+          <span id="cartDiscountVal">-$0.00</span>
+        </div>
+        <div class="d-flex justify-content-between small text-secondary mb-2">
+          <span>Shipping</span>
+          <span id="cartShipping">$0.00</span>
+        </div>
+        <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+          <span>Total</span>
+          <span id="cartTotal">$0.00</span>
+        </div>
+        <button type="button" id="openCheckoutBtn" class="btn nv-btn-primary w-100" disabled>
+          Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wishlist Offcanvas -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="wishlistOffcanvas" aria-labelledby="wishlistOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title fw-bold" id="wishlistOffcanvasLabel">
+        <i class="bi bi-heart-fill me-2 text-danger"></i>Saved Wishlist
+      </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div id="wishlistItemsContainer" class="d-grid gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Product Quick View Modal -->
+  <div class="modal fade" id="quickViewModal" tabindex="-1" aria-labelledby="qvTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pb-0">
+          <span class="badge text-bg-dark" id="qvCategory"></span>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-4 align-items-center">
+            <div class="col-md-5">
+              <div class="rounded-4 bg-light p-4 text-center" id="qvArtwork"></div>
+            </div>
+            <div class="col-md-7">
+              <h3 class="fw-bold mb-1" id="qvTitle"></h3>
+              <div class="small text-warning fw-semibold mb-2" id="qvRating"></div>
+              <div class="fs-3 fw-bold text-primary mb-3" id="qvPrice"></div>
+              <p class="text-secondary small mb-3" id="qvDescription"></p>
+
+              <div class="mb-3">
+                <div class="small fw-bold mb-1">Select Color: <span id="qvSelectedColorName" class="text-secondary fw-normal"></span></div>
+                <div class="d-flex gap-2" id="qvColors"></div>
+              </div>
+
+              <div class="d-flex align-items-center gap-3 mt-4">
+                <div class="input-group" style="width: 120px;">
+                  <button class="btn btn-outline-secondary" type="button" id="qvQtyDec">-</button>
+                  <input type="text" class="form-control text-center fw-bold" id="qvQtyInput" value="1" readonly>
+                  <button class="btn btn-outline-secondary" type="button" id="qvQtyInc">+</button>
+                </div>
+                <button type="button" id="qvAddToCartBtn" class="btn nv-btn-primary flex-grow-1">
+                  <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="checkoutModalTitle">
+            <i class="bi bi-shield-lock-fill text-primary me-2"></i>Express Checkout (Demo)
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="checkoutForm" class="row g-3">
+            <div class="col-md-6">
+              <label for="chkName" class="form-label small fw-semibold">Full Name</label>
+              <input type="text" id="chkName" class="form-control" placeholder="Alex Rivera" required>
+            </div>
+            <div class="col-md-6">
+              <label for="chkEmail" class="form-label small fw-semibold">Email</label>
+              <input type="email" id="chkEmail" class="form-control" placeholder="alex@example.com" required>
+            </div>
+            <div class="col-12">
+              <label for="chkAddress" class="form-label small fw-semibold">Shipping Address</label>
+              <input type="text" id="chkAddress" class="form-control" placeholder="123 Market Street, Apt 4B" required>
+            </div>
+            <div class="col-md-6">
+              <label for="chkCity" class="form-label small fw-semibold">City</label>
+              <input type="text" id="chkCity" class="form-control" placeholder="San Francisco" required>
+            </div>
+            <div class="col-md-6">
+              <label for="chkPayment" class="form-label small fw-semibold">Payment Method (Demo)</label>
+              <select id="chkPayment" class="form-select">
+                <option value="card">Demo Credit / Debit Card</option>
+                <option value="upi">UPI / Instant Wallet</option>
+                <option value="cod">Cash on Delivery</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Order Total</span>
+                <span class="fs-5 fw-bold text-primary" id="checkoutTotalDisplay">$0.00</span>
+              </div>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn nv-btn-primary w-100 py-2">
+                Place Demo Order
+              </button>
+            </div>
+          </form>
+
+          <div id="checkoutSuccessView" class="text-center py-4 d-none">
+            <div class="display-4 text-success mb-2"><i class="bi bi-check-circle-fill"></i></div>
+            <h4 class="fw-bold mb-2">Order Confirmed!</h4>
+            <p class="text-secondary mb-3" id="checkoutOrderRef"></p>
+            <button type="button" class="btn nv-btn-primary" data-bs-dismiss="modal">Continue Shopping</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order History Modal -->
+  <div class="modal fade" id="ordersModal" tabindex="-1" aria-labelledby="ordersModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="ordersModalLabel">
+            <i class="bi bi-receipt me-2 text-primary"></i>Your Order History
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="ordersHistoryList" class="d-grid gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="nvToastContainer" style="z-index: 1090;"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

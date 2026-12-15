@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Features — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sv-pill mb-2"><i class="bi bi-cpu"></i> <span data-i18n="feat_pill">Platform Architecture</span></span>
+      <h1 class="sv-section-title text-white" data-i18n="feat_title">Designed for Real-World Accessibility</h1>
+      <p class="sv-text-muted mx-auto" style="max-width: 720px;" data-i18n="feat_sub">
+        Every module in Silent Voice works together to deliver fast, honest, and inclusive two-way communication.
+      </p>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-lg-6">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="sv-icon-box"><i class="bi bi-hand-index-thumb"></i></div>
+            <div>
+              <h2 class="h4 fw-bold text-white mb-0" data-i18n="feat_m1_title">1. Sign Language &rarr; Text &rarr; Speech</h2>
+              <span class="small text-info">MediaPipe Hands + TensorFlow.js</span>
+            </div>
+          </div>
+          <p class="sv-text-muted" data-i18n="feat_m1_desc">
+            Tracks 21 3D hand landmarks in real time, extracts scale-invariant finger and pinch features, classifies gestures into words, alphabets, and numbers, and reads sentences aloud cleanly.
+          </p>
+          <a href="/translator" class="btn btn-sv-primary btn-sm" data-i18n="feat_m1_btn">Launch Sign Translator</a>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="sv-icon-box"><i class="bi bi-person-arms-up"></i></div>
+            <div>
+              <h2 class="h4 fw-bold text-white mb-0" data-i18n="feat_m2_title">2. Speech &rarr; Text &rarr; Sign Language</h2>
+              <span class="small text-info">Web Speech API + Articulated Sign Avatar</span>
+            </div>
+          </div>
+          <p class="sv-text-muted" data-i18n="feat_m2_desc">
+            Captures spoken sentences via microphone, displays live transcripts, and translates recognized words or fingerspelled letters onto a smooth animated signing avatar with playback controls.
+          </p>
+          <a href="/translator#speechToSignSection" class="btn btn-sv-outline btn-sm" data-i18n="feat_m2_btn">Launch Speech-to-Sign</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive AI Voice Assistant Module -->
+    <div id="voiceAssistantDemo" class="sv-card p-4 p-lg-5 mb-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5">
+          <span class="sv-pill mb-2"><i class="bi bi-soundwave"></i> <span data-i18n="feat_va_pill">AI Voice Assistant</span></span>
+          <h2 class="h3 fw-bold text-white mb-3" data-i18n="feat_va_title">Natural Speech Output &amp; Voice Controls</h2>
+          <p class="sv-text-muted mb-3" data-i18n="feat_va_desc">
+            Users who do not speak aloud can type or sign messages and let the AI Voice Assistant speak clearly with customizable voice selection, speed, and instant Repeat support.
+          </p>
+          <div class="d-flex align-items-center gap-3">
+            <span class="small sv-text-muted" data-i18n="feat_va_status">Audio Status:</span>
+            <div class="sv-wave-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="p-4 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25">
+            <div class="row g-3 mb-3">
+              <div class="col-md-7">
+                <label for="featVoiceSelect" class="form-label small sv-text-muted" data-i18n="feat_va_voice_opt">Voice Option</label>
+                <select id="featVoiceSelect" class="form-select sv-select" data-voice-select></select>
+              </div>
+              <div class="col-md-5">
+                <label for="featVoiceRate" class="form-label small sv-text-muted">
+                  <span data-i18n="feat_va_speed">Speed:</span> <span id="featVoiceRateVal" class="text-info fw-bold">1.0x</span>
+                </label>
+                <input id="featVoiceRate" type="range" class="form-range" min="0.6" max="1.5" step="0.1" value="1.0" data-voice-rate data-label-target="featVoiceRateVal">
+              </div>
+            </div>
+            <label for="featVoiceText" class="form-label small sv-text-muted" data-i18n="feat_va_msg_label">Message to Speak</label>
+            <textarea id="featVoiceText" class="form-control sv-textarea mb-3" rows="2" data-i18n-placeholder="feat_va_msg_placeholder" data-i18n-value="feat_va_msg_default" placeholder="Type any phrase for Silent Voice to speak aloud...">Hello! Nice to meet you. Communication is for everyone.</textarea>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="featSpeakBtn" class="btn btn-sv-primary">
+                <i class="bi bi-volume-up-fill me-2"></i><span data-i18n="feat_va_speak">Speak Message</span>
+              </button>
+              <button type="button" id="featRepeatBtn" class="btn btn-sv-outline">
+                <i class="bi bi-arrow-repeat me-2"></i><span data-i18n="feat_va_repeat">Repeat</span>
+              </button>
+              <button type="button" id="featStopBtn" class="btn btn-outline-light">
+                <i class="bi bi-stop-fill me-1"></i><span data-i18n="feat_va_stop">Stop</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Communication / Pictograms Preview -->
+    <div class="sv-card p-4 p-lg-5">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+          <span class="sv-pill mb-2"><i class="bi bi-grid-fill"></i> <span data-i18n="feat_picto_pill">Offline-Ready Quick Access</span></span>
+          <h2 class="h3 fw-bold text-white mb-1" data-i18n="feat_picto_title">Quick Communication Pictograms</h2>
+          <p class="sv-text-muted mb-0" data-i18n="feat_picto_sub">Tap any visual card to display its phrase and speak it immediately.</p>
+        </div>
+        <a href="/pictograms" class="btn btn-sv-outline" data-i18n="feat_picto_full_btn">Full Pictogram Board</a>
+      </div>
+
+      <div class="sv-output-box mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+          <div class="small text-info fw-bold" id="pictogramActiveCategory" data-i18n="picto_ready">Ready</div>
+          <div class="fs-5 fw-bold text-white" id="pictogramActiveMessage" data-i18n="picto_prompt">Tap any pictogram card below to display and speak the message.</div>
+        </div>
+        <button id="pictogramRepeatBtn" class="btn btn-sv-primary btn-sm flex-shrink-0" type="button" disabled>
+          <i class="bi bi-arrow-repeat me-1"></i><span data-i18n="picto_repeat">Repeat Speech</span>
+        </button>
+      </div>
+
+      <div class="row g-3">
+        {% for item in pictograms[:8] %}
+        <div class="col-sm-6 col-lg-3" data-picto-col>
+          <button type="button"
+                  class="sv-pictogram-btn"
+                  data-picto-card
+                  data-picto-id="{{ item.id }}"
+                  data-label="{{ item.label }}"
+                  data-phrase="{{ item.phrase }}"
+                  data-category="{{ item.category }}">
+            <span class="sv-pictogram-icon" style="background: {{ item.color }};">
+              <i class="bi {{ item.icon }}"></i>
+            </span>
+            <div>
+              <div class="fw-bold" data-picto-label>{{ item.label }}</div>
+              <div class="small sv-text-muted" data-picto-category>{{ item.category }}</div>
+            </div>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pictograms.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const txt = document.getElementById("featVoiceText");
+    txt?.addEventListener("input", () => { txt.dataset.userEdited = "1"; });
+    document.getElementById("featSpeakBtn")?.addEventListener("click", () => {
+      window.SVVoiceAssistant.speak(txt?.value || "");
+    });
+    document.getElementById("featRepeatBtn")?.addEventListener("click", () => {
+      window.SVVoiceAssistant.repeat();
+    });
+    document.getElementById("featStopBtn")?.addEventListener("click", () => {
+      window.SVVoiceAssistant.stop();
+    });
+  });
+</script>
+{% endblock %}

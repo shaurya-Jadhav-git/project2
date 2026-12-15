@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Admin Multi-Angle Sign Review — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+      <div>
+        <span class="sv-pill mb-2"><i class="bi bi-shield-check"></i> <span data-i18n="admin_rev_pill">Human Reviewer Console</span></span>
+        <h1 class="sv-section-title text-white mb-1" data-i18n="admin_rev_title">Multi-Angle Sign Verification Review</h1>
+        <p class="sv-text-muted mb-0" data-i18n="admin_rev_sub">
+          Inspect every sign simultaneously from four 3D angles, verify joint angles and reference sources, and record human sign-off.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/admin/improvements" class="btn btn-sm btn-outline-warning">
+          <i class="bi bi-clipboard2-check me-1"></i><span data-i18n="admin_imp_link">Improvement Queue &amp; Evals</span>
+        </a>
+        <a href="/dashboard" class="btn btn-sm btn-sv-outline">
+          <i class="bi bi-arrow-left me-1"></i><span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+        <span id="adminReviewCountsBadge" class="badge text-bg-dark border border-info border-opacity-50 d-inline-flex align-items-center px-3">
+          0 / 0
+        </span>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Sign Directory & Filters -->
+      <div class="col-lg-4">
+        <div class="sv-card p-3 p-md-4 h-100 d-flex flex-column">
+          <div class="row g-2 mb-3">
+            <div class="col-12">
+              <label for="adminSignSearch" class="visually-hidden">Search signs</label>
+              <input type="text" id="adminSignSearch" class="form-control form-control-sm sv-input"
+                     data-i18n-placeholder="admin_rev_search_ph" placeholder="Search sign key or label...">
+            </div>
+            <div class="col-4">
+              <select id="adminFilterLang" class="form-select form-select-sm sv-select" aria-label="Filter by sign language">
+                <option value="all" selected data-i18n="admin_filter_all_lang">All Langs</option>
+                <option value="ASL">ASL</option>
+                <option value="ISL">ISL</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <select id="adminFilterStatus" class="form-select form-select-sm sv-select" aria-label="Filter by verification status">
+                <option value="all" selected data-i18n="admin_filter_all_status">All Status</option>
+                <option value="unverified" data-i18n="ver_unverified">Unverified</option>
+                <option value="verified" data-i18n="ver_verified">Verified</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <select id="adminFilterCategory" class="form-select form-select-sm sv-select" aria-label="Filter by category">
+                <option value="all" selected data-i18n="admin_filter_all_cat">All Types</option>
+                <option value="alphabet" data-i18n="admin_cat_alpha">Alphabet</option>
+                <option value="number" data-i18n="admin_cat_num">Number</option>
+                <option value="word" data-i18n="admin_cat_word">Word / Phrase</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="adminSignList" class="sv-admin-sign-list d-grid gap-2 overflow-auto" style="max-height: 680px;" role="listbox" aria-label="Signs for review"></div>
+        </div>
+      </div>
+
+      <!-- Multi-Angle 3D Viewer & Human Verification Controls -->
+      <div class="col-lg-8">
+        <div class="sv-card p-3 p-md-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 id="adminSelTitle" class="h4 fw-bold text-white mb-0">Select a sign</h2>
+                <span id="adminSelLangBadge" class="badge text-bg-info">ASL</span>
+                <span id="adminSelStatusBadge" class="badge text-bg-warning text-dark">Unverified</span>
+                <span id="adminSelCamBadge" class="badge text-bg-secondary">Camera</span>
+              </div>
+              <p id="adminSelInstruction" class="small sv-text-muted mb-0"></p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-1">
+              <button type="button" id="adminPrevSignBtn" class="btn btn-sm btn-sv-outline" title="Previous sign" aria-label="Previous sign">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              <button type="button" id="adminNextSignBtn" class="btn btn-sm btn-sv-outline" title="Next sign" aria-label="Next sign">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Synchronized Playback Toolbar -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="adminPlayAllBtn" class="btn btn-sm btn-sv-primary">
+                <i class="bi bi-play-fill me-1"></i><span data-i18n="trans_btn_play">Play</span>
+              </button>
+              <button type="button" id="adminPauseAllBtn" class="btn btn-sm btn-sv-outline">
+                <i class="bi bi-pause-fill me-1"></i><span data-i18n="trans_btn_pause">Pause</span>
+              </button>
+              <button type="button" id="adminReplayAllBtn" class="btn btn-sm btn-sv-outline">
+                <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="trans_btn_replay">Replay</span>
+              </button>
+              <button type="button" id="adminSlowAllBtn" class="btn btn-sm btn-sv-outline btn-sv-slowmo">
+                <i class="bi bi-hourglass-split me-1"></i><span data-i18n="avatar_slowmo">Slow-Mo</span>
+              </button>
+            </div>
+            <div id="adminSvgCard" class="d-flex align-items-center"></div>
+          </div>
+
+          <!-- 4 Simultaneous Viewing Angles -->
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <div class="sv-admin-angle-card">
+                <div class="small fw-semibold text-info mb-1" data-i18n="avatar_angle_front">Front</div>
+                <div id="adminAngleFront" class="sv-avatar-stage sv-admin-angle-stage" aria-label="Front view angle"></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="sv-admin-angle-card">
+                <div class="small fw-semibold text-info mb-1" data-i18n="avatar_angle_left">Left</div>
+                <div id="adminAngleLeft" class="sv-avatar-stage sv-admin-angle-stage" aria-label="Left 3/4 view angle"></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="sv-admin-angle-card">
+                <div class="small fw-semibold text-info mb-1" data-i18n="avatar_angle_side">Side</div>
+                <div id="adminAngleSide" class="sv-avatar-stage sv-admin-angle-stage" aria-label="Side profile view angle"></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="sv-admin-angle-card">
+                <div class="small fw-semibold text-info mb-1" data-i18n="avatar_angle_hands">Hands</div>
+                <div id="adminAngleHands" class="sv-avatar-stage sv-admin-angle-stage" aria-label="Hands close-up view angle"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pose & Joint Angle Inspector -->
+          <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 mb-3">
+            <h3 class="h6 fw-bold text-white mb-2" data-i18n="admin_pose_spec_title">Extended Pose &amp; Joint Angle Specification</h3>
+            <div id="adminPoseSummaryGrid" class="row g-2 small mb-2"></div>
+            <div class="table-responsive">
+              <table class="table table-dark table-sm align-middle mb-0 small" aria-label="Finger joint angles in degrees">
+                <thead>
+                  <tr>
+                    <th data-i18n="admin_tbl_hand">Hand</th>
+                    <th data-i18n="admin_tbl_finger">Finger</th>
+                    <th>MCP (°)</th>
+                    <th>PIP (°)</th>
+                    <th>DIP (°)</th>
+                    <th>Abd (°)</th>
+                  </tr>
+                </thead>
+                <tbody id="adminJointTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Human Reviewer Sign-Off Form -->
+          <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-warning border-opacity-50">
+            <h3 class="h6 fw-bold text-warning mb-2">
+              <i class="bi bi-person-check-fill me-1"></i><span data-i18n="admin_signoff_title">Human Verification Decision</span>
+            </h3>
+            <div id="adminAuditMeta" class="small sv-text-muted mb-2" aria-live="polite"></div>
+
+            <div class="mb-2">
+              <label for="adminRefSourceInput" class="form-label small sv-text-muted" data-i18n="admin_ref_source_lbl">Reference Source</label>
+              <input type="text" id="adminRefSourceInput" class="form-control form-control-sm sv-input" maxlength="300" required>
+            </div>
+            <div class="mb-2">
+              <label for="adminReviewerNotesInput" class="form-label small sv-text-muted" data-i18n="admin_notes_lbl">Reviewer Notes</label>
+              <textarea id="adminReviewerNotesInput" class="form-control form-control-sm sv-input" rows="2" maxlength="500"
+                        data-i18n-placeholder="admin_notes_ph" placeholder="Document visual check notes across angles..."></textarea>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="adminHumanConfirmCheck">
+              <label class="form-check-label small text-light" for="adminHumanConfirmCheck" data-i18n="admin_human_confirm_lbl">
+                I am a human reviewer confirming I visually inspected all four angles against the reference source.
+              </label>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="adminMarkVerifiedBtn" class="btn btn-sm btn-success">
+                <i class="bi bi-patch-check-fill me-1"></i><span data-i18n="admin_btn_verify">Mark Verified</span>
+              </button>
+              <button type="button" id="adminMarkUnverifiedBtn" class="btn btn-sm btn-outline-warning">
+                <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="admin_btn_unverify">Mark Unverified</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SV_SIGNS_PAYLOAD = {{ signs_payload | tojson }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+<script src="/static/js/sign-svg.js"></script>
+<script src="/static/js/sign-avatar.js"></script>
+<script src="/static/js/admin-signs.js"></script>
+{% endblock %}

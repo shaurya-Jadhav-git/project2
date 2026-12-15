@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% block title %}Live Two-Way Translator — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+      <div>
+        <span class="sv-pill mb-2"><i class="bi bi-arrow-left-right"></i> <span data-i18n="trans_pill">Real-Time Two-Way Engine</span></span>
+        <h1 class="sv-section-title text-white mb-1" data-i18n="trans_title">Live Sign &amp; Speech Translator</h1>
+        <p class="sv-text-muted mb-0" data-i18n="trans_sub">
+          Translate Sign Language into spoken audio, and spoken sentences into realistic 3D Sign Language.
+        </p>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="small sv-text-muted"><i class="bi bi-shield-lock text-info me-1"></i><span data-i18n="trans_local_badge">Camera processed locally</span></span>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- PANEL 1: SIGN LANGUAGE -> TEXT -> SPEECH -->
+      <div class="col-lg-6">
+        <div class="sv-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h5 fw-bold text-white mb-0">
+                <i class="bi bi-camera-video-fill text-info me-2"></i><span data-i18n="trans_p1_title">Sign Language &rarr; Text &rarr; Speech</span>
+              </h2>
+              <span class="small sv-text-muted">MediaPipe Hands + TensorFlow.js</span>
+            </div>
+            <select id="vocabModeSelect" class="form-select form-select-sm sv-select w-auto" aria-label="Recognition vocabulary mode">
+              <option value="all" selected data-i18n="trans_mode_all">All Signs</option>
+              <option value="word" data-i18n="trans_mode_word">Common Words</option>
+              <option value="alphabet" data-i18n="trans_mode_alpha">Alphabets (A–Z)</option>
+              <option value="number" data-i18n="trans_mode_num">Numbers (0–9)</option>
+            </select>
+          </div>
+
+          <div class="sv-video-stage mb-3">
+            <video id="signVideo" class="sv-video-mirrored" playsinline muted></video>
+            <canvas id="signOverlayCanvas" class="sv-video-mirrored"></canvas>
+            <div id="cameraStatusOverlay" class="sv-stage-overlay">
+              <div id="cameraLoadingSpinner" class="spinner-border text-info mb-3 d-none" role="status">
+                <span class="visually-hidden">Loading AI model...</span>
+              </div>
+              <i class="bi bi-webcam fs-1 text-info mb-2"></i>
+              <p id="cameraOverlayMsg" class="mb-0 text-light small" style="max-width: 340px;" data-i18n="trans_cam_prompt">
+                Click Start Camera to enable real-time hand landmark detection and sign classification.
+              </p>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" id="startCameraBtn" class="btn btn-sv-primary">
+              <i class="bi bi-play-circle-fill me-1"></i><span data-i18n="trans_btn_start_cam">Start Camera</span>
+            </button>
+            <button type="button" id="stopCameraBtn" class="btn btn-outline-danger" disabled>
+              <i class="bi bi-stop-circle-fill me-1"></i><span data-i18n="trans_btn_stop_cam">Stop Camera</span>
+            </button>
+            <button type="button" id="clearSignTextBtn" class="btn btn-sv-outline">
+              <i class="bi bi-eraser me-1"></i><span data-i18n="trans_btn_clear">Clear Text</span>
+            </button>
+          </div>
+
+          <!-- Live Detection Status -->
+          <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small sv-text-muted" data-i18n="trans_live_status_lbl">Live Gesture Status:</span>
+              <span id="liveDetectedSign" class="badge text-bg-secondary fs-6 px-3 py-2" data-i18n="trans_cam_idle">Camera idle</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="small sv-text-muted" data-i18n="trans_confidence_lbl">Confidence:</span>
+              <div class="progress flex-grow-1 bg-dark" style="height: 8px;">
+                <div id="liveConfidenceBar" class="progress-bar bg-info" style="width: 0%;"></div>
+              </div>
+              <span id="liveConfidenceText" class="small fw-bold text-info">0%</span>
+            </div>
+          </div>
+
+          <!-- Output Sentence Box -->
+          <label class="small sv-text-muted mb-1" data-i18n="trans_sentence_lbl">Recognized Words &amp; Sentences</label>
+          <div id="recognizedSentence" class="sv-output-box mb-3 fs-5 fw-semibold" aria-live="polite">
+            <span class="sv-text-muted" data-i18n="trans_sentence_placeholder">Recognized words and sentences will appear here as you sign...</span>
+          </div>
+
+          <!-- AI Voice Assistant Controls -->
+          <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-soundwave text-info"></i>
+                <span class="fw-bold small text-white" data-i18n="trans_va_title">AI Voice Assistant</span>
+                <div class="sv-wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="autoSpeakSign" checked>
+                <label class="form-check-label small sv-text-muted" for="autoSpeakSign" data-i18n="trans_auto_speak">Auto-Speak</label>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-sm-7">
+                <select class="form-select form-select-sm sv-select" data-voice-select aria-label="Voice assistant voice option"></select>
+              </div>
+              <div class="col-sm-5 d-flex align-items-center gap-2">
+                <span class="small sv-text-muted" data-i18n="trans_rate_lbl">Rate:</span>
+                <input type="range" class="form-range" min="0.6" max="1.5" step="0.1" value="1.0" data-voice-rate data-label-target="transRateLbl" aria-label="Voice rate">
+                <span id="transRateLbl" class="small text-info fw-bold">1.0x</span>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="speakSignTextBtn" class="btn btn-sm btn-sv-primary">
+                <i class="bi bi-volume-up-fill me-1"></i><span data-i18n="trans_btn_speak_sentence">Speak Sentence</span>
+              </button>
+              <button type="button" id="repeatSpeechBtn" class="btn btn-sm btn-sv-outline">
+                <i class="bi bi-arrow-repeat me-1"></i><span data-i18n="trans_btn_repeat">Repeat</span>
+              </button>
+              <button type="button" id="stopSpeechBtn" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-stop-fill me-1"></i><span data-i18n="trans_btn_stop">Stop</span>
+              </button>
+              <button type="button" id="copySignTextBtn" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-clipboard me-1"></i><span data-i18n="trans_btn_copy">Copy</span>
+              </button>
+              <button type="button" id="saveSignHistoryBtn" class="btn btn-sm btn-outline-info">
+                <i class="bi bi-bookmark-plus me-1"></i><span data-i18n="trans_btn_save">Save</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Extensible Custom Sign Addition -->
+          <details class="mt-auto">
+            <summary class="small text-info fw-semibold" style="cursor: pointer;">
+              <i class="bi bi-plus-circle me-1"></i><span data-i18n="trans_teach_title">Teach a New Sign (Extensible Classifier)</span>
+            </summary>
+            <div class="pt-2 d-flex gap-2">
+              <input type="text" id="customSignName" class="form-control form-control-sm sv-input" data-i18n-placeholder="trans_teach_placeholder" placeholder="Sign label (e.g., Coffee)">
+              <button type="button" id="captureCustomSignBtn" class="btn btn-sm btn-sv-outline flex-shrink-0" disabled data-i18n="trans_teach_btn">
+                Capture Pose
+              </button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- PANEL 2: SPEECH / TEXT -> 3D SIGN LANGUAGE AVATAR -->
+      <div class="col-lg-6" id="speechToSignSection">
+        <div class="sv-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h5 fw-bold text-white mb-0">
+                <i class="bi bi-mic-fill text-info me-2"></i><span data-i18n="trans_p2_title">Speech &rarr; Text &rarr; Sign Language</span>
+              </h2>
+              <span class="small sv-text-muted" data-i18n="trans_p2_sub">Web Speech Recognition + Rotatable 3D Human Avatar</span>
+            </div>
+            <span id="micStatusBadge" class="badge text-bg-dark border border-info border-opacity-50 px-3 py-2" data-i18n="trans_mic_ready">
+              Microphone ready
+            </span>
+          </div>
+
+          <!-- Interactive 3D Sign Avatar Stage -->
+          <div id="transAvatarStage" class="sv-avatar-stage mb-2">
+            <canvas id="signAvatarCanvas" width="640" height="480" aria-label="Animated 3D Sign Language Avatar"></canvas>
+          </div>
+
+          <!-- Viewing Angle & Zoom Bar -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="sv-angle-bar">
+              <span class="small sv-text-muted me-1" data-i18n="avatar_view_label">Angle:</span>
+              <button type="button" class="sv-angle-btn active" data-trans-angle="front" data-i18n="avatar_angle_front">Front</button>
+              <button type="button" class="sv-angle-btn" data-trans-angle="left" data-i18n="avatar_angle_left">Left</button>
+              <button type="button" class="sv-angle-btn" data-trans-angle="right" data-i18n="avatar_angle_right">Right</button>
+              <button type="button" class="sv-angle-btn" data-trans-angle="side" data-i18n="avatar_angle_side">Side</button>
+              <button type="button" class="sv-angle-btn" data-trans-angle="hands" data-i18n="avatar_angle_hands">Hands</button>
+            </div>
+            <div class="d-flex gap-1">
+              <button type="button" class="sv-angle-btn" id="transZoomInBtn" title="Zoom In"><i class="bi bi-plus-lg"></i></button>
+              <button type="button" class="sv-angle-btn" id="transZoomOutBtn" title="Zoom Out"><i class="bi bi-dash-lg"></i></button>
+              <button type="button" class="sv-angle-btn" id="transAutoRotateBtn" data-i18n="avatar_orbit">Auto-Orbit</button>
+            </div>
+          </div>
+
+          <!-- Avatar Playback & Slow-Motion Controls -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="playAvatarBtn" class="btn btn-sm btn-sv-primary">
+                <i class="bi bi-play-fill me-1"></i><span data-i18n="trans_btn_play">Play</span>
+              </button>
+              <button type="button" id="pauseAvatarBtn" class="btn btn-sm btn-sv-outline">
+                <i class="bi bi-pause-fill me-1"></i><span data-i18n="trans_btn_pause">Pause</span>
+              </button>
+              <button type="button" id="replayAvatarBtn" class="btn btn-sm btn-sv-outline">
+                <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="trans_btn_replay">Replay</span>
+              </button>
+              <button type="button" id="slowMoAvatarBtn" class="btn btn-sm btn-sv-outline btn-sv-slowmo">
+                <i class="bi bi-hourglass-split me-1"></i><span data-i18n="avatar_slowmo">Slow-Mo</span>
+              </button>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <label for="avatarSpeedSelect" class="small sv-text-muted" data-i18n="trans_speed_lbl">Speed:</label>
+              <select id="avatarSpeedSelect" class="form-select form-select-sm sv-select w-auto">
+                <option value="0.25">0.25x</option>
+                <option value="0.4">0.4x</option>
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Speech / Text Input -->
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <button type="button" id="startMicBtn" class="btn btn-sv-primary">
+              <i class="bi bi-mic-fill me-2"></i><span data-i18n="trans_btn_mic">Speak with Mic</span>
+            </button>
+            <div class="d-flex align-items-center gap-1 ms-auto">
+              <label for="signLanguageSelect" class="small sv-text-muted mb-0" data-i18n="trans_sign_lang_lbl">Sign Language:</label>
+              <select id="signLanguageSelect" class="form-select form-select-sm sv-select w-auto" aria-label="Target sign language (no mixing in one sentence)">
+                <option value="ASL" selected>ASL</option>
+                <option value="ISL">ISL</option>
+              </select>
+            </div>
+            <div class="form-check form-switch d-flex align-items-center">
+              <input class="form-check-input me-2" type="checkbox" id="allowFingerspell" checked>
+              <label class="form-check-label small sv-text-muted" for="allowFingerspell" data-i18n="trans_fingerspell">Fingerspell unknown words</label>
+            </div>
+          </div>
+
+          <div class="input-group mb-3">
+            <input type="text" id="speechTextInput" class="form-control sv-input" data-i18n-placeholder="trans_speech_placeholder" placeholder="Spoken text appears here, or type e.g. 'Hello thank you help'...">
+            <button type="button" id="translateTextToSignBtn" class="btn btn-sv-outline" data-i18n="trans_btn_translate_sign">
+              Translate to Sign
+            </button>
+          </div>
+
+          <label class="small sv-text-muted mb-1" data-i18n="trans_timeline_lbl">Sign Sequence Timeline</label>
+          <div id="signTokenChips" class="sv-output-box d-flex flex-wrap align-items-start gap-2 mt-auto" style="min-height: 82px;">
+            <span class="sv-text-muted small" data-i18n="trans_timeline_empty">Speak or enter a phrase to view its animated sign sequence.</span>
+          </div>
+          <div id="signPlanSummary" class="mt-2 p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 small">
+            <div class="small sv-text-muted" data-i18n="plan_grammar_disclaimer">
+              Not full sign language grammar: maps known phrases, words, and fingerspelling in word order.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK PICTOGRAM STRIP -->
+    <div class="sv-card p-4 mt-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h2 class="h5 fw-bold text-white mb-0"><i class="bi bi-lightning-charge-fill text-info me-2"></i><span data-i18n="trans_quick_picto_title">Quick Communication Pictograms</span></h2>
+          <span class="small sv-text-muted" data-i18n="trans_quick_picto_sub">Tap any button for instant visual + spoken communication</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="pictogramAutoSpeak" checked>
+            <label class="form-check-label small sv-text-muted" for="pictogramAutoSpeak" data-i18n="trans_auto_speak">Auto-Speak</label>
+          </div>
+          <a href="/pictograms" class="btn btn-sm btn-sv-outline" data-i18n="trans_all_pictos">All Pictograms</a>
+        </div>
+      </div>
+
+      <div class="sv-output-box mb-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2" style="min-height: 68px;">
+        <div>
+          <span class="small text-info fw-bold" id="pictogramActiveCategory" data-i18n="picto_ready">Ready</span>
+          <div class="fw-bold text-white" id="pictogramActiveMessage" data-i18n="picto_prompt">Select a quick pictogram button below.</div>
+        </div>
+        <button type="button" id="pictogramRepeatBtn" class="btn btn-sm btn-sv-primary" disabled>
+          <i class="bi bi-arrow-repeat me-1"></i><span data-i18n="trans_btn_repeat">Repeat</span>
+        </button>
+      </div>
+
+      <div class="row g-2">
+        {% for item in pictograms[:8] %}
+        <div class="col-6 col-md-3" data-picto-col>
+          <button type="button"
+                  class="sv-pictogram-btn p-2 px-3"
+                  data-picto-card
+                  data-picto-id="{{ item.id }}"
+                  data-label="{{ item.label }}"
+                  data-phrase="{{ item.phrase }}"
+                  data-category="{{ item.category }}"
+                  data-category-key="{{ item.category }}">
+            <span class="sv-pictogram-icon" style="background: {{ item.color }}; width:40px; height:40px; font-size:1.15rem;">
+              <i class="bi {{ item.icon }}"></i>
+            </span>
+            <span class="fw-semibold small" data-picto-label>{{ item.label }}</span>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SV_SIGNS_PAYLOAD = {{ signs_payload | tojson }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="/static/js/sign-classifier.js"></script>
+<script src="/static/js/sign-avatar.js"></script>
+<script src="/static/js/translator.js"></script>
+<script src="/static/js/pictograms.js"></script>
+{% endblock %}

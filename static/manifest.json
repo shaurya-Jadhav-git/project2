@@ -1,0 +1,25 @@
+{
+  "name": "SILENT VOICE — AI Two-Way Sign & Speech Translator",
+  "short_name": "Silent Voice",
+  "description": "Breaking Communication Barriers, Connecting Every Voice. Real-time Sign Language to Speech, Speech to Sign Language, AI Learning Mode, and Offline Pictograms.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#060b19",
+  "theme_color": "#0b142c",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

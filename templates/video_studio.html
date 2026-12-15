@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Video Studio — SILENT VOICE{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+      <div>
+        <span class="sv-pill mb-2"><i class="bi bi-film"></i> <span data-i18n="vs_pill">AI Sign Video Generator</span></span>
+        <h1 class="sv-section-title text-white mb-1" data-i18n="vs_title">Sign Language Video Studio</h1>
+        <p class="sv-text-muted mb-0" data-i18n="vs_sub">
+          Generate a short grounded script, review the token cost first, edit the planned signs, and render a downloadable WebM or MP4 video directly in your browser.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span id="vsDailyQuotaBadge" class="badge text-bg-dark border border-info border-opacity-50 px-3 py-2">
+          Videos today: 0 / {{ video_config.daily_video_limit }}
+        </span>
+        <span id="vsTokenBalanceBadge" class="badge text-bg-info px-3 py-2">
+          {{ "--" if not current_user else "..." }}
+        </span>
+      </div>
+    </div>
+
+    {% if not current_user %}
+    <div class="alert alert-info d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4" role="status">
+      <div data-i18n="vs_guest_banner">
+        Guest Mode: You can type/edit scripts manually and test browser video rendering locally. Sign in to generate AI scripts with tokens and save Video History.
+      </div>
+      <a href="/auth" class="btn btn-sm btn-primary flex-shrink-0" data-i18n="dash_guest_cta">Sign In / Sign Up</a>
+    </div>
+    {% endif %}
+
+    <div id="vsSupportAlert" class="alert alert-info mb-4" role="status" aria-live="polite"></div>
+
+    <div class="row g-4">
+      <!-- Left Column: Prompt -> Estimate/Confirm -> Script Editor -> History -->
+      <div class="col-lg-6">
+        <div class="sv-card p-3 p-md-4 mb-4">
+          <h2 class="h5 fw-bold text-white mb-3">
+            <i class="bi bi-magic text-info me-2" aria-hidden="true"></i><span data-i18n="vs_step1_title">1. Request AI Script &amp; Review Cost</span>
+          </h2>
+
+          <div class="mb-3">
+            <label for="vsPromptInput" class="form-label small sv-text-muted" data-i18n="vs_prompt_lbl">What kind of video do you need?</label>
+            <input type="text" id="vsPromptInput" class="form-control sv-input" maxlength="{{ video_config.max_prompt_chars }}"
+                   data-i18n-placeholder="vs_prompt_ph" placeholder="e.g. a video for asking for water">
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-sm-4">
+              <label for="vsSignLangSelect" class="form-label small sv-text-muted" data-i18n="trans_sign_lang_lbl">Sign Language:</label>
+              <select id="vsSignLangSelect" class="form-select form-select-sm sv-select">
+                <option value="ASL" selected>ASL</option>
+                <option value="ISL">ISL</option>
+              </select>
+            </div>
+            <div class="col-6 col-sm-4">
+              <label for="vsFormatSelect" class="form-label small sv-text-muted" data-i18n="vs_format_lbl">Format:</label>
+              <select id="vsFormatSelect" class="form-select form-select-sm sv-select">
+                <option value="webm" selected>WebM</option>
+                <option value="mp4">MP4</option>
+              </select>
+            </div>
+            <div class="col-12 col-sm-4">
+              <label for="vsSpeedSelect" class="form-label small sv-text-muted" data-i18n="trans_speed_lbl">Speed:</label>
+              <select id="vsSpeedSelect" class="form-select form-select-sm sv-select">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3 mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="vsCaptionsCheck" checked>
+              <label class="form-check-label small text-light" for="vsCaptionsCheck" data-i18n="vs_captions_lbl">Burn-in Captions</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="vsAudioCheck">
+              <label class="form-check-label small text-light" for="vsAudioCheck" data-i18n="vs_audio_lbl">Optional Audio Cues</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="vsFingerspellCheck" checked>
+              <label class="form-check-label small text-light" for="vsFingerspellCheck" data-i18n="trans_fingerspell">Fingerspell unknown words</label>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="vsEstimateBtn" class="btn btn-sv-primary" {% if not current_user %}disabled{% endif %}>
+              <i class="bi bi-coin me-1" aria-hidden="true"></i><span data-i18n="vs_btn_estimate">Estimate Cost &amp; Prepare</span>
+            </button>
+            <button type="button" id="vsAbortJobBtn" class="btn btn-outline-danger d-none">
+              <i class="bi bi-x-circle me-1" aria-hidden="true"></i><span data-i18n="vs_btn_abort_refund">Cancel &amp; Refund</span>
+            </button>
+          </div>
+
+          <!-- Token Cost Confirmation Panel -->
+          <div id="vsConfirmCard" class="p-3 rounded-4 bg-dark bg-opacity-75 border border-warning mt-3 d-none" role="region" aria-label="Token cost confirmation">
+            <div class="fw-bold text-warning mb-1" data-i18n="vs_confirm_title">Confirm AI Token Cost</div>
+            <div id="vsEstimateDetails" class="small text-light mb-2"></div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="vsConfirmGenerateBtn" class="btn btn-sm btn-success">
+                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i><span data-i18n="vs_btn_confirm_gen">Confirm &amp; Generate Script</span>
+              </button>
+              <button type="button" id="vsCancelEstimateBtn" class="btn btn-sm btn-outline-light" data-i18n="ast_cancel_btn">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Script Editor + Planner Breakdown + Unverified Label -->
+        <div class="sv-card p-3 p-md-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="h5 fw-bold text-white mb-0">
+              <i class="bi bi-pencil-square text-info me-2" aria-hidden="true"></i><span data-i18n="vs_step2_title">2. Edit Script &amp; Verify Signs</span>
+            </h2>
+            <span id="vsLengthStats" class="small sv-text-muted">0 / {{ video_config.max_script_words }} words · 0s / {{ video_config.max_duration_seconds }}s</span>
+          </div>
+
+          <label for="vsScriptEditor" class="visually-hidden">Editable Sign Script</label>
+          <textarea id="vsScriptEditor" class="form-control sv-input mb-2" rows="2"
+                    data-i18n-placeholder="vs_script_ph" placeholder="Generated script appears here (or type your own short phrase to preview & record)..."></textarea>
+
+          <div id="vsLengthWarning" class="alert alert-danger py-2 small mb-2 d-none" role="alert"></div>
+          <div id="vsUnverifiedAlert" class="alert alert-warning py-2 small mb-2 d-none" role="status"></div>
+
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" id="vsPlanScriptBtn" class="btn btn-sm btn-sv-outline">
+              <i class="bi bi-eye me-1" aria-hidden="true"></i><span data-i18n="vs_btn_preview">Preview Signs</span>
+            </button>
+            <button type="button" id="vsSaveHistoryBtn" class="btn btn-sm btn-outline-info" {% if not current_user %}disabled{% endif %}>
+              <i class="bi bi-bookmark-check me-1" aria-hidden="true"></i><span data-i18n="vs_btn_save_hist">Save Script &amp; Settings</span>
+            </button>
+          </div>
+
+          <div id="vsTokenChips" class="sv-output-box d-flex flex-wrap align-items-start gap-2 mb-2" style="min-height: 58px;"></div>
+          <div id="vsPlanSummary" class="p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 small"></div>
+        </div>
+
+        <!-- Step 4: Video History -->
+        <div class="sv-card p-3 p-md-4">
+          <h2 class="h5 fw-bold text-white mb-3">
+            <i class="bi bi-collection-play text-info me-2" aria-hidden="true"></i><span data-i18n="vs_history_title">Saved Video History (Re-Render Anytime)</span>
+          </h2>
+          <div id="vsHistoryList" class="d-grid gap-2">
+            <span class="small sv-text-muted" data-i18n="vs_history_empty">No saved video scripts yet.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Avatar Preview + MediaRecorder Output -->
+      <div class="col-lg-6">
+        <div class="sv-card p-3 p-md-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="h5 fw-bold text-white mb-0">
+              <i class="bi bi-camera-reels text-info me-2" aria-hidden="true"></i><span data-i18n="vs_step3_title">3. Avatar Stage &amp; Video Export</span>
+            </h2>
+            <span id="vsStageUnverifiedBadge" class="badge text-bg-warning text-dark d-none" data-i18n="vs_unverified_tag">
+              Contains Unverified Signs
+            </span>
+          </div>
+
+          <div id="vsAvatarStage" class="sv-avatar-stage sv-avatar-stage-tall mb-2" aria-label="Video Studio 3D Avatar Preview"></div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="sv-angle-bar">
+              <button type="button" class="sv-angle-btn active" data-vs-angle="front" data-i18n="avatar_angle_front">Front</button>
+              <button type="button" class="sv-angle-btn" data-vs-angle="left" data-i18n="avatar_angle_left">Left</button>
+              <button type="button" class="sv-angle-btn" data-vs-angle="right" data-i18n="avatar_angle_right">Right</button>
+              <button type="button" class="sv-angle-btn" data-vs-angle="hands" data-i18n="avatar_angle_hands">Hands</button>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" id="vsPlayPreviewBtn" class="btn btn-sm btn-sv-outline">
+                <i class="bi bi-play-fill me-1" aria-hidden="true"></i><span data-i18n="trans_btn_play">Play</span>
+              </button>
+              <button type="button" id="vsRecordBtn" class="btn btn-sm btn-sv-primary">
+                <i class="bi bi-record-circle me-1" aria-hidden="true"></i><span data-i18n="vs_btn_record">Render &amp; Record Video</span>
+              </button>
+              <button type="button" id="vsStopRecordBtn" class="btn btn-sm btn-outline-danger d-none">
+                <i class="bi bi-stop-circle me-1" aria-hidden="true"></i><span data-i18n="vs_btn_stop_record">Stop</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="vsRecordStatus" class="small text-info mb-2" aria-live="polite"></div>
+
+          <!-- Exported Video Playback & Download -->
+          <div id="vsExportResultCard" class="p-3 rounded-4 bg-dark bg-opacity-75 border border-info border-opacity-50 d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <strong class="text-white small" data-i18n="vs_export_ready">Rendered Video Preview</strong>
+              <span id="vsExportMetaBadge" class="badge text-bg-info"></span>
+            </div>
+            <video id="vsOutputVideo" class="w-100 rounded-3 mb-2 bg-black" controls playsinline style="max-height: 300px;"></video>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <span id="vsExportVerifyNote" class="small text-warning"></span>
+              <a id="vsDownloadLink" class="btn btn-sm btn-success" download="silent-voice-video.webm">
+                <i class="bi bi-download me-1" aria-hidden="true"></i><span data-i18n="vs_btn_download">Download Video</span>
+              </a>
+            </div>
+          </div>
+
+          <div id="vsFeedbackBar" class="d-flex flex-wrap align-items-center gap-2 pt-3 mt-3 border-top border-secondary border-opacity-25">
+            <span class="small sv-text-muted" data-i18n="fb_rate_video_lbl">Rate video &amp; signs:</span>
+            <button type="button" id="vsFeedbackUpBtn" class="btn btn-sm btn-outline-success py-0 px-2">
+              <i class="bi bi-hand-thumbs-up me-1" aria-hidden="true"></i><span data-i18n="fb_up_btn">Helpful</span>
+            </button>
+            <button type="button" id="vsFeedbackDownBtn" class="btn btn-sm btn-outline-warning py-0 px-2">
+              <i class="bi bi-hand-thumbs-down me-1" aria-hidden="true"></i><span data-i18n="fb_down_btn">Needs work</span>
+            </button>
+            <button type="button" id="vsFeedbackWrongBtn" class="btn btn-sm btn-outline-danger py-0 px-2 ms-auto">
+              <i class="bi bi-flag me-1" aria-hidden="true"></i><span data-i18n="fb_wrong_sign_btn">This sign is wrong</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SV_SIGNS_PAYLOAD = {{ signs_payload | tojson }};
+  window.SV_VIDEO_CONFIG = {{ video_config | tojson }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+<script src="/static/js/sign-avatar.js"></script>
+<script src="/static/js/video-studio.js"></script>
+{% endblock %}

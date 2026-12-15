@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+{% block title %}SILENT VOICE — Breaking Communication Barriers, Connecting Every Voice{% endblock %}
+
+{% block content %}
+<section class="sv-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="sv-hero-banner mb-3">
+          <i class="bi bi-universal-access-circle text-info fs-5"></i>
+          <span data-i18n="home_banner">Communication is for Everyone.</span>
+        </div>
+        <h1 class="display-4 fw-extrabold mb-3 lh-sm">
+          <span class="sv-gradient-text" data-i18n="brand_name">SILENT VOICE</span>
+        </h1>
+        <p class="fs-4 fw-semibold text-info mb-3" data-i18n="home_tagline">
+          "Breaking Communication Barriers, Connecting Every Voice."
+        </p>
+        <p class="lead sv-text-muted mb-4" data-i18n="home_intro">
+          An AI-powered two-way communication platform built to empower deaf, hard-of-hearing, speech-impaired, and hearing individuals to converse effortlessly—translating Sign Language into text and natural speech, and turning spoken words into realistic 3D animated Sign Language.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="/translator" class="btn btn-sv-primary btn-lg px-4">
+            <i class="bi bi-camera-video-fill me-2"></i><span data-i18n="home_cta_translate">Start Translating</span>
+          </a>
+          <a href="/learning" class="btn btn-sv-outline btn-lg px-4">
+            <i class="bi bi-mortarboard-fill me-2"></i><span data-i18n="home_cta_learn">Learn Sign Language</span>
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 pt-2 small sv-text-muted">
+          <span><i class="bi bi-badge-3d text-info me-1"></i><span data-i18n="home_chip_3d">3D Virtual Human Avatar</span></span>
+          <span><i class="bi bi-shield-check text-info me-1"></i><span data-i18n="home_chip_webcam">On-device Webcam AI</span></span>
+          <span><i class="bi bi-soundwave text-info me-1"></i><span data-i18n="home_chip_voice">AI Voice Assistant</span></span>
+          <span><i class="bi bi-wifi-off text-info me-1"></i><span data-i18n="home_chip_offline">Offline Quick Pictograms</span></span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sv-hero-stage shadow-lg">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 sv-depth-layer">
+            <span class="sv-pill"><i class="bi bi-stars"></i> <span data-i18n="home_stage_pill">Two-Way 3D AI Bridge</span></span>
+            <span class="badge rounded-pill text-bg-dark border border-info border-opacity-50 px-3 py-2">
+              <i class="bi bi-hand-index-thumb me-1 text-info"></i> <span data-i18n="home_stage_badge">Live Sign &harr; 3D Avatar</span>
+            </span>
+          </div>
+
+          <!-- Live Interactive 3D Virtual Signing Human in Hero -->
+          <div id="heroAvatarStage" class="sv-avatar-stage sv-avatar-stage-tall mb-3" aria-label="Interactive 3D Virtual Human demonstrating Sign Language"></div>
+
+          <!-- Hero Quick Demo & Angle Bar -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 sv-depth-layer">
+            <div class="d-flex flex-wrap gap-1">
+              <button type="button" class="sv-angle-btn active" data-hero-sign="HELLO" data-i18n="sign_hello">Hello</button>
+              <button type="button" class="sv-angle-btn" data-hero-sign="THANK YOU" data-i18n="sign_thank_you">Thank You</button>
+              <button type="button" class="sv-angle-btn" data-hero-sign="HELP" data-i18n="sign_help">Help</button>
+              <button type="button" class="sv-angle-btn" data-hero-sign="I LOVE YOU" data-i18n="sign_love">I Love You</button>
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+              <button type="button" class="sv-angle-btn" data-hero-angle="front" title="Front View"><i class="bi bi-person-bounding-box"></i></button>
+              <button type="button" class="sv-angle-btn" data-hero-angle="left" title="Left 3/4"><i class="bi bi-arrow-counterclockwise"></i></button>
+              <button type="button" class="sv-angle-btn" data-hero-angle="right" title="Right 3/4"><i class="bi bi-arrow-clockwise"></i></button>
+              <button type="button" class="sv-angle-btn" data-hero-angle="hands" title="Hands Close-up"><i class="bi bi-zoom-in"></i></button>
+              <button type="button" class="sv-angle-btn" id="heroSlowMoBtn" title="Slow Motion"><i class="bi bi-speedometer2 me-1"></i><span data-i18n="avatar_slowmo">Slow-Mo</span></button>
+            </div>
+          </div>
+
+          <div class="row g-2 sv-depth-layer">
+            <div class="col-6">
+              <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25">
+                <div class="small text-info fw-bold" data-i18n="home_stage_left_title">Sign &rarr; Text &rarr; Speech</div>
+                <div class="small sv-text-muted" data-i18n="home_stage_left_sub">MediaPipe + TensorFlow.js</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-purple border-opacity-25" style="border-color: rgba(168,85,247,0.35)!important;">
+                <div class="small fw-bold" style="color:#d8b4fe;" data-i18n="home_stage_right_title">Speech &rarr; Text &rarr; 3D Sign</div>
+                <div class="small sv-text-muted" data-i18n="home_stage_right_sub">Web Speech + 3D Virtual Human</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive 3D Avatar Demonstration & Text-to-Sign Studio -->
+<section class="py-5" id="avatar3dDemoSection">
+  <div class="container">
+    <div class="sv-card p-4 p-lg-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+          <div id="homeDemoAvatarStage" class="sv-avatar-stage sv-avatar-stage-tall mb-3" aria-label="3D Sign Language Avatar Demonstration Studio"></div>
+
+          <!-- Viewing Angles + Zoom + Playback -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="sv-angle-bar">
+              <span class="small sv-text-muted me-1" data-i18n="avatar_view_label">Angle:</span>
+              <button type="button" class="sv-angle-btn active" data-demo-angle="front" data-i18n="avatar_angle_front">Front</button>
+              <button type="button" class="sv-angle-btn" data-demo-angle="left" data-i18n="avatar_angle_left">Left</button>
+              <button type="button" class="sv-angle-btn" data-demo-angle="right" data-i18n="avatar_angle_right">Right</button>
+              <button type="button" class="sv-angle-btn" data-demo-angle="side" data-i18n="avatar_angle_side">Side</button>
+              <button type="button" class="sv-angle-btn" data-demo-angle="hands" data-i18n="avatar_angle_hands">Hands</button>
+            </div>
+            <div class="d-flex gap-1">
+              <button type="button" class="sv-angle-btn" id="homeDemoZoomIn" title="Zoom In"><i class="bi bi-plus-lg"></i></button>
+              <button type="button" class="sv-angle-btn" id="homeDemoZoomOut" title="Zoom Out"><i class="bi bi-dash-lg"></i></button>
+              <button type="button" class="sv-angle-btn" id="homeDemoAutoRotate" data-i18n="avatar_orbit">Auto-Orbit</button>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="homeDemoPlayBtn" class="btn btn-sm btn-sv-primary">
+                <i class="bi bi-play-fill me-1"></i><span data-i18n="trans_btn_play">Play</span>
+              </button>
+              <button type="button" id="homeDemoPauseBtn" class="btn btn-sm btn-sv-outline">
+                <i class="bi bi-pause-fill me-1"></i><span data-i18n="trans_btn_pause">Pause</span>
+              </button>
+              <button type="button" id="homeDemoReplayBtn" class="btn btn-sm btn-sv-outline">
+                <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="trans_btn_replay">Replay</span>
+              </button>
+            </div>
+            <button type="button" id="homeDemoSlowMoBtn" class="btn btn-sm btn-sv-outline btn-sv-slowmo">
+              <i class="bi bi-hourglass-split me-1"></i><span data-i18n="avatar_slowmo_full">Slow-Motion (0.4x)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <span class="sv-pill mb-2"><i class="bi bi-badge-3d-fill"></i> <span data-i18n="home_3d_pill">Interactive 3D Virtual Human</span></span>
+          <h2 class="sv-section-title text-white mb-2" data-i18n="home_3d_title">Experience Realistic 3D Sign Language</h2>
+          <p class="sv-text-muted mb-4" data-i18n="home_3d_desc">
+            Drag to rotate our virtual human 360°, switch viewing angles, enable slow-motion to study finger articulations, or type any phrase in English, Hindi, or Marathi to see it signed in real time.
+          </p>
+
+          <!-- Text-to-3D Sign Bar -->
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="homeDemoTextInput" class="small sv-text-muted" data-i18n="home_3d_input_lbl">Text-to-3D Sign Language</label>
+            <select id="homeDemoSignLangSelect" class="form-select form-select-sm sv-select w-auto" aria-label="Sign Language">
+              <option value="ASL" selected>ASL</option>
+              <option value="ISL">ISL</option>
+            </select>
+          </div>
+          <div class="input-group mb-3">
+            <input type="text" id="homeDemoTextInput" class="form-control sv-input" data-i18n-placeholder="home_3d_input_ph" placeholder="Type e.g. 'Hello Thank You Help' or 'नमस्ते धन्यवाद'...">
+            <button type="button" id="homeDemoAnimateBtn" class="btn btn-sv-primary">
+              <i class="bi bi-play-circle me-1"></i><span data-i18n="home_3d_animate_btn">Animate 3D</span>
+            </button>
+          </div>
+
+          <div class="small sv-text-muted mb-2" data-i18n="home_3d_presets_lbl">Quick 3D Sign Demonstrations:</div>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% set demo_presets = [
+              ("Hello", "sign_hello"), ("Thank You", "sign_thank_you"), ("Yes", "sign_yes"),
+              ("No", "sign_no"), ("Please", "sign_please"), ("Help", "sign_help"),
+              ("I Love You", "sign_love"), ("Water", "sign_water"), ("Food", "sign_food"),
+              ("Emergency", "sign_emergency"), ("Hospital", "sign_hospital"), ("Stop", "sign_stop")
+            ] %}
+            {% for w, ikey in demo_presets %}
+            <button type="button" class="btn btn-sm btn-sv-outline rounded-pill" data-demo-phrase="{{ w }}" data-i18n="{{ ikey }}">{{ w }}</button>
+            {% endfor %}
+          </div>
+
+          <div id="homeDemoTokens" class="sv-output-box d-flex flex-wrap align-items-center gap-2" style="min-height: 68px;">
+            <span class="small sv-text-muted" data-i18n="home_3d_tokens_hint">Select a sign or type a sentence above to inspect each 3D gesture token.</span>
+          </div>
+          <div id="homeDemoPlanSummary" class="mt-2 p-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 small">
+            <span class="small sv-text-muted" data-i18n="plan_grammar_disclaimer">
+              Not full sign language grammar: maps known phrases, words, and fingerspelling in word order.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sv-pill mb-2" data-i18n="home_core_pill">Core Capabilities</span>
+      <h2 class="sv-section-title text-white" data-i18n="home_core_title">One Platform, Endless Inclusive Conversations</h2>
+      <p class="sv-text-muted mx-auto" style="max-width: 680px;" data-i18n="home_core_sub">
+        Designed as an everyday AI accessibility companion across mobile, tablet, and desktop devices.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-camera-video"></i></div>
+          <h3 class="h4 fw-bold text-white" data-i18n="home_card1_title">Sign to Text &amp; Speech</h3>
+          <p class="sv-text-muted mb-3" data-i18n="home_card1_desc">
+            Detects 21 hand landmarks in real time via webcam, classifies gestures using machine learning, and speaks sentences aloud with clear natural voices.
+          </p>
+          <a href="/translator" class="fw-semibold" data-i18n="home_card1_link">Open Live Translator &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-mic"></i></div>
+          <h3 class="h4 fw-bold text-white" data-i18n="home_card2_title">Speech to 3D Sign Avatar</h3>
+          <p class="sv-text-muted mb-3" data-i18n="home_card2_desc">
+            Captures spoken words using speech recognition and animates a rotatable 3D virtual human with slow-motion, play, pause, and replay controls.
+          </p>
+          <a href="/translator#speechToSignSection" class="fw-semibold" data-i18n="home_card2_link">Try Speech to Sign &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-mortarboard"></i></div>
+          <h3 class="h4 fw-bold text-white" data-i18n="home_card3_title">Interactive Learning Mode</h3>
+          <p class="sv-text-muted mb-3" data-i18n="home_card3_desc">
+            Master A–Z alphabets, 0–9 numbers, and daily greetings with 3D avatar demos, handshape guides, and instant webcam practice feedback.
+          </p>
+          <a href="/learning" class="fw-semibold" data-i18n="home_card3_link">Start Learning &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-volume-up"></i></div>
+          <h3 class="h4 fw-bold text-white" data-i18n="home_card4_title">AI Voice Assistant</h3>
+          <p class="sv-text-muted mb-3" data-i18n="home_card4_desc">
+            Choose from multiple natural voices, adjust speaking speed, and repeat spoken output with a single tap.
+          </p>
+          <a href="/features#voiceAssistantDemo" class="fw-semibold" data-i18n="home_card4_link">Explore Voice Assistant &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-grid-1x2"></i></div>
+          <h3 class="h4 fw-bold text-white" data-i18n="home_card5_title">Quick Visual Pictograms</h3>
+          <p class="sv-text-muted mb-3" data-i18n="home_card5_desc">
+            One-tap emergency, medical, food, education, and daily-need cards that display text and speak aloud even offline.
+          </p>
+          <a href="/pictograms" class="fw-semibold" data-i18n="home_card5_link">Open Pictograms &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="sv-card sv-card-hover p-4 h-100">
+          <div class="sv-icon-box mb-3"><i class="bi bi-person-check"></i></div>
+          <h3 class="h4 fw-bold text-white" data-i18n="home_card6_title">Personal Dashboard &amp; PWA</h3>
+          <p class="sv-text-muted mb-3" data-i18n="home_card6_desc">
+            Save favorite signs, track learning mastery, review translation history, and install Silent Voice on your home screen.
+          </p>
+          <a href="/dashboard" class="fw-semibold" data-i18n="home_card6_link">View Dashboard &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SV_SIGNS_PAYLOAD = {{ signs_payload | tojson }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+<script src="/static/js/sign-avatar.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!window.SignAvatarPlayer) return;
+    const payload = window.SV_SIGNS_PAYLOAD || { alphabets: [], numbers: [], words: [], phrases: [], isl_signs: [] };
+    const allSigns = [
+      ...(payload.alphabets || []),
+      ...(payload.numbers || []),
+      ...(payload.words || []),
+      ...(payload.phrases || []),
+      ...(payload.isl_signs || []),
+    ];
+
+    // 1. Hero 3D Virtual Signing Avatar
+    const heroStage = document.getElementById("heroAvatarStage");
+    if (heroStage) {
+      const heroAvatar = new window.SignAvatarPlayer(heroStage, allSigns, {
+        initialSign: "HELLO THANK YOU",
+        loopDemo: true,
+        autoRotate: false
+      });
+
+      document.querySelectorAll("[data-hero-sign]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-hero-sign]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          heroAvatar.demonstrateSign(btn.dataset.heroSign, { loop: true });
+        });
+      });
+
+      document.querySelectorAll("[data-hero-angle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-hero-angle]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          heroAvatar.setViewAngle(btn.dataset.heroAngle);
+        });
+      });
+
+      const heroSlowBtn = document.getElementById("heroSlowMoBtn");
+      heroSlowBtn?.addEventListener("click", () => {
+        const active = heroAvatar.toggleSlowMotion();
+        heroSlowBtn.classList.toggle("active", active);
+      });
+    }
+
+    // 2. Interactive 3D Avatar Demonstration Studio
+    const demoStage = document.getElementById("homeDemoAvatarStage");
+    const demoTokensEl = document.getElementById("homeDemoTokens");
+    const demoPlanEl = document.getElementById("homeDemoPlanSummary");
+    const demoLangEl = document.getElementById("homeDemoSignLangSelect");
+    const demoInput = document.getElementById("homeDemoTextInput");
+    if (demoStage) {
+      const demoAvatar = new window.SignAvatarPlayer(demoStage, allSigns, {
+        initialSign: "HELLO",
+        loopDemo: false
+      });
+
+      function renderDemoTokens(tokens) {
+        if (!demoTokensEl) return;
+        if (!tokens.length) return;
+        demoTokensEl.innerHTML = tokens
+          .map((t, idx) =>
+            t.supported
+              ? `<button type="button" class="btn btn-sm btn-outline-light border rounded-pill px-3" data-demo-tok="${idx}">${window.SVEscapeHtml(t.display)}</button>`
+              : `<span class="badge rounded-pill text-bg-danger px-3 py-2" data-demo-tok="${idx}">${window.SVEscapeHtml(t.display)} · ${window.SVI18n.t("trans_unavail_badge")}</span>`
+          )
+          .join(" ");
+
+        demoTokensEl.querySelectorAll("button[data-demo-tok]").forEach((b) => {
+          b.addEventListener("click", () => demoAvatar.jumpToIndex(Number(b.dataset.demoTok)));
+        });
+      }
+
+      demoAvatar.onTokenChange = (idx) => {
+        demoTokensEl?.querySelectorAll("[data-demo-tok]").forEach((el) => {
+          const cur = Number(el.dataset.demoTok) === idx;
+          el.classList.toggle("border-info", cur);
+          el.classList.toggle("bg-primary", cur);
+        });
+      };
+
+      const runDemo = (text) => {
+        const clean = (text || "").trim();
+        if (!clean) return;
+        const lang = demoLangEl?.value || "ASL";
+        const tokens = demoAvatar.demonstrateSign(clean, { loop: false, signLanguage: lang });
+        renderDemoTokens(tokens);
+        if (demoPlanEl && demoAvatar.lastPlan && window.SVRenderPlanSummary) {
+          window.SVRenderPlanSummary(demoPlanEl, demoAvatar.lastPlan);
+        }
+      };
+
+      demoLangEl?.addEventListener("change", () => {
+        if (demoInput && demoInput.value.trim()) runDemo(demoInput.value);
+      });
+
+      document.querySelectorAll("[data-demo-phrase]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (demoInput) demoInput.value = btn.dataset.demoPhrase;
+          runDemo(btn.dataset.demoPhrase);
+        });
+      });
+
+      document.getElementById("homeDemoAnimateBtn")?.addEventListener("click", () => {
+        runDemo(demoInput?.value || "Hello");
+      });
+
+      demoInput?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runDemo(demoInput.value);
+        }
+      });
+
+      document.querySelectorAll("[data-demo-angle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-demo-angle]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          demoAvatar.setViewAngle(btn.dataset.demoAngle);
+        });
+      });
+
+      document.getElementById("homeDemoZoomIn")?.addEventListener("click", () => demoAvatar.zoom(-0.25));
+      document.getElementById("homeDemoZoomOut")?.addEventListener("click", () => demoAvatar.zoom(0.25));
+
+      const orbitBtn = document.getElementById("homeDemoAutoRotate");
+      orbitBtn?.addEventListener("click", () => {
+        const next = !demoAvatar.autoRotate;
+        demoAvatar.setAutoRotate(next);
+        orbitBtn.classList.toggle("active", next);
+      });
+
+      document.getElementById("homeDemoPlayBtn")?.addEventListener("click", () => demoAvatar.play());
+      document.getElementById("homeDemoPauseBtn")?.addEventListener("click", () => demoAvatar.pause());
+      document.getElementById("homeDemoReplayBtn")?.addEventListener("click", () => demoAvatar.replay());
+
+      const slowBtn = document.getElementById("homeDemoSlowMoBtn");
+      slowBtn?.addEventListener("click", () => {
+        const active = demoAvatar.toggleSlowMotion();
+        slowBtn.classList.toggle("active", active);
+      });
+
+      renderDemoTokens(demoAvatar.sequence);
+      demoAvatar.onTokenChange?.(demoAvatar.currentIndex, demoAvatar.sequence[demoAvatar.currentIndex]);
+    }
+  });
+</script>
+{% endblock %}
