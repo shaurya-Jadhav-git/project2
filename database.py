@@ -551,7 +551,7 @@ def record_learning_attempt(user_id: int, sign_key: str, category: str, success:
             mastery = min(100, round((successes / max(attempts, 1)) * 100))
             if success and existing["mastery_score"] >= 70:
                 mastery = min(100, max(mastery, existing["mastery_score"] + 10))
-            completed = 1 if (successes >= 2 or existing["completed"]) else 0
+            completed = 1 if (success or existing["completed"]) else 0
             conn.execute(
                 """
                 UPDATE learning_progress

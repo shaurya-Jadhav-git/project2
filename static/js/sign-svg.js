@@ -3,7 +3,11 @@
  * Renders clear stylized hand illustrations reflecting finger extensions, pinches, and motion arrows.
  */
 (function () {
+  let svgGradientInstance = 0;
+
   window.renderSignSvg = function (sign) {
+    svgGradientInstance += 1;
+    const gradientId = `palmGrad${svgGradientInstance}`;
     const fingers = sign.fingers || [1, 1, 1, 1, 1];
     const [thumb, index, middle, ring, pinky] = fingers;
     const isCurved = Boolean(sign.curved);
@@ -47,7 +51,7 @@
     return `
       <svg viewBox="0 0 120 110" width="108" height="98" aria-hidden="true">
         <defs>
-          <linearGradient id="palmGrad" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="${gradientId}" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#1e3a8a"/>
             <stop offset="100%" stop-color="#5b21b6"/>
           </linearGradient>
@@ -57,7 +61,7 @@
         ${fingerSvg(56, 58, 43, middle, 6)}
         ${fingerSvg(69, 60, 40, ring, 4)}
         ${fingerSvg(82, 65, 32, pinky, 2)}
-        <rect x="37" y="58" width="51" height="36" rx="14" fill="url(#palmGrad)" stroke="#7dd3fc" stroke-width="1.5"/>
+        <rect x="37" y="58" width="51" height="36" rx="14" fill="url(#${gradientId})" stroke="#7dd3fc" stroke-width="1.5"/>
         ${thumbPath}
         ${pinchRing}
         <text x="60" y="81" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" font-family="system-ui, sans-serif">${window.SVEscapeHtml ? window.SVEscapeHtml(sign.label.slice(0, 5)) : sign.label.slice(0, 5)}</text>

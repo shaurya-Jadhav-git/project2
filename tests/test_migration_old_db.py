@@ -40,7 +40,64 @@ class LegacyDatabaseMigrationTestCase(unittest.TestCase):
     def _copy_legacy_db(self) -> str:
         tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
         tmp.close()
-        shutil.copy2(ROOT_LEGACY_DB, tmp.name)
+        with contextlib.closing(sqlite3.connect(tmp.name)) as conn:
+            conn.executescript(
+                """
+                CREATE TABLE users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    full_name TEXT NOT NULL,
+                    email TEXT UNIQUE NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    role TEXT DEFAULT 'learner',
+                    preferred_voice TEXT DEFAULT '',
+                    speech_rate REAL DEFAULT 1.0,
+                    speech_pitch REAL DEFAULT 1.0,
+                    auto_speak INTEGER DEFAULT 1,
+                    high_contrast INTEGER DEFAULT 0,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE translation_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    direction TEXT NOT NULL,
+                    source_text TEXT NOT NULL,
+                    translated_text TEXT NOT NULL,
+                    confidence REAL DEFAULT 1.0,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                );
+                CREATE TABLE learning_progress (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    sign_key TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    attempts INTEGER DEFAULT 0,
+                    successes INTEGER DEFAULT 0,
+                    mastery_score INTEGER DEFAULT 0,
+                    completed INTEGER DEFAULT 0,
+                    last_practiced TEXT DEFAULT CURRENT_TIMESTAMP,
+                    UNIQUE(user_id, sign_key),
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                );
+                CREATE TABLE favorite_signs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    sign_key TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                    UNIQUE(user_id, sign_key),
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                );
+                CREATE TABLE contact_messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    message TEXT NOT NULL,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+                );
+                """
+            )
         self._tmp_files.append(tmp.name)
         return tmp.name
 

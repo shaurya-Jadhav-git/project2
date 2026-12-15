@@ -288,7 +288,9 @@
         if (res.ok) return await res.json();
         return { sign_key: signKey, favorited };
       } catch {
-        return { sign_key: signKey, favorited: false };
+        const favs = JSON.parse(localStorage.getItem("sv_guest_favorites") || "[]");
+        const favorited = favs.some((favorite) => favorite.sign_key === signKey);
+        return { sign_key: signKey, favorited };
       }
     },
   };

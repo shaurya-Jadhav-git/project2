@@ -17,6 +17,8 @@ const OFFLINE_ASSETS = [
   "/static/js/sign-svg.js",
   "/static/js/sign-planner.js",
   "/static/js/sign-avatar.js",
+  "/static/js/learning.js",
+  "/static/js/sign-classifier.js",
   "/static/js/pictograms.js",
   "/static/js/video-studio.js",
   "/static/data/assistant_rules.json",
@@ -28,7 +30,7 @@ const OFFLINE_ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(OFFLINE_ASSETS).catch(() => {});
+      return Promise.allSettled(OFFLINE_ASSETS.map((asset) => cache.add(asset)));
     })
   );
   self.skipWaiting();
