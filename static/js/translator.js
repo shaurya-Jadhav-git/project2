@@ -1,7 +1,7 @@
 /**
  * Live Two-Way Translator Controller:
- * 1) Sign Language -> Text -> Speech (Webcam + MediaPipe Hands + TensorFlow.js + Web Speech TTS)
- * 2) Speech -> Text -> Sign Language (Web Speech Recognition + Rotatable 3D Human Avatar)
+ * 1) Sign Language -> Text -> Speech (Webcam + MediaPipe Hands + TensorFlow.js + optional Sign-Speak ASL clip)
+ * 2) Speech -> Text -> Sign Language (Web Speech Recognition + Rotatable 3D Human Avatar + optional Sign-Speak ASL Avatar)
  */
 (function () {
   document.addEventListener("DOMContentLoaded", () => {
@@ -43,6 +43,14 @@
     const captureCustomBtn = document.getElementById("captureCustomSignBtn");
     const customSignNameInput = document.getElementById("customSignName");
 
+    // Sign-Speak Cloud ASL Clip elements
+    const ssRecordBtn = document.getElementById("signSpeakRecordBtn");
+    const ssTranslateBadge = document.getElementById("signSpeakTranslateBadge");
+    const ssTranslateStatus = document.getElementById("signSpeakTranslateStatus");
+    const ssConsentCard = document.getElementById("signSpeakConsentCard");
+    const ssConsentAllowBtn = document.getElementById("signSpeakConsentAllowBtn");
+    const ssConsentCancelBtn = document.getElementById("signSpeakConsentCancelBtn");
+
     let stream = null;
     let handsInstance = null;
     let rafHandle = null;
@@ -60,6 +68,14 @@
     let frameTickCount = 0;
     let hasUnsavedTranslation = false;
     let unsavedTimer = null;
+
+    let ssCapabilities = {
+      configured: false,
+      text_to_sign: false,
+      video_to_text: false,
+      asl_supported: false,
+      isl_supported: false,
+    };
 
     async function restoreCustomSigns() {
       try {
@@ -240,12 +256,12 @@
     }
 
     async function startCamera() {
-      if (isCameraRunning) return;
+      if (isCameraRunning) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setOverlay(true, t("msg_cam_api_unavail"), false);
         window.SVToast(t("msg_cam_unavail"), "danger");
         window.SVEmitCompanionEvent?.("camera_blocked", { reason: "api_unavailable" });
-        return;
+        return false;
       }
 
       try {
@@ -266,6 +282,7 @@
         if (captureCustomBtn) captureCustomBtn.disabled = false;
         window.SVToast(t("msg_cam_active"), "success");
         processFrameLoop();
+        return true;
       } catch (err) {
         startCamBtn.disabled = false;
         stopCameraBtn.disabled = true;
@@ -278,6 +295,7 @@
         setOverlay(true, msg, false);
         window.SVToast(msg, "danger");
         window.SVEmitCompanionEvent?.("camera_blocked", { reason: err.name || "error" });
+        return false;
       }
     }
 
@@ -285,7 +303,7 @@
       isCameraRunning = false;
       if (rafHandle) cancelAnimationFrame(rafHandle);
       if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((tr) => tr.stop());
         stream = null;
       }
       if (videoEl) videoEl.srcObject = null;
@@ -399,9 +417,163 @@
     }
 
     // ---------------------------------------------------------
-    // 2. SPEECH TO 3D SIGN LANGUAGE
+    // Sign-Speak Cloud ASL Clip Translation (Explicit Consent)
+    // ---------------------------------------------------------
+    let isRecordingClip = false;
+
+    function pickSupportedClipMime() {
+      if (typeof window.MediaRecorder === "undefined") return "";
+      const candidates = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
+      if (typeof window.MediaRecorder.isTypeSupported === "function") {
+        return candidates.find((m) => window.MediaRecorder.isTypeSupported(m)) || "";
+      }
+      return "video/webm";
+    }
+
+    async function pollTranslationJob(jobId, maxWaitMs = 45000) {
+      const deadline = Date.now() + maxWaitMs;
+      while (Date.now() < deadline) {
+        const res = await window.SVFetch(`/api/sign-speak/translations/${encodeURIComponent(jobId)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Sign-Speak clip translation failed.");
+        }
+        if (data.status === "completed") {
+          return data;
+        }
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      throw new Error("Sign-Speak video translation timed out.");
+    }
+
+    async function recordAndTranslateAslClip() {
+      if (isRecordingClip) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (ssTranslateStatus) ssTranslateStatus.textContent = "Offline — cloud upload unavailable. Local MediaPipe stays active.";
+        return;
+      }
+      if (!ssCapabilities.configured || !ssCapabilities.video_to_text) {
+        if (ssTranslateStatus) ssTranslateStatus.textContent = ssCapabilities.message || "Sign-Speak video-to-text is unavailable on this plan.";
+        return;
+      }
+      if (typeof window.MediaRecorder === "undefined") {
+        if (ssTranslateStatus) ssTranslateStatus.textContent = "Video clip recording is unsupported in this browser.";
+        return;
+      }
+
+      isRecordingClip = true;
+      if (ssRecordBtn) ssRecordBtn.disabled = true;
+      try {
+        const camOk = await startCamera();
+        if (!camOk || !stream) {
+          return;
+        }
+
+        const mimeType = pickSupportedClipMime();
+        const chunks = [];
+        const recorder = mimeType
+          ? new window.MediaRecorder(stream, { mimeType, videoBitsPerSecond: 900000 })
+          : new window.MediaRecorder(stream);
+
+        if (ssTranslateStatus) ssTranslateStatus.textContent = "Recording 3.5s ASL clip for Sign-Speak...";
+
+        const blob = await new Promise((resolve, reject) => {
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          recorder.onerror = () => reject(new Error("Clip recording failed."));
+          recorder.onstop = () => {
+            resolve(new Blob(chunks, { type: mimeType || "video/webm" }));
+          };
+          recorder.start(250);
+          setTimeout(() => {
+            if (recorder.state === "recording") recorder.stop();
+          }, 3500);
+        });
+
+        if (!blob || !blob.size) {
+          throw new Error("Recorded clip was empty.");
+        }
+        if (blob.size > 3.8 * 1024 * 1024) {
+          throw new Error("Clip exceeded 3.8 MB size limit; please keep clips short.");
+        }
+
+        if (ssTranslateStatus) ssTranslateStatus.textContent = "Uploading ASL clip to Sign-Speak...";
+        const form = new FormData();
+        form.append("consent_confirmed", "true");
+        form.append("sign_language", "ASL");
+        form.append("file", blob, mimeType.includes("mp4") ? "asl-clip.mp4" : "asl-clip.webm");
+
+        const res = await window.SVFetch("/api/sign-speak/translate", {
+          method: "POST",
+          body: form,
+        });
+        let data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Sign-Speak clip translation failed.");
+        }
+        if (data.status !== "completed" && data.job_id) {
+          if (ssTranslateStatus) ssTranslateStatus.textContent = "Processing ASL clip with Sign-Speak...";
+          data = await pollTranslationJob(data.job_id);
+        }
+
+        const recognized = (data.text || "").trim();
+        if (!recognized) {
+          if (ssTranslateStatus) ssTranslateStatus.textContent = "No ASL signs detected in clip. Local MediaPipe stays active.";
+          return;
+        }
+
+        sentenceWords.push(recognized);
+        updateSentenceDisplay();
+        markUnsavedTranslation();
+        if (ssTranslateStatus) ssTranslateStatus.textContent = `Sign-Speak ASL: "${recognized}"`;
+        if (autoSpeakCheck && autoSpeakCheck.checked) {
+          window.SVVoiceAssistant.speak(recognized, { lang: "en-US" });
+        }
+      } catch (err) {
+        if (ssTranslateStatus) ssTranslateStatus.textContent = `${err.message} (Local MediaPipe remains active.)`;
+        window.SVToast?.(err.message || "Sign-Speak translation failed.", "warning");
+      } finally {
+        isRecordingClip = false;
+        if (ssRecordBtn) ssRecordBtn.disabled = false;
+      }
+    }
+
+    ssRecordBtn?.addEventListener("click", () => {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (ssTranslateStatus) ssTranslateStatus.textContent = "Offline — cloud clip translation unavailable.";
+        return;
+      }
+      if (!ssCapabilities.configured || !ssCapabilities.video_to_text) {
+        if (ssTranslateStatus) {
+          ssTranslateStatus.textContent = ssCapabilities.message || "Sign-Speak video-to-text is unavailable on your current plan.";
+        }
+        return;
+      }
+      ssConsentCard?.classList.remove("d-none");
+    });
+
+    ssConsentCancelBtn?.addEventListener("click", () => {
+      ssConsentCard?.classList.add("d-none");
+    });
+
+    ssConsentAllowBtn?.addEventListener("click", () => {
+      ssConsentCard?.classList.add("d-none");
+      recordAndTranslateAslClip();
+    });
+
+    // ---------------------------------------------------------
+    // 2. SPEECH TO 3D SIGN LANGUAGE (Local 3D + Optional Sign-Speak ASL)
     // ---------------------------------------------------------
     const avatarStage = document.getElementById("transAvatarStage") || document.getElementById("signAvatarCanvas");
+    const ssVideoWrap = document.getElementById("signSpeakVideoWrap");
+    const ssOutputVideo = document.getElementById("signSpeakOutputVideo");
+    const ssCachedBadge = document.getElementById("signSpeakCachedBadge");
+    const ssUseLocalBtn = document.getElementById("signSpeakUseLocalBtn");
+    const ssAvatarStatus = document.getElementById("signSpeakAvatarStatus");
+    const ssAvatarToggle = document.getElementById("useSignSpeakAvatarToggle");
+    const ssPlanBadge = document.getElementById("signSpeakPlanBadge");
+
     const micBtn = document.getElementById("startMicBtn");
     const micStatusBadge = document.getElementById("micStatusBadge");
     const speechTextInput = document.getElementById("speechTextInput");
@@ -416,6 +588,9 @@
     const slowMoAvatarBtn = document.getElementById("slowMoAvatarBtn");
     const avatarSpeedSelect = document.getElementById("avatarSpeedSelect");
 
+    const ssClientPhraseCache = new Map();
+    let ssGenAbortController = null;
+
     let avatarPlayer = null;
     if (avatarStage && window.SignAvatarPlayer) {
       avatarPlayer = new window.SignAvatarPlayer(avatarStage, allSigns);
@@ -427,6 +602,89 @@
         });
       };
     }
+
+    function showLocal3dAvatarStage(statusMsg = "") {
+      if (ssVideoWrap) ssVideoWrap.classList.add("d-none");
+      if (ssVideoWrap) ssVideoWrap.classList.remove("d-flex");
+      if (ssOutputVideo) {
+        try { ssOutputVideo.pause(); } catch {}
+      }
+      if (avatarStage) avatarStage.classList.remove("d-none");
+      if (ssAvatarStatus && statusMsg !== null) {
+        ssAvatarStatus.textContent = statusMsg;
+      }
+    }
+
+    function showSignSpeakVideoStage(videoUrl, { cached = false, statusMsg = "" } = {}) {
+      if (!ssVideoWrap || !ssOutputVideo) {
+        showLocal3dAvatarStage(t("ss_api_fallback"));
+        return;
+      }
+      if (avatarStage) avatarStage.classList.add("d-none");
+      ssVideoWrap.classList.remove("d-none");
+      ssVideoWrap.classList.add("d-flex");
+      if (ssCachedBadge) ssCachedBadge.classList.toggle("d-none", !cached);
+      if (ssOutputVideo.src !== new URL(videoUrl, window.location.origin).href) {
+        ssOutputVideo.src = videoUrl;
+        ssOutputVideo.load();
+      }
+      ssOutputVideo.play().catch(() => {});
+      if (ssAvatarStatus) {
+        ssAvatarStatus.textContent = statusMsg || (cached ? t("ss_video_cached") : t("ss_video_ready"));
+      }
+    }
+
+    ssOutputVideo?.addEventListener("error", () => {
+      showLocal3dAvatarStage(t("ss_api_fallback"));
+      avatarPlayer?.play();
+    });
+
+    ssUseLocalBtn?.addEventListener("click", () => {
+      showLocal3dAvatarStage("Switched to local 3D avatar.");
+      avatarPlayer?.play();
+    });
+
+    async function loadSignSpeakStatus() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        ssCapabilities = { configured: false, text_to_sign: false, video_to_text: false };
+        if (ssPlanBadge) ssPlanBadge.textContent = "Offline · Local 3D Ready";
+        return;
+      }
+      try {
+        const res = await fetch("/api/sign-speak/status", { cache: "no-store" });
+        if (res.ok) {
+          ssCapabilities = await res.json();
+        }
+      } catch {}
+
+      if (ssPlanBadge) {
+        if (!ssCapabilities.configured) {
+          ssPlanBadge.textContent = "Local 3D Avatar Active";
+        } else if (ssCapabilities.text_to_sign) {
+          ssPlanBadge.textContent = "Sign-Speak ASL Connected";
+          ssPlanBadge.className = "badge text-bg-info";
+        } else {
+          ssPlanBadge.textContent = "Sign-Speak Limit · 3D Fallback";
+        }
+      }
+
+      if (ssTranslateBadge) {
+        if (ssCapabilities.configured && ssCapabilities.video_to_text) {
+          ssTranslateBadge.textContent = "ASL Cloud Ready";
+          ssTranslateBadge.className = "badge text-bg-info";
+        } else if (ssCapabilities.configured) {
+          ssTranslateBadge.textContent = "Plan Restricted";
+          ssTranslateBadge.className = "badge text-bg-warning text-dark";
+        } else {
+          ssTranslateBadge.textContent = "ASL Only · Local MediaPipe";
+        }
+      }
+      if (ssRecordBtn && ssCapabilities.configured && !ssCapabilities.video_to_text) {
+        ssRecordBtn.disabled = true;
+        if (ssTranslateStatus) ssTranslateStatus.textContent = ssCapabilities.message || "Sign video-to-text unavailable on current plan.";
+      }
+    }
+    loadSignSpeakStatus();
 
     // 3D Camera Angles, Zoom & Auto-Orbit
     document.querySelectorAll("[data-trans-angle]").forEach((btn) => {
@@ -475,6 +733,7 @@
 
       signTokenChipsEl.querySelectorAll("button[data-sign-token-idx]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          showLocal3dAvatarStage("");
           if (!avatarPlayer) return;
           avatarPlayer.jumpToIndex(Number(btn.dataset.signTokenIdx));
         });
@@ -482,6 +741,71 @@
 
       if (signPlanSummaryEl && plan && window.SVRenderPlanSummary) {
         window.SVRenderPlanSummary(signPlanSummaryEl, plan);
+      }
+    }
+
+    async function pollGenerationJob(jobId, signal, maxWaitMs = 45000) {
+      const deadline = Date.now() + maxWaitMs;
+      while (Date.now() < deadline) {
+        if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+        const res = await window.SVFetch(`/api/sign-speak/generations/${encodeURIComponent(jobId)}`, { signal });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Sign-Speak generation failed.");
+        }
+        if (data.status === "completed" && data.video_url) {
+          return data;
+        }
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      throw new Error("Sign-Speak generation timed out.");
+    }
+
+    async function requestSignSpeakAslAvatar(cleanText) {
+      const normKey = cleanText.trim().replace(/\s+/g, " ").toLowerCase();
+      if (ssClientPhraseCache.has(normKey)) {
+        const cached = ssClientPhraseCache.get(normKey);
+        showSignSpeakVideoStage(cached.video_url, { cached: true, statusMsg: t("ss_video_cached") });
+        return true;
+      }
+
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        showLocal3dAvatarStage(t("ss_offline_fallback"));
+        return false;
+      }
+
+      if (ssGenAbortController) ssGenAbortController.abort();
+      ssGenAbortController = new AbortController();
+      const signal = ssGenAbortController.signal;
+
+      if (ssAvatarStatus) ssAvatarStatus.textContent = t("ss_generating");
+      try {
+        const res = await window.SVFetch("/api/sign-speak/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: cleanText, sign_language: "ASL" }),
+          signal,
+        });
+        let data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Sign-Speak request failed.");
+        }
+        if (data.status !== "completed" && data.job_id) {
+          data = await pollGenerationJob(data.job_id, signal);
+        }
+        if (!data.video_url) {
+          throw new Error("Sign-Speak returned no video URL.");
+        }
+        ssClientPhraseCache.set(normKey, data);
+        showSignSpeakVideoStage(data.video_url, {
+          cached: Boolean(data.cached),
+          statusMsg: data.cached ? t("ss_video_cached") : t("ss_video_ready"),
+        });
+        return true;
+      } catch (err) {
+        if (err && err.name === "AbortError") return false;
+        showLocal3dAvatarStage(`${t("ss_api_fallback")} (${err.message || "fallback"})`);
+        return false;
       }
     }
 
@@ -497,15 +821,33 @@
       const tokens = avatarPlayer.buildSequenceFromText(clean, allowFs, signLang);
       const plan = avatarPlayer.lastPlan;
       renderTokenChips(tokens, plan);
-      avatarPlayer.loadSequence(tokens);
 
       if (plan?.language_conflict) {
         window.SVToast(t("plan_no_mix_warn") || `Using ${signLang} only (languages cannot be mixed).`, "warning");
       }
-      const hasUnsupported = tokens.some((tok) => !tok.supported);
-      if (hasUnsupported) {
-        window.SVToast(t("msg_some_unavail"), "warning");
+
+      const wantCloudAsl = Boolean(ssAvatarToggle && ssAvatarToggle.checked);
+      if (wantCloudAsl) {
+        if (signLang !== "ASL") {
+          showLocal3dAvatarStage(t("ss_isl_local_only"));
+          avatarPlayer.loadSequence(tokens);
+        } else {
+          // Prepare local sequence right away as fallback, then attempt Sign-Speak ASL API
+          avatarPlayer.loadSequence(tokens);
+          const ok = await requestSignSpeakAslAvatar(clean);
+          if (!ok) {
+            avatarPlayer.replay();
+          }
+        }
+      } else {
+        showLocal3dAvatarStage("");
+        avatarPlayer.loadSequence(tokens);
+        const hasUnsupported = tokens.some((tok) => !tok.supported);
+        if (hasUnsupported) {
+          window.SVToast(t("msg_some_unavail"), "warning");
+        }
       }
+
       await window.SVStorage.logHistory(
         "speech_to_sign",
         clean,
@@ -514,14 +856,33 @@
       );
     }
 
+    ssAvatarToggle?.addEventListener("change", () => {
+      const signLang = signLanguageSelect ? signLanguageSelect.value : "ASL";
+      if (!ssAvatarToggle.checked) {
+        showLocal3dAvatarStage("");
+        return;
+      }
+      if (signLang !== "ASL") {
+        showLocal3dAvatarStage(t("ss_isl_local_only"));
+        return;
+      }
+      if (speechTextInput && speechTextInput.value.trim()) {
+        runSpeechToSign(speechTextInput.value);
+      }
+    });
+
     window.addEventListener("sv:trigger-slowmo", () => {
       if (!avatarPlayer) return;
+      showLocal3dAvatarStage("");
       if (!avatarPlayer.slowMotion) avatarPlayer.toggleSlowMotion();
       if (slowMoAvatarBtn) slowMoAvatarBtn.classList.toggle("active", avatarPlayer.slowMotion);
       avatarPlayer.replay();
     });
 
     signLanguageSelect?.addEventListener("change", () => {
+      if (signLanguageSelect.value !== "ASL" && ssAvatarToggle?.checked) {
+        showLocal3dAvatarStage(t("ss_isl_local_only"));
+      }
       if (speechTextInput && speechTextInput.value.trim()) {
         runSpeechToSign(speechTextInput.value);
       }
@@ -655,6 +1016,7 @@
     });
 
     window.addEventListener("beforeunload", () => {
+      if (ssGenAbortController) ssGenAbortController.abort();
       if (stream) stream.getTracks().forEach((tr) => tr.stop());
       if (avatarPlayer) avatarPlayer.destroy();
     });

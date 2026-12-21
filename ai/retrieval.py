@@ -1,8 +1,6 @@
 """Grounded retrieval over sign_data.py vocabulary, lessons, pictograms, and app help."""
 from dataclasses import dataclass, field
 import re
-import sqlite3
-
 import database as db
 from sign_data import (
     ALPHABET_SIGNS,
@@ -35,7 +33,8 @@ APP_HELP_DOCS = [
             "Live Translator (/translator) supports Sign-to-Speech via browser webcam (MediaPipe Hands 21 landmarks + "
             "static posture matching for 14 ASL letters A,B,C,D,E,F,I,L,O,S,U,V,W,Y, numbers 0-9, and I Love You; "
             "dynamic/two-hand/body-contact signs are visual-only) and Speech/Text-to-3D Sign using our phrase/word/"
-            "fingerspelling planner (not full sign language grammar) with a rotatable Three.js avatar. Video stays on-device."
+            "fingerspelling planner (not full sign language grammar) with a rotatable Three.js avatar, plus optional "
+            "Sign-Speak ASL API avatar/clip translation (cloud ASL clips upload only with explicit user confirmation)."
         ),
     },
     {
@@ -68,7 +67,8 @@ APP_HELP_DOCS = [
         "text": (
             "SILENT VOICE supports English, Marathi, and Hindi from the navbar language selector, high-contrast "
             "accessibility mode, AI token balance tracking, and voice speed preferences in Dashboard (/dashboard), "
-            "with local-only camera processing so raw video frames are never uploaded."
+            "with local-only default camera processing and explicit user confirmation before uploading optional Sign-Speak ASL clips. "
+            "If you sign in with Google, Silent Voice stores only your Google subject ID (sub), email address, and display name."
         ),
     },
     {
@@ -222,7 +222,7 @@ def retrieve_context(query: str, max_items: int = 8, page: str = "", sign_langua
             if phrase and phrase in upper_query and target_sk in signs_by_key:
                 if signs_by_key[target_sk].get("sign_language") == p_lang:
                     approved_phrase_keys.add(target_sk)
-    except (sqlite3.Error, AttributeError):
+    except (db.DBError, AttributeError):
         pass
 
     scored_signs = []

@@ -15,6 +15,36 @@
             <p class="small sv-text-muted mb-0" data-i18n="auth_sub">Save your learning progress, favorite signs, and voice preferences.</p>
           </div>
 
+          {% if logged_out_message %}
+          <div class="alert alert-success" role="status">{{ logged_out_message }}</div>
+          {% endif %}
+
+          {% if pending_google_link %}
+          <div id="pendingGoogleLinkCard" class="p-3 p-md-4 rounded-4 bg-dark bg-opacity-75 border border-info border-opacity-50 mb-4">
+            <h2 class="h5 fw-bold text-white mb-2">
+              <i class="bi bi-google text-info me-2"></i><span data-i18n="auth_link_title">Confirm Existing Account Password</span>
+            </h2>
+            <p class="small sv-text-muted mb-3">
+              <span data-i18n="auth_link_desc">An account already exists for</span>
+              <strong class="text-white">{{ pending_google_link.email }}</strong>.
+              <span data-i18n="auth_link_desc_tail">Enter that account's password to link Google Sign-In.</span>
+            </p>
+            <div id="authAlert" class="alert {{ 'alert-danger' if oauth_error_message else 'd-none' }}" role="alert">{{ oauth_error_message or '' }}</div>
+            <form id="linkGoogleForm" action="/auth/link-google" method="POST" class="d-grid gap-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <div>
+                <label for="linkAccountPassword" class="form-label small" data-i18n="auth_link_pw_lbl">Existing Account Password</label>
+                <input type="password" id="linkAccountPassword" name="password" class="form-control sv-input" placeholder="Enter existing password" required>
+              </div>
+              <div class="d-flex gap-2 mt-1">
+                <button type="submit" id="confirmGoogleLinkBtn" class="btn btn-sv-primary flex-grow-1">
+                  <i class="bi bi-link-45deg me-1"></i><span data-i18n="auth_link_btn">Verify &amp; Link Google Account</span>
+                </button>
+                <button type="button" id="cancelGoogleLinkBtn" class="btn btn-sv-outline" data-i18n="auth_link_cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+          {% else %}
           <ul class="nav nav-pills sv-pills nav-fill gap-2 mb-4" id="authTabs" role="tablist">
             <li class="nav-item" role="presentation">
               <button class="nav-link active" id="login-tab" data-bs-toggle="pill" data-bs-target="#loginPane" type="button" role="tab" data-i18n="auth_login_tab">Login</button>
@@ -24,7 +54,23 @@
             </li>
           </ul>
 
-          <div id="authAlert" class="alert d-none" role="alert"></div>
+          <div id="authAlert" class="alert {{ 'alert-danger' if oauth_error_message else 'd-none' }}" role="alert">{{ oauth_error_message or '' }}</div>
+
+          <div class="d-grid gap-2 mb-3">
+            <a href="/auth/google" id="googleLoginBtn" class="btn btn-sv-outline d-flex align-items-center justify-content-center gap-2 py-2">
+              <i class="bi bi-google text-info" aria-hidden="true"></i>
+              <span data-i18n="auth_google_btn">Continue with Google</span>
+            </a>
+            <p class="small sv-text-muted text-center mb-0" style="font-size: 0.78rem;" data-i18n="auth_google_privacy">
+              Requests only openid, email, and profile scopes. Stores only your Google sub ID, email address, and display name.
+            </p>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 my-3">
+            <hr class="flex-grow-1 border-secondary border-opacity-50 my-0">
+            <span class="small sv-text-muted text-uppercase" data-i18n="auth_or">or</span>
+            <hr class="flex-grow-1 border-secondary border-opacity-50 my-0">
+          </div>
 
           <div class="tab-content">
             <!-- Login Form -->
@@ -75,6 +121,7 @@
               </form>
             </div>
           </div>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -87,10 +134,31 @@
   document.addEventListener("DOMContentLoaded", () => {
     const alertBox = document.getElementById("authAlert");
     const showError = (msg) => {
+      if (!alertBox) return;
       alertBox.className = "alert alert-danger";
       alertBox.textContent = msg;
       alertBox.classList.remove("d-none");
     };
+
+    document.getElementById("linkGoogleForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox?.classList.add("d-none");
+      const res = await window.SVFetch("/api/auth/google/link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          password: document.getElementById("linkAccountPassword").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showError(data.error || "Password verification failed.");
+      window.location.href = "/dashboard";
+    });
+
+    document.getElementById("cancelGoogleLinkBtn")?.addEventListener("click", async () => {
+      await window.SVFetch("/api/auth/google/link/cancel", { method: "POST" });
+      window.location.href = "/auth";
+    });
 
     document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();

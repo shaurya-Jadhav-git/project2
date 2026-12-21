@@ -4,11 +4,13 @@ import math
 import os
 import re
 import secrets
-import sqlite3
 import threading
 import time
 import uuid
 from functools import wraps
+import base64
+from authlib.integrations.base_client.errors import OAuthError
+from authlib.integrations.flask_client import OAuth
 from flask import (
     Flask,
     Response,
@@ -21,6 +23,8 @@ from flask import (
     stream_with_context,
     url_for,
 )
+from joserfc.errors import JoseError
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from ai import (
     AIConfig,
@@ -48,6 +52,7 @@ from sign_data import (
     get_sign_by_key,
 )
 from sign_planner import plan_text_to_signs
+from sign_speak_client import SignSpeakClient, SignSpeakConfig, SignSpeakError
 
 
 def _load_local_env(env_path: str) -> None:
@@ -74,45 +79,90 @@ _load_local_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 
 def is_production_env() -> bool:
     """Return True when running in a configured production environment."""
-    for var in ("SILENT_VOICE_ENV", "FLASK_ENV", "APP_ENV"):
+    for var in ("SILENT_VOICE_ENV", "FLASK_ENV", "APP_ENV", "VERCEL_ENV"):
         if os.environ.get(var, "").strip().lower() == "production":
             return True
     return False
 
 
 def resolve_secret_key() -> str:
-    """Require SILENT_VOICE_SECRET in production; generate a random key in development."""
-    secret = os.environ.get("SILENT_VOICE_SECRET", "").strip()
+    """Read SECRET_KEY or SILENT_VOICE_SECRET in production; generate a random key in development."""
+    secret = (
+        os.environ.get("SECRET_KEY", "").strip()
+        or os.environ.get("SILENT_VOICE_SECRET", "").strip()
+    )
     if secret:
         return secret
     if is_production_env():
-        raise RuntimeError("SILENT_VOICE_SECRET environment variable must be set in production.")
+        raise RuntimeError(
+            "SECRET_KEY or SILENT_VOICE_SECRET environment variable must be set in production."
+        )
     return secrets.token_hex(32)
 
 
 def should_use_secure_cookies() -> bool:
-    """Enable Secure cookies in production or when explicitly requested for HTTPS."""
+    """Enable Secure cookies in production, on Vercel, or when explicitly requested for HTTPS."""
     override = os.environ.get("SILENT_VOICE_COOKIE_SECURE", "").strip().lower()
     if override in ("1", "true", "yes"):
         return True
     if override in ("0", "false", "no"):
         return False
-    return is_production_env()
+    return is_production_env() or bool(os.environ.get("VERCEL"))
 
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1, x_for=1)
 app.secret_key = resolve_secret_key()
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = should_use_secure_cookies()
-app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
+
+GOOGLE_OIDC_DISCOVERY_URL = "https://accounts.google.com/.well-known/openid-configuration"
+GOOGLE_OIDC_SCOPES = "openid email profile"
+oauth = OAuth(app)
+
+
+def _get_google_oauth_client():
+    """Return configured Authlib Google OIDC client reading client creds strictly from environment."""
+    override = app.config.get("SV_GOOGLE_OAUTH_CLIENT")
+    if override is not None:
+        return override
+    client_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+    if not client_id or not client_secret:
+        return None
+    client = oauth.create_client("google")
+    if client is None:
+        client = oauth.register(
+            name="google",
+            client_id=client_id,
+            client_secret=client_secret,
+            server_metadata_url=GOOGLE_OIDC_DISCOVERY_URL,
+            client_kwargs={"scope": GOOGLE_OIDC_SCOPES},
+        )
+    else:
+        client.client_id = client_id
+        client.client_secret = client_secret
+    return client
+
+
+def _google_redirect_uri() -> str:
+    override = os.environ.get("GOOGLE_REDIRECT_URI", "").strip()
+    if override:
+        return override
+    return url_for("auth_google_callback", _external=True)
 
 DEFAULT_RATE_LIMITS = {
     "auth_login": (8, 60),
     "auth_register": (8, 60),
+    "auth_oauth": (15, 60),
+    "auth_link": (8, 60),
     "contact": (8, 60),
     "assistant_chat": (12, 60),
     "video_studio": (12, 60),
+    "sign_speak_generate": (20, 60),
+    "sign_speak_translate": (12, 60),
 }
 _rate_lock = threading.Lock()
 _rate_buckets = {}
@@ -402,11 +452,178 @@ def contact():
     return render_template("contact.html", active_page="contact")
 
 
+_OAUTH_ERROR_MESSAGES = {
+    "not_configured": "Google Sign-In is not configured on this server yet. Please use email login or set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+    "access_denied": "Google Sign-In was cancelled before completion.",
+    "state_mismatch": "Google Sign-In verification failed (invalid or expired OAuth state). Please try again.",
+    "invalid_nonce": "Google Sign-In verification failed (missing or invalid nonce). Please try again.",
+    "invalid_token": "Could not verify the Google ID token. Please try signing in again.",
+    "unverified_email": "Google did not confirm a verified email address for this account.",
+    "different_google_account": "This email is already linked to a different Google account.",
+    "no_local_password": "This email already uses a different sign-in method without a local password.",
+    "link_expired": "Your Google account link session expired. Please click Continue with Google again.",
+    "oauth_failed": "Google Sign-In could not be completed. Please try again.",
+}
+
+
+def _active_pending_google_link():
+    pending = session.get("pending_google_link")
+    if not isinstance(pending, dict):
+        return None
+    created_at = int(pending.get("created_at") or 0)
+    if not pending.get("user_id") or not pending.get("google_sub") or (int(time.time()) - created_at) > 600:
+        session.pop("pending_google_link", None)
+        return None
+    return pending
+
+
+def _render_auth_page(*, oauth_error_code: str = "", status_code: int = 200):
+    pending = _active_pending_google_link()
+    pending_view = (
+        {"email": pending["email"], "full_name": pending.get("full_name", "")}
+        if pending
+        else None
+    )
+    err_msg = _OAUTH_ERROR_MESSAGES.get(oauth_error_code, "")
+    logged_out_msg = (
+        "You have been signed out securely."
+        if request.args.get("logged_out") == "1"
+        else ""
+    )
+    rendered = render_template(
+        "auth.html",
+        active_page="auth",
+        google_enabled=bool(_get_google_oauth_client() is not None),
+        pending_google_link=pending_view,
+        oauth_error_message=err_msg,
+        logged_out_message=logged_out_msg,
+    )
+    return rendered, status_code
+
+
 @app.route("/auth")
 def auth_page():
     if get_logged_in_user():
         return redirect(url_for("dashboard"))
-    return render_template("auth.html", active_page="auth")
+    code = (request.args.get("oauth_error") or "").strip()
+    return _render_auth_page(oauth_error_code=code, status_code=200)
+
+
+@app.route("/auth/google")
+@rate_limit("auth_oauth")
+def auth_google_start():
+    if get_logged_in_user():
+        return redirect(url_for("dashboard"))
+    session.pop("pending_google_link", None)
+    google = _get_google_oauth_client()
+    if google is None:
+        return redirect(url_for("auth_page", oauth_error="not_configured"))
+    nonce = secrets.token_urlsafe(32)
+    state = secrets.token_urlsafe(32)
+    session["google_oauth_nonce"] = nonce
+    session["google_oauth_state"] = state
+    return google.authorize_redirect(
+        _google_redirect_uri(),
+        nonce=nonce,
+        state=state,
+        scope=GOOGLE_OIDC_SCOPES,
+    )
+
+
+@app.route("/auth/google/callback")
+@rate_limit("auth_oauth")
+def auth_google_callback():
+    if request.args.get("error"):
+        session.pop("google_oauth_nonce", None)
+        session.pop("google_oauth_state", None)
+        return redirect(url_for("auth_page", oauth_error="access_denied"))
+
+    google = _get_google_oauth_client()
+    if google is None:
+        return redirect(url_for("auth_page", oauth_error="not_configured"))
+
+    expected_state = session.pop("google_oauth_state", None)
+    expected_nonce = session.pop("google_oauth_nonce", None)
+    returned_state = (request.args.get("state") or "").strip()
+    if (
+        not isinstance(expected_state, str)
+        or not expected_state
+        or not returned_state
+        or not hmac.compare_digest(expected_state, returned_state)
+    ):
+        return _render_auth_page(oauth_error_code="state_mismatch", status_code=400)
+    if not isinstance(expected_nonce, str) or not expected_nonce:
+        return _render_auth_page(oauth_error_code="invalid_nonce", status_code=400)
+
+    try:
+        token = google.authorize_access_token(
+            claims_options={"iss": {"values": ["https://accounts.google.com", "accounts.google.com"]}}
+        )
+    except (OAuthError, JoseError, ValueError, KeyError, RuntimeError) as exc:
+        app.logger.warning("google_oauth_exchange_failed error=%s", type(exc).__name__)
+        return _render_auth_page(oauth_error_code="oauth_failed", status_code=400)
+
+    if not isinstance(token, dict) or not token.get("id_token"):
+        return _render_auth_page(oauth_error_code="invalid_token", status_code=400)
+
+    try:
+        claims = google.parse_id_token(
+            token,
+            nonce=expected_nonce,
+            claims_options={"iss": {"values": ["https://accounts.google.com", "accounts.google.com"]}},
+        )
+    except (OAuthError, JoseError, ValueError, KeyError, TypeError) as exc:
+        app.logger.warning("google_id_token_validation_failed error=%s", type(exc).__name__)
+        return _render_auth_page(oauth_error_code="invalid_token", status_code=400)
+
+    if not claims or not str(claims.get("sub") or "").strip():
+        return _render_auth_page(oauth_error_code="invalid_token", status_code=400)
+
+    google_sub = str(claims.get("sub")).strip()
+    existing_by_sub = db.get_user_by_google_sub(google_sub)
+    if existing_by_sub:
+        session.pop("pending_google_link", None)
+        session["user_id"] = existing_by_sub["id"]
+        session["csrf_token"] = secrets.token_urlsafe(32)
+        return redirect(url_for("dashboard"))
+
+    email = str(claims.get("email") or "").strip().lower()
+    email_verified = claims.get("email_verified") is True
+    full_name = str(claims.get("name") or "").strip()
+    if not email or not email_verified:
+        return _render_auth_page(oauth_error_code="unverified_email", status_code=400)
+
+    existing_by_email = db.get_user_by_email(email)
+    if existing_by_email:
+        if existing_by_email.get("google_linked"):
+            return _render_auth_page(oauth_error_code="different_google_account", status_code=409)
+        if not db.user_has_password(existing_by_email["id"]):
+            return _render_auth_page(oauth_error_code="no_local_password", status_code=400)
+        session["pending_google_link"] = {
+            "user_id": existing_by_email["id"],
+            "email": existing_by_email["email"],
+            "google_sub": google_sub,
+            "full_name": full_name or existing_by_email["full_name"],
+            "created_at": int(time.time()),
+        }
+        return redirect(url_for("auth_page", link_google="1"))
+
+    created = db.create_google_user(
+        full_name=full_name or email.split("@", 1)[0],
+        email=email,
+        google_sub=google_sub,
+        role="learner",
+    )
+    session["user_id"] = created["id"]
+    session["csrf_token"] = secrets.token_urlsafe(32)
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/logout", methods=["GET", "POST"])
+def logout_page():
+    session.clear()
+    session["csrf_token"] = secrets.token_urlsafe(32)
+    return redirect(url_for("auth_page", logged_out="1"))
 
 
 @app.route("/offline")
@@ -455,9 +672,9 @@ def api_health():
 def api_ready():
     try:
         with db.get_connection() as conn:
-            conn.execute("SELECT 1").fetchone()
-        return jsonify({"status": "ready", "database": "ok"})
-    except sqlite3.Error as exc:
+            conn.execute("SELECT 1 AS ok").fetchone()
+        return jsonify({"status": "ready", "database": "ok", "backend": db.get_database_backend()})
+    except db.DBError as exc:
         app.logger.error("readiness_check_failed error=%s", type(exc).__name__)
         return jsonify({"status": "not_ready", "database": "unavailable"}), 503
 
@@ -498,6 +715,180 @@ def api_signs_plan():
         reviews_map=db.get_sign_reviews(),
     )
     return jsonify(plan)
+
+
+# ---------------------------------------------------------------------------
+# Sign-Speak Official API Proxy Endpoints (Server-Side Key Only, ASL Only)
+# ---------------------------------------------------------------------------
+
+_sign_speak_lock = threading.Lock()
+_sign_speak_cached = {"key": None, "client": None}
+
+
+def _get_sign_speak_client() -> SignSpeakClient:
+    override = app.config.get("SV_SIGN_SPEAK_CLIENT")
+    if override is not None:
+        return override
+    cfg = SignSpeakConfig.from_env()
+    with _sign_speak_lock:
+        if _sign_speak_cached["client"] is None or _sign_speak_cached["key"] != cfg.api_key:
+            _sign_speak_cached["client"] = SignSpeakClient(config=cfg)
+            _sign_speak_cached["key"] = cfg.api_key
+        return _sign_speak_cached["client"]
+
+
+def _sign_speak_error_response(exc: SignSpeakError):
+    payload = {
+        "error": exc.message,
+        "code": exc.code,
+        "fallback": True,
+    }
+    resp = jsonify(payload)
+    resp.status_code = exc.http_status
+    if exc.retry_after is not None:
+        resp.headers["Retry-After"] = str(exc.retry_after)
+    return resp
+
+
+@app.route("/api/sign-speak/status")
+def api_sign_speak_status():
+    client = _get_sign_speak_client()
+    force = request.args.get("refresh", "").strip() in ("1", "true")
+    caps = client.get_capabilities(force_refresh=force)
+    return jsonify(caps)
+
+
+@app.route("/api/sign-speak/generate", methods=["POST"])
+@rate_limit("sign_speak_generate")
+def api_sign_speak_generate():
+    data, err = parse_json_object()
+    if err:
+        return err
+    try:
+        text = _get_str_field(data, "text", strip=False)
+        sign_language = (_get_str_field(data, "sign_language", default="ASL") or "ASL").upper()
+        avatar = _get_str_field(data, "avatar", default="")
+        background = _get_str_field(data, "background", default="original") or "original"
+    except ValueError as exc:
+        return jsonify({"error": str(exc), "fallback": True}), 400
+
+    if not text.strip() or len(text) > 1000:
+        return jsonify({"error": "text must be between 1 and 1000 characters.", "fallback": True}), 400
+    if sign_language not in SIGN_LANGUAGES:
+        return jsonify({"error": f"sign_language must be one of {SIGN_LANGUAGES}.", "fallback": True}), 400
+    if background not in ("original", "solid", "transparent"):
+        return jsonify({"error": "background must be original, solid, or transparent.", "fallback": True}), 400
+
+    client = _get_sign_speak_client()
+    try:
+        result = client.generate_sign_avatar(
+            text,
+            sign_language=sign_language,
+            avatar=avatar,
+            background=background,
+        )
+    except SignSpeakError as exc:
+        return _sign_speak_error_response(exc)
+
+    status_code = 200 if result.get("status") == "completed" else 202
+    return jsonify(result), status_code
+
+
+@app.route("/api/sign-speak/generations/<job_id>")
+def api_sign_speak_generation_poll(job_id):
+    client = _get_sign_speak_client()
+    try:
+        result = client.poll_generation(job_id)
+    except SignSpeakError as exc:
+        return _sign_speak_error_response(exc)
+    status_code = 200 if result.get("status") == "completed" else 202
+    return jsonify(result), status_code
+
+
+@app.route("/api/sign-speak/video/<identifier>")
+def api_sign_speak_video_proxy(identifier):
+    client = _get_sign_speak_client()
+    try:
+        video_bytes, mime_type = client.fetch_generation_video(identifier)
+    except SignSpeakError as exc:
+        return _sign_speak_error_response(exc)
+    resp = Response(video_bytes, mimetype=mime_type or "video/mp4")
+    resp.headers["Cache-Control"] = "private, max-age=300"
+    return resp
+
+
+@app.route("/api/sign-speak/translate", methods=["POST"])
+@rate_limit("sign_speak_translate")
+def api_sign_speak_translate():
+    sign_language = "ASL"
+    consent_confirmed = False
+    hint = ""
+    video_bytes = b""
+    mime_type = "video/webm"
+
+    if request.content_type and "multipart/form-data" in request.content_type.lower():
+        consent_raw = (request.form.get("consent_confirmed") or "").strip().lower()
+        consent_confirmed = consent_raw in ("1", "true", "yes")
+        sign_language = (request.form.get("sign_language") or "ASL").strip().upper()
+        hint = (request.form.get("hint") or "").strip()
+        uploaded = request.files.get("file") or request.files.get("video")
+        if uploaded is not None:
+            video_bytes = uploaded.read()
+            mime_type = uploaded.mimetype or "video/webm"
+    else:
+        data, err = parse_json_object()
+        if err:
+            return err
+        try:
+            consent_confirmed = _validate_bool_field(data.get("consent_confirmed", False), "consent_confirmed")
+            sign_language = (_get_str_field(data, "sign_language", default="ASL") or "ASL").upper()
+            mime_type = _get_str_field(data, "mime_type", default="video/webm") or "video/webm"
+            hint = _get_str_field(data, "hint", default="")
+            b64_data = _get_str_field(data, "data", default="", strip=False)
+        except ValueError as exc:
+            return jsonify({"error": str(exc), "fallback": True}), 400
+        if b64_data:
+            if "," in b64_data and b64_data.lstrip().startswith("data:"):
+                b64_data = b64_data.split(",", 1)[1]
+            try:
+                video_bytes = base64.b64decode(b64_data.strip(), validate=True)
+            except (ValueError, TypeError):
+                return jsonify({"error": "Invalid base64 video payload.", "fallback": True}), 400
+
+    if not consent_confirmed:
+        return jsonify({
+            "error": "Explicit user permission is required before uploading any camera video clip.",
+            "code": "consent_required",
+            "fallback": True,
+        }), 400
+
+    if sign_language not in SIGN_LANGUAGES:
+        return jsonify({"error": f"sign_language must be one of {SIGN_LANGUAGES}.", "fallback": True}), 400
+
+    client = _get_sign_speak_client()
+    try:
+        result = client.translate_sign_video(
+            video_bytes,
+            mime_type=mime_type,
+            sign_language=sign_language,
+            hint=hint,
+        )
+    except SignSpeakError as exc:
+        return _sign_speak_error_response(exc)
+
+    status_code = 200 if result.get("status") == "completed" else 202
+    return jsonify(result), status_code
+
+
+@app.route("/api/sign-speak/translations/<job_id>")
+def api_sign_speak_translation_poll(job_id):
+    client = _get_sign_speak_client()
+    try:
+        result = client.poll_translation(job_id)
+    except SignSpeakError as exc:
+        return _sign_speak_error_response(exc)
+    status_code = 200 if result.get("status") == "completed" else 202
+    return jsonify(result), status_code
 
 
 @app.route("/api/admin/signs")
@@ -578,7 +969,7 @@ def api_register():
 
     try:
         user = db.create_user(full_name, email, password, role)
-    except sqlite3.IntegrityError:
+    except db.DBIntegrityError:
         return jsonify({"error": "An account with this email already exists."}), 409
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
@@ -615,9 +1006,74 @@ def api_login():
 
 @app.route("/api/auth/logout", methods=["POST"])
 def api_logout():
-    session.pop("user_id", None)
+    session.clear()
     session["csrf_token"] = secrets.token_urlsafe(32)
     return jsonify({"message": "Logged out successfully."})
+
+
+def _complete_google_account_link(password: str):
+    pending = _active_pending_google_link()
+    if not pending:
+        return None, ("Your Google link session expired. Please click Continue with Google again.", 400)
+    if not password or len(password) > 128:
+        return None, ("Please enter your existing account password to link Google Sign-In.", 400)
+    authed = db.authenticate_user(pending["email"], password)
+    if not authed or int(authed["id"]) != int(pending["user_id"]):
+        return None, ("Incorrect password. Your accounts remain separate.", 401)
+    try:
+        linked_user = db.link_google_account(authed["id"], pending["google_sub"])
+    except (ValueError, LookupError) as exc:
+        return None, (str(exc), 400)
+    session.pop("pending_google_link", None)
+    session["user_id"] = linked_user["id"]
+    session["csrf_token"] = secrets.token_urlsafe(32)
+    return linked_user, None
+
+
+@app.route("/api/auth/google/link", methods=["POST"])
+@rate_limit("auth_link")
+def api_link_google_account():
+    data, err = parse_json_object()
+    if err:
+        return err
+    try:
+        password = _get_str_field(data, "password", strip=False)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    linked_user, fail = _complete_google_account_link(password)
+    if fail:
+        msg, code = fail
+        return jsonify({"error": msg}), code
+    return jsonify({"user": linked_user, "message": "Google account linked and signed in."})
+
+
+@app.route("/api/auth/google/link/cancel", methods=["POST"])
+def api_cancel_google_link():
+    session.pop("pending_google_link", None)
+    return jsonify({"message": "Google link cancelled."})
+
+
+@app.route("/auth/link-google", methods=["POST"])
+@rate_limit("auth_link")
+def form_link_google_account():
+    password = request.form.get("password", "")
+    linked_user, fail = _complete_google_account_link(password)
+    if fail:
+        msg, code = fail
+        pending = _active_pending_google_link()
+        pending_view = {"email": pending["email"], "full_name": pending.get("full_name", "")} if pending else None
+        return (
+            render_template(
+                "auth.html",
+                active_page="auth",
+                google_enabled=bool(_get_google_oauth_client() is not None),
+                pending_google_link=pending_view,
+                oauth_error_message=msg,
+                logged_out_message="",
+            ),
+            code,
+        )
+    return redirect(url_for("dashboard"))
 
 
 @app.route("/api/auth/me")
@@ -812,7 +1268,7 @@ def _get_ai_service() -> AIService:
     cfg = AIConfig.from_env()
     try:
         reg = db.get_active_model_config_override()
-    except sqlite3.Error:
+    except db.DBError:
         reg = None
     if reg:
         cfg = AIConfig(

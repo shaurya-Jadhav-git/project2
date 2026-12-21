@@ -103,6 +103,37 @@
     return t * t * (3 - 2 * t);
   }
 
+  function smootherstep(u) {
+    const t = Math.max(0, Math.min(1, u));
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  }
+
+  function wrapAngleRad(a) {
+    let x = a;
+    while (x > Math.PI) x -= Math.PI * 2;
+    while (x < -Math.PI) x += Math.PI * 2;
+    return x;
+  }
+
+  function lerpAngleRad(a, b, t) {
+    return wrapAngleRad(a + wrapAngleRad(b - a) * t);
+  }
+
+  function interpolateWristEuler(a, b, t, THREE) {
+    if (THREE && THREE.Quaternion && THREE.Euler) {
+      const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(a[0] || 0, a[1] || 0, a[2] || 0, "XYZ"));
+      const qb = new THREE.Quaternion().setFromEuler(new THREE.Euler(b[0] || 0, b[1] || 0, b[2] || 0, "XYZ"));
+      qa.slerp(qb, Math.max(0, Math.min(1, t)));
+      const out = new THREE.Euler().setFromQuaternion(qa, "XYZ");
+      return [out.x, out.y, out.z];
+    }
+    return [
+      lerpAngleRad(a[0] || 0, b[0] || 0, t),
+      lerpAngleRad(a[1] || 0, b[1] || 0, t),
+      lerpAngleRad(a[2] || 0, b[2] || 0, t),
+    ];
+  }
+
   const DEFAULT_POSE = {
     label: "Ready",
     signLanguage: "ASL",
@@ -135,6 +166,9 @@
     durationMs: 1350,
     keyframes: null,
     repeatedFromPrev: false,
+    signKey: "",
+    thumbMode: "relaxed",
+    thumbContact: "none",
   };
 
   // Expressive word poses in 3D space (avatar faces +Z)
@@ -737,17 +771,22 @@
         this.avatarRoot.add(leg);
       });
 
-      // Upper torso group (breathes & leans)
+      // Upper torso group (breathes, leans, twists & sways naturally)
       this.torsoGroup = new THREE.Group();
       this.torsoGroup.position.set(0, 0.84, 0);
       this.avatarRoot.add(this.torsoGroup);
 
-      // Sculpted Jacket Torso
+      // Sculpted Jacket Torso + upper chest fullness
       const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.16, 0.50, 24), jacketMat);
       chest.position.y = 0.25;
       chest.scale.set(1.06, 1.0, 0.68);
       chest.castShadow = true;
       this.torsoGroup.add(chest);
+
+      const upperChest = new THREE.Mesh(new THREE.SphereGeometry(0.185, 20, 16), jacketMat);
+      upperChest.position.set(0, 0.41, 0.01);
+      upperChest.scale.set(1.18, 0.58, 0.72);
+      this.torsoGroup.add(upperChest);
 
       // Glowing cyber-seam down center & collar
       const seam = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.44, 0.02), accentMat);
@@ -759,16 +798,22 @@
       collar.position.set(0, 0.50, 0.01);
       this.torsoGroup.add(collar);
 
-      // Shoulder pads
-      [-0.215, 0.215].forEach((sx) => {
-        const sh = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), sleeveMat);
-        sh.position.set(sx, 0.47, 0);
-        this.torsoGroup.add(sh);
-      });
+      // Articulated Clavicle / Shoulder Socket Groups (subtle lift & protraction)
+      this.rightShoulderSocket = new THREE.Group();
+      this.rightShoulderSocket.position.set(0.215, 0.47, 0);
+      const rShMesh = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), sleeveMat);
+      this.rightShoulderSocket.add(rShMesh);
+      this.torsoGroup.add(this.rightShoulderSocket);
 
-      // Neck
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.12, 16), skinShadowMat);
-      neck.position.set(0, 0.55, 0);
+      this.leftShoulderSocket = new THREE.Group();
+      this.leftShoulderSocket.position.set(-0.215, 0.47, 0);
+      const lShMesh = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), sleeveMat);
+      this.leftShoulderSocket.add(lShMesh);
+      this.torsoGroup.add(this.leftShoulderSocket);
+
+      // Neck & smooth base blend
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.13, 16), skinShadowMat);
+      neck.position.set(0, 0.555, 0);
       this.torsoGroup.add(neck);
 
       // Head Group (pivots at base of skull)
@@ -781,6 +826,11 @@
       cranium.position.y = 0.09;
       cranium.castShadow = true;
       this.headGroup.add(cranium);
+
+      const chin = new THREE.Mesh(new THREE.SphereGeometry(0.072, 18, 16), skinMat);
+      chin.scale.set(0.95, 0.85, 0.85);
+      chin.position.set(0, 0.016, 0.062);
+      this.headGroup.add(chin);
 
       // Ears
       [-0.132, 0.132].forEach((ex) => {
@@ -803,45 +853,76 @@
       nose.position.set(0, 0.078, 0.14);
       this.headGroup.add(nose);
 
-      // Eyes & Blinking Eyelids
+      // Eyes (with gaze-tracking pupils & natural blinking eyelids)
       this.eyeLids = [];
+      this.eyePupils = [];
+      const glintMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
       [-0.048, 0.048].forEach((ex) => {
-        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 12), eyeWhiteMat);
-        sclera.scale.set(1.0, 0.85, 0.55);
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.019, 14, 14), eyeWhiteMat);
+        sclera.scale.set(1.05, 0.86, 0.55);
         sclera.position.set(ex, 0.105, 0.125);
         this.headGroup.add(sclera);
 
-        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.010, 10, 10), irisMat);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 12, 12), irisMat);
         pupil.position.set(ex, 0.105, 0.136);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0028, 6, 6), glintMat);
+        glint.position.set(0.003, 0.003, 0.009);
+        pupil.add(glint);
         this.headGroup.add(pupil);
+        this.eyePupils.push({ mesh: pupil, baseX: ex, baseY: 0.105, baseZ: 0.136 });
 
-        const lid = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), skinMat);
+        const lid = new THREE.Mesh(new THREE.SphereGeometry(0.021, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), skinMat);
         lid.position.set(ex, 0.107, 0.126);
-        lid.scale.set(1.05, 0.12, 0.65);
+        lid.scale.set(1.08, 0.14, 0.68);
         this.headGroup.add(lid);
         this.eyeLids.push(lid);
       });
 
-      // Expressive Eyebrows
-      this.leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.009, 0.012), browMat);
-      this.leftBrow.position.set(-0.048, 0.136, 0.132);
-      this.headGroup.add(this.leftBrow);
+      // Articulated 2-Segment Expressive Eyebrows (inner + outer arch)
+      this.leftBrowInner = new THREE.Mesh(new THREE.BoxGeometry(0.021, 0.0085, 0.012), browMat);
+      this.leftBrowInner.position.set(-0.038, 0.136, 0.133);
+      this.headGroup.add(this.leftBrowInner);
 
-      this.rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.009, 0.012), browMat);
-      this.rightBrow.position.set(0.048, 0.136, 0.132);
-      this.headGroup.add(this.rightBrow);
+      this.leftBrowOuter = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.0075, 0.011), browMat);
+      this.leftBrowOuter.position.set(-0.058, 0.134, 0.129);
+      this.headGroup.add(this.leftBrowOuter);
 
-      // Expressive Mouth
+      this.rightBrowInner = new THREE.Mesh(new THREE.BoxGeometry(0.021, 0.0085, 0.012), browMat);
+      this.rightBrowInner.position.set(0.038, 0.136, 0.133);
+      this.headGroup.add(this.rightBrowInner);
+
+      this.rightBrowOuter = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.0075, 0.011), browMat);
+      this.rightBrowOuter.position.set(0.058, 0.134, 0.129);
+      this.headGroup.add(this.rightBrowOuter);
+
+      // Continuous Morphing Mouth (5-node upper lip + lower lip + oral cavity; zero snap at smile=0)
       this.mouthGroup = new THREE.Group();
       this.mouthGroup.position.set(0, 0.032, 0.132);
-      this.mouthMesh = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0065, 10, 20, Math.PI), lipMat);
-      this.mouthMesh.rotation.z = Math.PI;
-      this.mouthGroup.add(this.mouthMesh);
+      const cavityMat = new THREE.MeshBasicMaterial({ color: 0x3b1219 });
+      this.mouthCavity = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), cavityMat);
+      this.mouthCavity.scale.set(1.25, 0.12, 0.45);
+      this.mouthCavity.position.set(0, 0, -0.003);
+      this.mouthGroup.add(this.mouthCavity);
+
+      this.mouthLipNodes = [];
+      const lipXs = [-0.024, -0.012, 0.0, 0.012, 0.024];
+      const lipRadii = [0.0046, 0.0056, 0.0060, 0.0056, 0.0046];
+      lipXs.forEach((lx, idx) => {
+        const node = new THREE.Mesh(new THREE.SphereGeometry(lipRadii[idx], 10, 10), lipMat);
+        node.position.set(lx, 0, Math.cos(idx - 2) * 0.003);
+        this.mouthGroup.add(node);
+        this.mouthLipNodes.push(node);
+      });
+      this.mouthLowerNode = new THREE.Mesh(new THREE.SphereGeometry(0.0058, 10, 10), lipMat);
+      this.mouthLowerNode.scale.set(2.4, 0.85, 0.9);
+      this.mouthLowerNode.position.set(0, -0.004, 0.002);
+      this.mouthGroup.add(this.mouthLowerNode);
+
       this.headGroup.add(this.mouthGroup);
 
       // Build Articulated Right & Left Arms + 5-Finger Hands
-      this.rightArmRig = this._createArmRig(THREE, true, { sleeveMat, skinMat, accentMat });
-      this.leftArmRig = this._createArmRig(THREE, false, { sleeveMat, skinMat, accentMat });
+      this.rightArmRig = this._createArmRig(THREE, true, { sleeveMat, skinMat, skinShadowMat, accentMat });
+      this.leftArmRig = this._createArmRig(THREE, false, { sleeveMat, skinMat, skinShadowMat, accentMat });
       this.avatarRoot.add(this.rightArmRig.group);
       this.avatarRoot.add(this.leftArmRig.group);
     }
@@ -849,42 +930,61 @@
     _createArmRig(THREE, isRight, mats) {
       const group = new THREE.Group();
 
-      // Upper arm (length 0.27)
-      const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.038, 1, 14), mats.sleeveMat);
+      // Upper arm (tapered sleeve)
+      const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.039, 1, 16), mats.sleeveMat);
       upperArm.castShadow = true;
       group.add(upperArm);
 
       // Elbow joint
-      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.040, 14, 14), mats.sleeveMat);
+      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.041, 14, 14), mats.sleeveMat);
       group.add(elbow);
 
       // Forearm
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.028, 1, 14), mats.skinMat);
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.027, 1, 16), mats.skinMat);
       forearm.castShadow = true;
       group.add(forearm);
 
-      // Tech wristband cuff
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.032, 16), mats.accentMat);
+      // Tech wristband cuff + wrist joint sphere
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.030, 16), mats.accentMat);
       group.add(cuff);
+
+      const wristBall = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 12), mats.skinMat);
+      group.add(wristBall);
 
       // Hand & 5 Multi-Jointed Fingers
       const handGroup = new THREE.Group();
       group.add(handGroup);
 
-      // Palm
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.082, 0.026), mats.skinMat);
+      const signX = isRight ? 1 : -1;
+
+      // Sculpted rounded palm (core + wrist heel + MCP knuckle bridge + thenar thumb pad)
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.074, 0.023), mats.skinMat);
       palm.position.set(0, 0.042, 0);
       palm.castShadow = true;
       handGroup.add(palm);
 
+      const palmHeel = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 12), mats.skinMat);
+      palmHeel.scale.set(1.12, 0.72, 0.50);
+      palmHeel.position.set(0, 0.012, 0);
+      handGroup.add(palmHeel);
+
+      const knuckleBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, 0.068, 12), mats.skinMat);
+      knuckleBridge.rotation.z = Math.PI / 2;
+      knuckleBridge.position.set(0, 0.080, 0);
+      handGroup.add(knuckleBridge);
+
+      const thenarPad = new THREE.Mesh(new THREE.SphereGeometry(0.019, 12, 12), mats.skinShadowMat || mats.skinMat);
+      thenarPad.scale.set(0.85, 1.35, 0.72);
+      thenarPad.position.set(-0.024 * signX, 0.028, 0.008);
+      handGroup.add(thenarPad);
+
       // Finger definitions: [xOffset, yBase, proxLen, midLen, distLen, radius]
-      const signX = isRight ? 1 : -1;
       const fingerSpecs = [
-        { name: "thumb", x: -0.040 * signX, y: 0.022, pLen: 0.030, mLen: 0.024, dLen: 0.018, r: 0.0095, isThumb: true },
-        { name: "index", x: -0.026 * signX, y: 0.083, pLen: 0.034, mLen: 0.024, dLen: 0.018, r: 0.0080 },
-        { name: "middle", x: -0.008 * signX, y: 0.086, pLen: 0.038, mLen: 0.026, dLen: 0.019, r: 0.0082 },
-        { name: "ring", x: 0.010 * signX, y: 0.084, pLen: 0.035, mLen: 0.024, dLen: 0.018, r: 0.0078 },
-        { name: "pinky", x: 0.027 * signX, y: 0.079, pLen: 0.027, mLen: 0.019, dLen: 0.015, r: 0.0068 }
+        { name: "thumb", x: -0.038 * signX, y: 0.024, pLen: 0.030, mLen: 0.024, dLen: 0.019, r: 0.0098, isThumb: true },
+        { name: "index", x: -0.025 * signX, y: 0.082, pLen: 0.034, mLen: 0.024, dLen: 0.018, r: 0.0082 },
+        { name: "middle", x: -0.008 * signX, y: 0.085, pLen: 0.038, mLen: 0.026, dLen: 0.019, r: 0.0084 },
+        { name: "ring", x: 0.010 * signX, y: 0.083, pLen: 0.035, mLen: 0.024, dLen: 0.018, r: 0.0079 },
+        { name: "pinky", x: 0.026 * signX, y: 0.078, pLen: 0.027, mLen: 0.019, dLen: 0.015, r: 0.0069 }
       ];
 
       const fingers = fingerSpecs.map((spec) => {
@@ -892,7 +992,10 @@
         basePivot.position.set(spec.x, spec.y, 0);
         handGroup.add(basePivot);
 
-        const proxMesh = new THREE.Mesh(new THREE.CylinderGeometry(spec.r * 0.92, spec.r, spec.pLen, 10), mats.skinMat);
+        const mcpJoint = new THREE.Mesh(new THREE.SphereGeometry(spec.r * 1.02, 10, 10), mats.skinMat);
+        basePivot.add(mcpJoint);
+
+        const proxMesh = new THREE.Mesh(new THREE.CylinderGeometry(spec.r * 0.92, spec.r, spec.pLen, 12), mats.skinMat);
         proxMesh.position.y = spec.pLen / 2;
         basePivot.add(proxMesh);
 
@@ -900,7 +1003,10 @@
         midPivot.position.y = spec.pLen;
         basePivot.add(midPivot);
 
-        const midMesh = new THREE.Mesh(new THREE.CylinderGeometry(spec.r * 0.85, spec.r * 0.92, spec.mLen, 10), mats.skinMat);
+        const pipJoint = new THREE.Mesh(new THREE.SphereGeometry(spec.r * 0.92, 10, 10), mats.skinMat);
+        midPivot.add(pipJoint);
+
+        const midMesh = new THREE.Mesh(new THREE.CylinderGeometry(spec.r * 0.84, spec.r * 0.92, spec.mLen, 12), mats.skinMat);
         midMesh.position.y = spec.mLen / 2;
         midPivot.add(midMesh);
 
@@ -908,18 +1014,21 @@
         distPivot.position.y = spec.mLen;
         midPivot.add(distPivot);
 
-        const distMesh = new THREE.Mesh(new THREE.CylinderGeometry(spec.r * 0.72, spec.r * 0.85, spec.dLen, 10), mats.skinMat);
+        const dipJoint = new THREE.Mesh(new THREE.SphereGeometry(spec.r * 0.82, 8, 8), mats.skinMat);
+        distPivot.add(dipJoint);
+
+        const distMesh = new THREE.Mesh(new THREE.CylinderGeometry(spec.r * 0.72, spec.r * 0.84, spec.dLen, 10), mats.skinMat);
         distMesh.position.y = spec.dLen / 2;
         distPivot.add(distMesh);
 
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(spec.r * 0.78, 8, 8), mats.skinMat);
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(spec.r * 0.78, 10, 10), mats.skinMat);
         tip.position.y = spec.dLen;
         distPivot.add(tip);
 
         return { spec, basePivot, midPivot, distPivot };
       });
 
-      return { group, upperArm, elbow, forearm, cuff, handGroup, fingers, isRight };
+      return { group, upperArm, elbow, forearm, cuff, wristBall, handGroup, fingers, isRight };
     }
 
     _orientLimbMesh(THREE, mesh, pA, pB) {
@@ -930,15 +1039,20 @@
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     }
 
-    _updateArmRig(THREE, rig, shoulderPos, elbowTarget, wristPos, wristRot, fingerExts, spread, thumbOpp, joints) {
-      // Constrain elbow naturally along shoulder->wrist plane
+    _updateArmRig(THREE, rig, shoulderPos, elbowTarget, wristPos, wristRot, fingerExts, spread, thumbOpp, joints, options = {}) {
+      // Constrain wrist outside chest/neck collision volume and keep natural arm reach (~0.56m)
       const sVec = new THREE.Vector3(...shoulderPos);
       const wVec = new THREE.Vector3(...wristPos);
       const eHint = new THREE.Vector3(...elbowTarget);
 
-      // Keep realistic total arm reach (~0.56m)
+      if (wVec.y >= 0.88 && wVec.y <= 1.38 && Math.abs(wVec.x) < 0.205 && wVec.z < 0.175) {
+        wVec.z = 0.175;
+      } else if (wVec.y > 1.38 && Math.abs(wVec.x) < 0.14 && wVec.z < 0.165) {
+        wVec.z = 0.165;
+      }
+
       const reachVec = new THREE.Vector3().subVectors(wVec, sVec);
-      const maxReach = 0.55;
+      const maxReach = 0.56;
       if (reachVec.length() > maxReach) {
         reachVec.setLength(maxReach);
         wVec.copy(sVec).add(reachVec);
@@ -960,10 +1074,13 @@
       rig.elbow.position.copy(elbowPos);
       this._orientLimbMesh(THREE, rig.forearm, elbowPos, wVec);
 
-      // Wrist cuff near wrist
+      // Wrist cuff & spherical wrist joint near wrist
       const wristDir = new THREE.Vector3().subVectors(wVec, elbowPos).normalize();
       rig.cuff.position.copy(wVec).addScaledVector(wristDir, -0.028);
       rig.cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), wristDir);
+      if (rig.wristBall) {
+        rig.wristBall.position.copy(wVec);
+      }
 
       // Hand orientation: align base up with forearm direction, then apply sign wrist rotation
       rig.handGroup.position.copy(wVec);
@@ -975,19 +1092,36 @@
       // Articulate each 3D finger using explicit anatomical joint angles (deg -> rad) when present
       const signX = rig.isRight ? 1 : -1;
       const spreadAngles = [-0.45, -0.18, -0.02, 0.14, 0.30];
+      const signKey = String(options.signKey || "").toUpperCase();
+      const thumbMode = options.thumbMode || "relaxed";
 
       rig.fingers.forEach((f, idx) => {
         const fname = FINGER_KEYS[idx];
         const jData = joints && joints[fname];
+        f.basePivot.position.set(f.spec.x, f.spec.y, 0);
+
         if (jData && Number.isFinite(jData.mcp) && Number.isFinite(jData.pip) && Number.isFinite(jData.dip)) {
           if (f.spec.isThumb) {
             const opp = Math.max(0, Math.min(1, thumbOpp !== undefined ? thumbOpp : 0.25));
+            const modeBoost = (thumbMode === "opposed" || thumbMode === "tucked") ? 0.16 : (thumbMode === "extended" ? -0.10 : 0.0);
             f.basePivot.rotation.z = (jData.abduction * DEG2RAD) * signX;
-            f.basePivot.rotation.x = 0.2 + opp * 0.45 + jData.mcp * DEG2RAD;
+            f.basePivot.rotation.y = (0.12 + opp * 0.85 + modeBoost) * signX;
+            f.basePivot.rotation.x = 0.18 + opp * 0.40 + jData.mcp * DEG2RAD;
             f.midPivot.rotation.x = jData.pip * DEG2RAD;
             f.distPivot.rotation.x = jData.dip * DEG2RAD;
           } else {
-            f.basePivot.rotation.z = -(jData.abduction * DEG2RAD) * signX;
+            let zCross = 0;
+            if (signKey === "R") {
+              if (idx === 1) {
+                zCross = 0.11 * signX;
+                f.basePivot.position.z = -0.003;
+              } else if (idx === 2) {
+                zCross = -0.09 * signX;
+                f.basePivot.position.z = 0.007;
+              }
+            }
+            f.basePivot.rotation.z = -(jData.abduction * DEG2RAD) * signX + zCross;
+            f.basePivot.rotation.y = 0;
             f.basePivot.rotation.x = jData.mcp * DEG2RAD;
             f.midPivot.rotation.x = jData.pip * DEG2RAD;
             f.distPivot.rotation.x = jData.dip * DEG2RAD;
@@ -1001,11 +1135,13 @@
         if (f.spec.isThumb) {
           const opp = Math.max(0, Math.min(1, thumbOpp !== undefined ? thumbOpp : 0.25));
           f.basePivot.rotation.z = (0.55 - opp * 0.85) * signX;
+          f.basePivot.rotation.y = (0.14 + opp * 0.80) * signX;
           f.basePivot.rotation.x = 0.25 + opp * 0.55 + curl * 0.55;
           f.midPivot.rotation.x = curl * 0.75;
           f.distPivot.rotation.x = curl * 0.65;
         } else {
           f.basePivot.rotation.z = spreadAngles[idx] * (0.35 + spread * 0.9) * signX;
+          f.basePivot.rotation.y = 0;
           f.basePivot.rotation.x = curl * 1.38;
           f.midPivot.rotation.x = curl * 1.48;
           f.distPivot.rotation.x = curl * 0.95;
@@ -1155,8 +1291,9 @@
         const mv = sp.movement || {};
         return {
           ...clonePose(DEFAULT_POSE),
+          signKey: key,
           label: token.display || cat.label,
-          signLanguage: cat.sign_language || "ASL",
+          signLanguage: cat.sign_language || (key.startsWith("ISL_") ? "ISL" : "ASL"),
           verificationStatus: cat.verification_status || "unverified",
           rHand: [...(rh.location?.target || DEFAULT_POSE.rHand)],
           rElbowHint: [...(rh.location?.elbow_hint || DEFAULT_POSE.rElbowHint)],
@@ -1172,6 +1309,8 @@
           lSpread: lh.spread ?? 0.2,
           rThumbOpp: rh.thumb_position?.opposition ?? 0.25,
           lThumbOpp: lh.thumb_position?.opposition ?? 0.25,
+          thumbMode: rh.thumb_position?.mode || ((rh.thumb_position?.opposition ?? 0.25) > 0.55 ? "opposed" : "relaxed"),
+          thumbContact: rh.thumb_position?.contact || "none",
           headTilt: (fe.head_tilt_deg || 0) * DEG2RAD,
           headYaw: (fe.head_yaw_deg || 0) * DEG2RAD,
           headNod: (fe.head_nod_deg || 0) * DEG2RAD,
@@ -1187,15 +1326,24 @@
       }
 
       if (WORD_POSES[key]) {
-        const base = { ...clonePose(DEFAULT_POSE), ...WORD_POSES[key], label: token.display };
+        const base = {
+          ...clonePose(DEFAULT_POSE),
+          ...WORD_POSES[key],
+          signKey: key,
+          signLanguage: (cat && cat.sign_language) || (key.startsWith("ISL_") ? "ISL" : "ASL"),
+          label: token.display,
+        };
         base.rJoints = buildDefaultJoints(base.rFingers);
         base.lJoints = buildDefaultJoints(base.lFingers);
+        base.thumbMode = base.rThumbOpp > 0.55 ? "opposed" : "relaxed";
         base.repeatedFromPrev = Boolean(token.repeated_from_prev);
         return base;
       }
       const override = LETTER_POSE_OVERRIDES[key] || {};
       const res = {
         ...clonePose(DEFAULT_POSE),
+        signKey: key,
+        signLanguage: (cat && cat.sign_language) || (key.startsWith("ISL_") ? "ISL" : "ASL"),
         rHand: [0.24, 1.36, 0.34],
         rElbowHint: [0.34, 1.14, 0.06],
         rWristRot: [0.05, -0.1, 0.0],
@@ -1208,6 +1356,7 @@
       };
       res.rJoints = buildDefaultJoints(res.rFingers);
       res.lJoints = buildDefaultJoints(res.lFingers);
+      res.thumbMode = res.rThumbOpp > 0.55 ? "opposed" : "relaxed";
       return res;
     }
 
@@ -1216,6 +1365,21 @@
       this.stepProgress = 0;
       this.startPose = clonePose(this.currentPose);
       this.targetPose = this.poseForToken(token);
+      const rDist = Math.hypot(
+        this.targetPose.rHand[0] - this.startPose.rHand[0],
+        this.targetPose.rHand[1] - this.startPose.rHand[1],
+        this.targetPose.rHand[2] - this.startPose.rHand[2]
+      );
+      const lDist = Math.hypot(
+        this.targetPose.lHand[0] - this.startPose.lHand[0],
+        this.targetPose.lHand[1] - this.startPose.lHand[1],
+        this.targetPose.lHand[2] - this.startPose.lHand[2]
+      );
+      this._transitionTravel = Math.max(rDist, lDist);
+      this._prevMotionOff = this._lastMotionOff
+        ? { ...this._lastMotionOff }
+        : { rx: 0, ry: 0, rz: 0, wristRoll: 0, nodExtra: 0, yawExtra: 0 };
+      this._motionEnvelope = 0;
       this.onTokenChange && this.onTokenChange(idx, token);
       this._updateHud();
     }
@@ -1269,9 +1433,12 @@
 
     _updateHud() {
       if (this.hudLabelEl) {
+        const langTag = !this.targetPose?.unsupported && this.targetPose?.signLanguage === "ISL"
+          ? " [ISL]"
+          : "";
         const lbl = this.targetPose?.unsupported
           ? (window.SVI18n ? window.SVI18n.t("trans_unavail_badge") : "Translation unavailable")
-          : `${this.targetPose?.label || "Ready"}`;
+          : `${this.targetPose?.label || "Ready"}${langTag}`;
         this.hudLabelEl.textContent = lbl;
       }
       if (this.hudPillEl) {
@@ -1370,27 +1537,31 @@
         }
       }
 
-      // Unified smooth transition + repeated-letter rebound + keyframe trajectory
+      // Unified smooth transition + repeated-letter rebound + co-articulation travel arc + keyframe trajectory
       const transEnd = 0.28;
       let blend = 1.0;
       let repeatBump = 0.0;
+      let arcBump = 0.0;
       let kfT = 0.0;
 
       if (this.playing && this.sequence.length > 0) {
         if (this.stepProgress < transEnd) {
           const rawU = this.stepProgress / transEnd;
-          blend = smoothstep(rawU);
+          blend = smootherstep(rawU);
+          arcBump = Math.sin(Math.PI * rawU);
           if (this.targetPose.repeatedFromPrev) {
-            repeatBump = Math.sin(Math.PI * rawU);
+            repeatBump = arcBump;
           }
           kfT = 0.0;
         } else {
           blend = 1.0;
           kfT = (this.stepProgress - transEnd) / (1.0 - transEnd);
         }
+        this._motionEnvelope = smootherstep(Math.min(1, this.stepProgress / 0.24));
       } else {
-        // Gentle idle return lerp when paused/finished
-        blend = Math.min(1, dt * (7.5 * Math.max(0.45, this.speed)));
+        // Exponential idle damping when paused/finished
+        blend = 1 - Math.exp(-dt * 8.5 * Math.max(0.45, this.speed));
+        this._motionEnvelope = Math.max(0, (this._motionEnvelope || 0) * Math.exp(-dt * 8.5));
       }
 
       const fromPose = this.playing && this.sequence.length > 0 ? this.startPose : this.currentPose;
@@ -1398,29 +1569,41 @@
         ? this._evalKeyframeOffsets(this.targetPose.keyframes, kfT)
         : { rx: 0, ry: 0, rz: 0, lx: 0, ly: 0, lz: 0, rwx: 0, rwy: 0, rwz: 0, lwx: 0, lwy: 0, lwz: 0 };
 
-      // Blend startPose -> keyframe-0 targetPose cleanly, then layer keyframe delta & repeat rebound
+      // Blend startPose -> keyframe-0 targetPose cleanly, then layer keyframe delta & repeat/co-articulation arcs
       const k0Off = this.playing && this.sequence.length > 0 && blend < 1.0
         ? this._evalKeyframeOffsets(this.targetPose.keyframes, 0.0)
         : kOff;
       const activeK = blend < 1.0 ? k0Off : kOff;
       const repeatShiftX = (this.targetPose.repeatedFromPrev ? 0.022 * blend : 0) + repeatBump * 0.042;
       const repeatShiftY = repeatBump * 0.032;
+      const travelScale = Math.min(1, (this._transitionTravel || 0) / 0.25);
+      const coArticZ = arcBump * 0.032 * travelScale;
+      const coArticY = arcBump * 0.018 * travelScale;
 
       for (let i = 0; i < 3; i++) {
-        const rxOff = i === 0 ? activeK.rx + repeatShiftX : i === 1 ? activeK.ry + repeatShiftY : activeK.rz;
-        const lxOff = i === 0 ? activeK.lx : i === 1 ? activeK.ly : activeK.lz;
-        const rwrOff = i === 0 ? activeK.rwx : i === 1 ? activeK.rwy : activeK.rwz;
-        const lwrOff = i === 0 ? activeK.lwx : i === 1 ? activeK.lwy : activeK.lwz;
+        const rxOff = i === 0 ? activeK.rx + repeatShiftX : i === 1 ? activeK.ry + repeatShiftY + coArticY : activeK.rz + coArticZ;
+        const lxOff = i === 0 ? activeK.lx : i === 1 ? activeK.ly + coArticY * 0.5 : activeK.lz + coArticZ * 0.5;
 
         this.currentPose.rHand[i] = this.lerp(fromPose.rHand[i], this.targetPose.rHand[i] + rxOff, blend);
         this.currentPose.rElbowHint[i] = this.lerp(fromPose.rElbowHint[i], this.targetPose.rElbowHint[i], blend);
-        this.currentPose.rWristRot[i] = this.lerp(fromPose.rWristRot[i], this.targetPose.rWristRot[i] + rwrOff, blend);
         this.currentPose.lHand[i] = this.lerp(fromPose.lHand[i], this.targetPose.lHand[i] + lxOff, blend);
         this.currentPose.lElbowHint[i] = this.lerp(fromPose.lElbowHint[i], this.targetPose.lElbowHint[i], blend);
-        this.currentPose.lWristRot[i] = this.lerp(fromPose.lWristRot[i], this.targetPose.lWristRot[i] + lwrOff, blend);
       }
 
-      const relax = repeatBump * 0.16;
+      const rTargetRot = [
+        this.targetPose.rWristRot[0] + activeK.rwx,
+        this.targetPose.rWristRot[1] + activeK.rwy,
+        this.targetPose.rWristRot[2] + activeK.rwz,
+      ];
+      const lTargetRot = [
+        this.targetPose.lWristRot[0] + activeK.lwx,
+        this.targetPose.lWristRot[1] + activeK.lwy,
+        this.targetPose.lWristRot[2] + activeK.lwz,
+      ];
+      this.currentPose.rWristRot = interpolateWristEuler(fromPose.rWristRot, rTargetRot, blend, window.THREE);
+      this.currentPose.lWristRot = interpolateWristEuler(fromPose.lWristRot, lTargetRot, blend, window.THREE);
+
+      const relax = Math.max(repeatBump * 0.16, arcBump * 0.12 * travelScale);
       for (let i = 0; i < 5; i++) {
         const fname = FINGER_KEYS[i];
         this.currentPose.rFingers[i] = Math.max(0, Math.min(1, this.lerp(fromPose.rFingers[i], this.targetPose.rFingers[i], blend) + (i > 0 ? relax * 0.5 : 0)));
@@ -1430,8 +1613,8 @@
           const rA = fromPose.rJoints?.[fname]?.[j] ?? 10;
           const rB = this.targetPose.rJoints?.[fname]?.[j] ?? 10;
           let rVal = this.lerp(rA, rB, blend);
-          if (repeatBump > 0 && j !== "abduction") {
-            rVal = Math.max(0, rVal * (1.0 - 0.22 * repeatBump));
+          if (relax > 0 && j !== "abduction") {
+            rVal = Math.max(0, rVal * (1.0 - 0.18 * (relax / 0.16)));
           }
           this.currentPose.rJoints[fname][j] = rVal;
 
@@ -1445,6 +1628,10 @@
       });
       this.currentPose.motion = this.targetPose.motion;
       this.currentPose.label = this.targetPose.label;
+      this.currentPose.signKey = this.targetPose.signKey;
+      this.currentPose.signLanguage = this.targetPose.signLanguage;
+      this.currentPose.thumbMode = this.targetPose.thumbMode;
+      this.currentPose.thumbContact = this.targetPose.thumbContact;
       this.currentPose.unsupported = this.targetPose.unsupported;
       this.currentPose.keyframes = this.targetPose.keyframes;
 
@@ -1522,18 +1709,59 @@
 
       const p = this.currentPose;
       const hasExplicitKfs = Array.isArray(p.keyframes) && p.keyframes.length > 1;
-      const off = hasExplicitKfs ? { rx: 0, ry: 0, rz: 0, wristRoll: 0, nodExtra: 0, yawExtra: 0 } : this._computeDynamicOffsets(timeSec);
+      const rawOff = hasExplicitKfs
+        ? { rx: 0, ry: 0, rz: 0, wristRoll: 0, nodExtra: 0, yawExtra: 0 }
+        : this._computeDynamicOffsets(timeSec);
+      const prevOff = this._prevMotionOff || { rx: 0, ry: 0, rz: 0, wristRoll: 0, nodExtra: 0, yawExtra: 0 };
+      const env = this._motionEnvelope !== undefined ? this._motionEnvelope : 1.0;
+      const off = {
+        rx: this.lerp(prevOff.rx, rawOff.rx, env),
+        ry: this.lerp(prevOff.ry, rawOff.ry, env),
+        rz: this.lerp(prevOff.rz, rawOff.rz, env),
+        wristRoll: this.lerp(prevOff.wristRoll, rawOff.wristRoll, env),
+        nodExtra: this.lerp(prevOff.nodExtra, rawOff.nodExtra, env),
+        yawExtra: this.lerp(prevOff.yawExtra, rawOff.yawExtra, env),
+      };
+      this._lastMotionOff = off;
 
-      // Subtle breathing & torso posture
+      // Subtle breathing & natural torso posture tracking signing reach
       const breathe = Math.sin(timeSec * 1.9) * 0.008;
+      const rReachX = Math.max(-0.25, Math.min(0.25, (p.rHand[0] || 0.24) - 0.24));
+      const rLift = Math.max(0, Math.min(1, ((p.rHand[1] || 1.06) - 1.15) / 0.45));
+      const lLift = Math.max(0, Math.min(1, ((p.lHand[1] || 0.96) - 1.05) / 0.45));
       this.torsoGroup.position.y = 0.84 + breathe;
       this.torsoGroup.rotation.x = p.torsoLean;
-      this.torsoGroup.rotation.y = Math.sin(timeSec * 0.9) * 0.03;
+      this.torsoGroup.rotation.y = Math.sin(timeSec * 0.85) * 0.025 + rReachX * 0.14;
+      this.torsoGroup.rotation.z = -rReachX * 0.04;
 
-      // Head expression & movement
+      if (this.rightShoulderSocket) {
+        this.rightShoulderSocket.position.set(
+          0.215,
+          0.47 + rLift * 0.024,
+          Math.max(-0.02, Math.min(0.035, ((p.rHand[2] || 0.22) - 0.24) * 0.12))
+        );
+      }
+      if (this.leftShoulderSocket) {
+        this.leftShoulderSocket.position.set(
+          -0.215,
+          0.47 + lLift * 0.020,
+          Math.max(-0.02, Math.min(0.035, ((p.lHand[2] || 0.14) - 0.20) * 0.12))
+        );
+      }
+
+      // Head expression & movement (gaze compensated slightly against torso twist)
       this.headGroup.rotation.z = p.headTilt;
-      this.headGroup.rotation.y = p.headYaw + off.yawExtra;
+      this.headGroup.rotation.y = p.headYaw + off.yawExtra - this.torsoGroup.rotation.y * 0.35;
       this.headGroup.rotation.x = p.headNod + off.nodExtra;
+
+      // Subtle gaze tracking pupils within sclera bounds
+      if (Array.isArray(this.eyePupils)) {
+        const gazeX = Math.max(-0.0045, Math.min(0.0045, (p.headYaw || 0) * 0.015 + rReachX * 0.008));
+        const gazeY = Math.max(-0.0035, Math.min(0.0035, ((p.rHand[1] || 1.35) - 1.35) * 0.008));
+        this.eyePupils.forEach((ep) => {
+          ep.mesh.position.set(ep.baseX + gazeX, ep.baseY + gazeY, ep.baseZ);
+        });
+      }
 
       // Natural blinking every ~4 seconds
       const blinkCycle = timeSec % 4.2;
@@ -1542,24 +1770,61 @@
         lid.scale.y = Math.max(0.12, blinkScale);
       });
 
-      // Eyebrow raise / furrow
-      const browY = 0.136 + p.browLift * 0.014;
-      this.leftBrow.position.y = browY;
-      this.rightBrow.position.y = browY;
-      this.leftBrow.rotation.z = p.browLift * 0.2;
-      this.rightBrow.rotation.z = -p.browLift * 0.2;
+      // Articulated 2-segment eyebrow raise / arch / furrow
+      const brow = p.browLift || 0;
+      const browBaseY = 0.136 + brow * 0.014;
+      if (this.leftBrowInner && this.leftBrowOuter && this.rightBrowInner && this.rightBrowOuter) {
+        const innerOffset = brow >= 0 ? brow * 0.005 : brow * 0.006;
+        const outerOffset = brow >= 0 ? brow * 0.001 : 0;
+        const innerTilt = brow * 0.24;
+        const outerTilt = brow * 0.14;
+        this.leftBrowInner.position.y = browBaseY + innerOffset;
+        this.leftBrowOuter.position.y = browBaseY - 0.002 + outerOffset;
+        this.leftBrowInner.rotation.z = innerTilt;
+        this.leftBrowOuter.rotation.z = -outerTilt;
 
-      // Mouth smile / concern / open
-      const s = p.smile;
-      this.mouthMesh.rotation.z = s >= 0 ? Math.PI : 0;
-      this.mouthMesh.scale.set(1, Math.max(0.25, Math.abs(s) + p.mouthOpen * 0.6), 1);
+        this.rightBrowInner.position.y = browBaseY + innerOffset;
+        this.rightBrowOuter.position.y = browBaseY - 0.002 + outerOffset;
+        this.rightBrowInner.rotation.z = -innerTilt;
+        this.rightBrowOuter.rotation.z = outerTilt;
+      }
 
-      // Update Arm Rigs (using both hands' full joint specs)
-      const rightShoulder = [0.215, 1.31 + breathe, 0.0];
-      const leftShoulder = [-0.215, 1.31 + breathe, 0.0];
+      // Continuous 5-node morphing mouth + oral cavity (zero snap across smile=0)
+      const s = Math.max(-1, Math.min(1, p.smile || 0));
+      const openAmt = Math.max(0, Math.min(1, p.mouthOpen || 0));
+      if (Array.isArray(this.mouthLipNodes) && this.mouthLipNodes.length === 5) {
+        const lipXs = [-0.024, -0.012, 0.0, 0.012, 0.024];
+        const cornerDy = s * 0.0075;
+        const midDy = s * 0.0025 + openAmt * 0.003;
+        const dys = [cornerDy, midDy, openAmt * 0.004, midDy, cornerDy];
+        this.mouthLipNodes.forEach((node, idx) => {
+          node.position.set(lipXs[idx], dys[idx], Math.cos(idx - 2) * 0.003);
+        });
+      }
+      if (this.mouthLowerNode) {
+        this.mouthLowerNode.position.set(0, -0.004 - openAmt * 0.011 + s * 0.0015, 0.002);
+      }
+      if (this.mouthCavity) {
+        this.mouthCavity.scale.set(1.1 + openAmt * 0.35, 0.08 + openAmt * 1.15, 0.45);
+        this.mouthCavity.position.y = -openAmt * 0.004;
+      }
+
+      // Resolve live world shoulder socket positions so arms stay docked during torso lean & sway
+      this.torsoGroup.updateMatrixWorld(true);
+      let rightShoulder = [0.215, 1.31 + breathe, 0.0];
+      let leftShoulder = [-0.215, 1.31 + breathe, 0.0];
+      if (this.rightShoulderSocket && this.leftShoulderSocket) {
+        const rShW = new THREE.Vector3();
+        const lShW = new THREE.Vector3();
+        this.rightShoulderSocket.getWorldPosition(rShW);
+        this.leftShoulderSocket.getWorldPosition(lShW);
+        rightShoulder = [rShW.x, rShW.y, rShW.z];
+        leftShoulder = [lShW.x, lShW.y, lShW.z];
+      }
 
       const rHandPos = [p.rHand[0] + off.rx, p.rHand[1] + off.ry, p.rHand[2] + off.rz];
       const rWristRot = [p.rWristRot[0], p.rWristRot[1], p.rWristRot[2] + off.wristRoll];
+      const armOpts = { signKey: p.signKey, thumbMode: p.thumbMode, thumbContact: p.thumbContact };
 
       this._updateArmRig(
         THREE,
@@ -1571,7 +1836,8 @@
         p.rFingers,
         p.rSpread,
         p.rThumbOpp,
-        p.rJoints
+        p.rJoints,
+        armOpts
       );
 
       this._updateArmRig(
@@ -1584,7 +1850,8 @@
         p.lFingers,
         p.lSpread ?? 0.2,
         p.lThumbOpp ?? 0.25,
-        p.lJoints
+        p.lJoints,
+        armOpts
       );
 
       // Rotate holographic stage rings & particles
@@ -1680,25 +1947,35 @@
       ctx.arc(12 + eyeShift, -2, 3.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Expressive eyebrows & smile
+      // Expressive 2-segment eyebrows & continuous Bezier mouth
       ctx.strokeStyle = "#1e293b";
       ctx.lineWidth = 2.4;
-      const browLiftPx = (p.browLift || 0) * -6;
+      const brow = p.browLift || 0;
+      const browLiftPx = brow * -6;
+      const innerDyPx = brow < 0 ? Math.abs(brow) * 3 : -brow * 2;
       ctx.beginPath();
-      ctx.moveTo(-18 + eyeShift, -10 + browLiftPx);
-      ctx.lineTo(-6 + eyeShift, -11 + browLiftPx);
-      ctx.moveTo(6 + eyeShift, -11 + browLiftPx);
-      ctx.lineTo(18 + eyeShift, -10 + browLiftPx);
+      ctx.moveTo(-19 + eyeShift, -9 + browLiftPx);
+      ctx.quadraticCurveTo(-12 + eyeShift, -12 + browLiftPx, -6 + eyeShift, -10 + browLiftPx + innerDyPx);
+      ctx.moveTo(6 + eyeShift, -10 + browLiftPx + innerDyPx);
+      ctx.quadraticCurveTo(12 + eyeShift, -12 + browLiftPx, 19 + eyeShift, -9 + browLiftPx);
       ctx.stroke();
 
+      const smileVal = Math.max(-1, Math.min(1, p.smile || 0));
+      const openVal = Math.max(0, Math.min(1, p.mouthOpen || 0));
+      if (openVal > 0.08) {
+        ctx.fillStyle = "#3b1219";
+        ctx.beginPath();
+        ctx.ellipse(eyeShift * 0.6, 15 + openVal * 2, 7.5, 2.5 + openVal * 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.strokeStyle = "#9a3412";
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      if ((p.smile || 0) >= 0) {
-        ctx.arc(eyeShift * 0.6, 12, 11, 0.15 * Math.PI, 0.85 * Math.PI);
-      } else {
-        ctx.arc(eyeShift * 0.6, 20, 10, 1.15 * Math.PI, 1.85 * Math.PI);
-      }
+      const mCx = eyeShift * 0.6;
+      const cornerY = 14 - smileVal * 4.5;
+      const ctrlY = 14 + smileVal * 7.5;
+      ctx.moveTo(mCx - 11, cornerY);
+      ctx.quadraticCurveTo(mCx, ctrlY, mCx + 11, cornerY);
       ctx.stroke();
       ctx.restore();
 
@@ -1709,21 +1986,21 @@
           sx: lShX, sy: shoulderY + 6 * zoomScale,
           ex: projX(p.lElbowHint[0], p.lElbowHint[2]), ey: projY(p.lElbowHint[1]),
           hx: projX(p.lHand[0], p.lHand[2]), hy: projY(p.lHand[1]),
-          fingers: p.lFingers, joints: p.lJoints, wristRot: p.lWristRot, primary: false, isRight: false, scale: zoomScale,
+          fingers: p.lFingers, joints: p.lJoints, wristRot: p.lWristRot, primary: false, isRight: false, thumbOpp: p.lThumbOpp ?? 0.25, scale: zoomScale,
         },
         {
           z: depthZ(rPos[0], rPos[2]),
           sx: rShX, sy: shoulderY + 6 * zoomScale,
           ex: projX(p.rElbowHint[0], p.rElbowHint[2]), ey: projY(p.rElbowHint[1]),
           hx: projX(rPos[0], rPos[2]), hy: projY(rPos[1]),
-          fingers: p.rFingers, joints: p.rJoints, wristRot: p.rWristRot, primary: true, isRight: true, scale: zoomScale,
+          fingers: p.rFingers, joints: p.rJoints, wristRot: p.rWristRot, primary: true, isRight: true, thumbOpp: p.rThumbOpp ?? 0.25, scale: zoomScale,
         },
       ];
       arms.sort((a, b) => a.z - b.z);
-      arms.forEach((a) => this._draw2DArm(ctx, a.sx, a.sy, a.ex, a.ey, a.hx, a.hy, a.fingers, a.primary, a.joints, a.wristRot, a.scale));
+      arms.forEach((a) => this._draw2DArm(ctx, a.sx, a.sy, a.ex, a.ey, a.hx, a.hy, a.fingers, a.primary, a.joints, a.wristRot, a.scale, a.thumbOpp));
     }
 
-    _draw2DArm(ctx, sx, sy, ex, ey, hx, hy, fingers, isPrimary, joints, wristRot, zoomScale = 1) {
+    _draw2DArm(ctx, sx, sy, ex, ey, hx, hy, fingers, isPrimary, joints, wristRot, zoomScale = 1, thumbOpp = 0.25) {
       const th = AVATAR_THEMES[this.avatarStyle] || AVATAR_THEMES.cyber;
       ctx.save();
       ctx.lineCap = "round";
@@ -1759,21 +2036,43 @@
 
       const offsets = [-12, -7, -1, 5, 11];
       const baseAngles = [-0.85, -0.25, -0.05, 0.15, 0.35];
-      const lengths = [17, 24, 27, 25, 20];
+      const segLens = [
+        [7, 5.5, 4.5],
+        [9.5, 7, 5.5],
+        [10.5, 7.5, 6],
+        [9.5, 7, 5.5],
+        [7.5, 5.5, 4.5],
+      ];
       fingers.forEach((ext, i) => {
         const fname = FINGER_KEYS[i];
         const j = joints && joints[fname];
-        const abd = j ? -(j.abduction || 0) * DEG2RAD * 0.45 : baseAngles[i] * 0.5;
-        const bendFactor = j ? 1 - Math.min(0.85, ((j.mcp + j.pip + j.dip) / 280) * 0.78) : 0.25 + ext * 0.75;
-        const totalLen = 6 + bendFactor * (lengths[i] - 5);
+        const oppAdj = i === 0 ? Math.max(0, Math.min(1, thumbOpp)) * 0.42 : 0;
+        const abd = (j ? -(j.abduction || 0) * DEG2RAD * 0.45 : baseAngles[i] * 0.5) + oppAdj;
+        const mCurl = j ? Math.min(1, (j.mcp || 0) / 95) : (1 - ext);
+        const pCurl = j ? Math.min(1, (j.pip || 0) / 105) : (1 - ext);
+        const dCurl = j ? Math.min(1, (j.dip || 0) / 80) : (1 - ext);
         const angle = -Math.PI / 2 + abd;
+        const pLen = segLens[i][0] * (1 - mCurl * 0.38);
+        const mLen = segLens[i][1] * (1 - pCurl * 0.45);
+        const dLen = segLens[i][2] * (1 - dCurl * 0.48);
+
         const fx = offsets[i];
-        const fy = -6;
-        ctx.strokeStyle = bendFactor > 0.55 ? "#ffe2c9" : "#dfb18e";
-        ctx.lineWidth = 4.8;
+        const fy = i === 0 ? 1 : -6;
+        const x1 = fx + Math.cos(angle) * pLen;
+        const y1 = fy + Math.sin(angle) * pLen;
+        const midAngle = angle + (i === 0 ? 0.32 : (pCurl * 0.25));
+        const x2 = x1 + Math.cos(midAngle) * mLen;
+        const y2 = y1 + Math.sin(midAngle) * mLen;
+        const x3 = x2 + Math.cos(midAngle) * dLen;
+        const y3 = y2 + Math.sin(midAngle) * dLen;
+
+        ctx.strokeStyle = (1 - mCurl * 0.5 - pCurl * 0.5) > 0.55 ? "#ffe2c9" : "#dfb18e";
+        ctx.lineWidth = i === 0 ? 5.2 : 4.4;
         ctx.beginPath();
         ctx.moveTo(fx, fy);
-        ctx.lineTo(fx + Math.cos(angle) * totalLen, fy + Math.sin(angle) * totalLen);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineTo(x3, y3);
         ctx.stroke();
       });
       ctx.restore();

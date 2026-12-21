@@ -634,11 +634,11 @@
     },
     {
       "id": "qa_camera_privacy",
-      "patterns": ["camera", "privacy", "webcam", "video uploaded", "कैमरा", "कॅमेरा", "गोपनीयता"],
+      "patterns": ["camera", "privacy", "webcam", "video uploaded", "google", "oauth", "data stored", "कैमरा", "कॅमेरा", "गोपनीयता", "गूगल"],
       "sign_key": "GOOD",
-      "en": "Camera landmarks run locally in your browser; raw camera frames are never uploaded to servers.",
-      "hi": "कैमरा लैंडमार्क सीधे आपके ब्राउज़र में चलते हैं; वीडियो कभी सर्वर पर नहीं भेजा जाता।",
-      "mr": "कॅमेरा लँडमार्क्स थेट ब्राउझरमध्ये तपासले जातात; व्हिडिओ सर्व्हरवर पाठवला जात नाही.",
+      "en": "Default MediaPipe camera landmarks run locally in your browser without uploading frames, and optional Sign-Speak ASL clips upload only after your confirmation. When signing in with Google (openid, email, profile), Silent Voice stores only your Google sub ID, email address, and display name.",
+      "hi": "डिफ़ॉल्ट MediaPipe कैमरा लैंडमार्क बिना फ़्रेम अपलोड किए आपके ब्राउज़र में चलते हैं, और वैकल्पिक Sign-Speak ASL क्लिप आपकी पुष्टि के बाद ही अपलोड होती है। Google साइन-इन (openid, email, profile) में Silent Voice केवल आपका Google sub ID, ईमेल पता और नाम सहेजता है।",
+      "mr": "डीफॉल्ट MediaPipe कॅमेरा लँडमार्क्स फ्रेम्स अपलोड न करता तुमच्या ब्राउझरमध्ये चालतात, आणि पर्यायी Sign-Speak ASL क्लिप तुमच्या परवानगीनंतरच अपलोड होते. Google साइन-इन (openid, email, profile) मध्ये Silent Voice फक्त तुमचा Google sub ID, ईमेल पत्ता आणि नाव जतन करते.",
       "actions": [{ "type": "open_page", "page": "translator" }]
     },
     {

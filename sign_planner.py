@@ -7,8 +7,6 @@ Unified Text-to-Sign Planner for SILENT VOICE.
   and states that this output is not full sign language grammar.
 """
 import re
-import sqlite3
-
 import database as db
 from sign_data import (
     ALPHABET_SIGNS,
@@ -156,7 +154,7 @@ def _build_language_indexes(target_language: str, reviews_map: dict = None):
                     phrase_lookup[phrase_up] = by_key[target_key]
                 else:
                     word_lookup[phrase_up] = by_key[target_key]
-    except (sqlite3.Error, AttributeError):
+    except (db.DBError, AttributeError):
         pass
 
     return {

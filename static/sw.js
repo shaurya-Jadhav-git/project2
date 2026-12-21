@@ -1,4 +1,4 @@
-const CACHE_NAME = "silent-voice-v17";
+const CACHE_NAME = "silent-voice-v21";
 const OFFLINE_ASSETS = [
   "/",
   "/translator",
@@ -58,7 +58,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.pathname.startsWith("/api/")) {
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/auth/google") ||
+    url.pathname === "/auth/link-google" ||
+    url.pathname === "/logout"
+  ) {
     return;
   }
 
