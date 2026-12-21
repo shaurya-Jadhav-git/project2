@@ -61,6 +61,24 @@
     let hasUnsavedTranslation = false;
     let unsavedTimer = null;
 
+    async function restoreCustomSigns() {
+      try {
+        const res = await window.SVFetch("/api/custom-signs");
+        if (res.ok) {
+          const data = await res.json();
+          window.SVSignClassifier?.loadCustomSigns(data.custom_signs || []);
+          localStorage.setItem("sv_custom_signs", JSON.stringify(data.custom_signs || []));
+          return;
+        }
+      } catch {}
+      try {
+        window.SVSignClassifier?.loadCustomSigns(
+          JSON.parse(localStorage.getItem("sv_custom_signs") || "[]")
+        );
+      } catch {}
+    }
+    restoreCustomSigns();
+
     function markUnsavedTranslation() {
       hasUnsavedTranslation = true;
       if (unsavedTimer) clearTimeout(unsavedTimer);
@@ -101,7 +119,7 @@
         throw new Error("MediaPipe Hands library failed to load. Please check your internet connection.");
       }
       handsInstance = new window.Hands({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
       });
       handsInstance.setOptions({
         maxNumHands: 1,
@@ -344,7 +362,7 @@
     }
 
     if (captureCustomBtn) {
-      captureCustomBtn.addEventListener("click", () => {
+      captureCustomBtn.addEventListener("click", async () => {
         const name = (customSignNameInput?.value || "").trim();
         if (!name) {
           window.SVToast(t("msg_enter_sign_label"), "warning");
@@ -356,6 +374,25 @@
         }
         const key = name.toUpperCase();
         window.SVSignClassifier.registerCustomSign(key, name, "all", [...lastFeatures]);
+        try {
+          const res = await window.SVFetch("/api/custom-signs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sign_key: key,
+              label: name,
+              feature_vector: [...lastFeatures],
+            }),
+          });
+          if (!res.ok) {
+            throw new Error("Server rejected custom sign");
+          }
+        } catch {
+          const items = JSON.parse(localStorage.getItem("sv_custom_signs") || "[]");
+          const next = items.filter((item) => item.sign_key !== key);
+          next.push({ sign_key: key, label: name, feature_vector: [...lastFeatures] });
+          localStorage.setItem("sv_custom_signs", JSON.stringify(next));
+        }
         customSignNameInput.value = "";
         window.SVToast(t("msg_custom_added", { name }), "success");
       });

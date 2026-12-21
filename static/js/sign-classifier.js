@@ -6,6 +6,8 @@
  *   and 3D palm orientation normal.
  * - Compiles active prototypes dynamically from SV_SIGNS_PAYLOAD entries with camera_supported === true,
  *   keeping camera_supported strictly honest (never matching visual-only / dynamic / occluded signs).
+ * - Uses an interpretable landmark RBF similarity model, not a trained TensorFlow classifier.
+ * - Requires a confidence threshold and a runner-up margin before emitting a recognition.
  */
 (function () {
   const HAND_CONNECTIONS = [
@@ -245,6 +247,8 @@
       this.prototypes = [];
       this.tfReady = false;
       this.model = null;
+      this.frameBuffer = [];
+      this.maxFrameBuffer = 24;
       this.reloadPrototypes();
       this.buildTfModel();
     }
@@ -291,6 +295,15 @@
       this.tfReady = true;
     }
 
+    getStatus() {
+      return {
+        engine: "landmark-rbf",
+        trained_model: false,
+        tf_acceleration_available: this.tfReady,
+        prototypes: this.prototypes.length,
+      };
+    }
+
     registerCustomSign(key, label, group, featureVec) {
       let vec = Array.isArray(featureVec) ? [...featureVec] : [];
       if (vec.length === 12) {
@@ -311,11 +324,32 @@
       else this.prototypes.push(entry);
     }
 
+    loadCustomSigns(items) {
+      if (!Array.isArray(items)) return;
+      items.forEach((item) => {
+        this.registerCustomSign(
+          item.sign_key,
+          item.label,
+          "custom",
+          item.feature_vector
+        );
+      });
+    }
+
     classify(landmarks, mode = "all", targetKey = null, handedness = "Right") {
       if (!this.prototypes.length) this.reloadPrototypes();
       const features = extractFeatures(landmarks, handedness);
       if (!features) {
+        this.frameBuffer = [];
         return { recognized: false, label: "No hand detected", key: null, confidence: 0, features: null };
+      }
+      this.frameBuffer.push({
+        wrist: landmarks[0],
+        middleMcp: landmarks[9],
+        features,
+      });
+      if (this.frameBuffer.length > this.maxFrameBuffer) {
+        this.frameBuffer.shift();
       }
 
       const candidates = this.prototypes.filter((p) => {
@@ -350,35 +384,47 @@
         });
       }
 
-      let bestIdx = 0;
-      let bestScore = -1;
-      for (let i = 0; i < scores.length; i++) {
-        if (scores[i] > bestScore) {
-          bestScore = scores[i];
-          bestIdx = i;
-        }
-      }
-
-      const best = candidates[bestIdx];
+      const ranked = candidates
+        .map((candidate, idx) => ({ candidate, score: scores[idx] }))
+        .sort((a, b) => b.score - a.score);
+      const best = ranked[0];
+      const runnerUp = ranked[1];
       const threshold = 0.52;
-      if (bestScore < threshold) {
+      const requiredMargin = 0.035;
+      const margin = runnerUp ? best.score - runnerUp.score : 1;
+      if (!best || best.score < threshold) {
         return {
           recognized: false,
           label: "Sign not recognized",
           key: null,
-          confidence: bestScore,
+          confidence: best ? best.score : 0,
+          margin,
+          candidate_count: ranked.length,
+          features,
+        };
+      }
+      if (margin < requiredMargin) {
+        return {
+          recognized: false,
+          label: "Sign ambiguous; hold it steady",
+          key: null,
+          confidence: best.score,
+          margin,
+          candidate_count: ranked.length,
           features,
         };
       }
 
       return {
         recognized: true,
-        key: best.key,
-        label: best.label,
-        group: best.group,
-        sign_language: best.sign_language,
-        verification_status: best.verification_status,
-        confidence: bestScore,
+        key: best.candidate.key,
+        label: best.candidate.label,
+        group: best.candidate.group,
+        sign_language: best.candidate.sign_language,
+        verification_status: best.candidate.verification_status,
+        confidence: best.score,
+        margin,
+        candidate_count: ranked.length,
         features,
       };
     }
@@ -395,9 +441,24 @@
         sumSq += d * d;
       }
       const confidence = Math.exp(-1.30 * sumSq);
+      const otherScores = this.prototypes
+        .filter((p) => p.key !== proto.key)
+        .map((p) => {
+          let otherSq = 0;
+          for (let i = 0; i < features.length; i++) {
+            const d = (p.vec[i] ?? 0.5) - features[i];
+            otherSq += d * d;
+          }
+          return Math.exp(-1.30 * otherSq);
+        });
+      const runnerUp = otherScores.length ? Math.max(...otherScores) : 0;
+      const margin = confidence - runnerUp;
       return {
-        matched: confidence >= 0.52,
+        matched: confidence >= 0.52 && margin >= 0.035,
         confidence,
+        margin,
+        runner_up_confidence: runnerUp,
+        unsupported: false,
         features,
       };
     }

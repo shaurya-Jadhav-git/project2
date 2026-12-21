@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="terracotta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Meera Deshpande — Home | Living Materials Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="atelier-shell" id="appChrome">
+    <div class="atelier-content">
+      <main id="main-content" class="page-wrap">
+        <nav class="subpage-anchor-bar" aria-label="On this page">
+          <a href="#home-intro" class="anchor-pill is-active">Overview</a>
+          <a href="#home-pillars" class="anchor-pill">Core Tracks</a>
+          <a href="#home-news" class="anchor-pill">Atelier News</a>
+          <a href="#homeGallerySection" class="anchor-pill">Lab Plates</a>
+        </nav>
+
+        <section id="home-intro" class="hero-atelier">
+          <div>
+            <div class="kicker">Living Materials &amp; Earth Structures Atelier</div>
+            <h1 class="display-title" id="heroName">Dr. Meera Deshpande</h1>
+            <p class="lead-text" id="heroRole" style="margin-bottom:0.9rem;"></p>
+
+            <div class="rotating-banner" aria-live="polite">
+              <span>Spotlight:</span>
+              <strong id="rotatingSpecialty" style="color:var(--accent-ink);"></strong>
+            </div>
+
+            <p id="heroTagline" style="margin:0 0 1.35rem; font-size:1.08rem;"></p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              <a href="research.html" class="btn btn-primary">Explore Topic Network →</a>
+              <a href="publications.html" class="btn">Browse Publications</a>
+              <a href="contact.html" class="btn">Office Hours</a>
+            </div>
+          </div>
+
+          <figure class="card" style="margin:0; text-align:center;">
+            <svg viewBox="0 0 260 230" role="img" aria-label="Geometric mycelium and arch illustration" style="width:100%; max-width:240px; margin:0 auto;">
+              <path d="M25,195 Q130,30 235,195" fill="none" stroke="var(--accent)" stroke-width="3" />
+              <path d="M55,195 Q130,75 205,195" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+              <circle cx="130" cy="128" r="28" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2" />
+              <line x1="20" y1="195" x2="240" y2="195" stroke="currentColor" stroke-width="2" />
+              <line x1="130" y1="45" x2="130" y2="195" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="4 4" />
+            </svg>
+            <figcaption style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted); margin-top:0.65rem;">
+              Regenerative Material Architecture · Est. University Name
+            </figcaption>
+          </figure>
+        </section>
+
+        <section aria-label="Academic statistics" style="margin-bottom:2.5rem;" data-reveal>
+          <div class="grid-4" id="homeStats"></div>
+        </section>
+
+        <section id="home-pillars" style="margin-bottom:2.5rem;" data-reveal>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+            <div>
+              <div class="kicker">Atelier Pillars</div>
+              <h2 class="section-heading">Primary Research Tracks</h2>
+            </div>
+            <a href="research.html" style="font-family:var(--font-mono); font-size:0.8rem;">Interactive Topic Graph →</a>
+          </div>
+          <div class="grid-2" id="homeHighlights"></div>
+        </section>
+
+        <section id="home-news" class="card" style="margin-bottom:2.5rem;" data-reveal>
+          <div class="kicker">Dispatches</div>
+          <h2 class="section-heading">Recent Atelier Milestones</h2>
+          <div id="homeNews"></div>
+        </section>
+
+        <section id="homeGallerySection" data-reveal>
+          <div class="kicker">Visual Archive</div>
+          <h2 class="section-heading">Material Specimen &amp; Structural Plates</h2>
+          <p class="lead-text" style="margin-bottom:1.1rem;">Select any plate to inspect in full lightbox mode (supports keyboard arrows and touch swipe).</p>
+          <div class="grid-2" id="homeGalleryGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; border-bottom:1px solid var(--rule); padding-bottom:0.7rem; margin-bottom:0.9rem;">
+        <h2 id="lbTitle" style="font-family:var(--font-display); margin:0;">Specimen Plate</h2>
+        <button type="button" class="btn btn-sm" id="lbClose">Close (Esc)</button>
+      </div>
+      <img id="lbImg" src="" alt="" style="width:100%; border-radius:8px; border:1px solid var(--rule);" />
+      <p id="lbCap" style="color:var(--ink-muted); margin:0.8rem 0;"></p>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button type="button" class="btn btn-sm" id="lbPrev">← Previous</button>
+        <span id="lbCount" style="font-family:var(--font-mono); font-size:0.78rem;">1 / 4</span>
+        <button type="button" class="btn btn-sm" id="lbNext">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

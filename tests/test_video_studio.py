@@ -125,6 +125,9 @@ class VideoStudioTestCase(unittest.TestCase):
             "vsRecordBtn",
             "vsSupportAlert",
             "vsHistoryList",
+            "vsCameraToggleBtn",
+            "vsCameraPip",
+            "vsCameraIncludeCheck",
         ):
             self.assertIn(marker, html)
 
@@ -151,7 +154,17 @@ class VideoStudioTestCase(unittest.TestCase):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         with open(os.path.join(root, "static", "js", "video-studio.js"), "r", encoding="utf-8") as fh:
             vs_js = fh.read()
-        for tok in ("MediaRecorder", "captureStream", "isTypeSupported", "video/mp4", "video/webm", "URL.createObjectURL"):
+        for tok in (
+            "MediaRecorder",
+            "captureStream",
+            "isTypeSupported",
+            "video/mp4",
+            "video/webm",
+            "URL.createObjectURL",
+            "getUserMedia",
+            "cameraIncludeCheck",
+            "cameraPreview",
+        ):
             self.assertIn(tok, vs_js)
 
     def test_2_cost_estimate_confirmation_caps_and_daily_limits(self):

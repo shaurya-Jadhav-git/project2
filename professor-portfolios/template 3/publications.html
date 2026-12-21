@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="terracotta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publications — Dr. Meera Deshpande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="publications">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="atelier-shell" id="appChrome">
+    <div class="atelier-content">
+      <main id="main-content" class="page-wrap">
+        <nav class="subpage-anchor-bar" aria-label="On this page">
+          <a href="#pubChartCard" class="anchor-pill is-active">Annual Chart</a>
+          <a href="#pubCatalog" class="anchor-pill">Bibliography</a>
+        </nav>
+
+        <header class="page-header">
+          <div class="kicker">Page 04 · Bibliography</div>
+          <h1 class="display-title">Refereed Publications &amp; Citations</h1>
+          <p class="lead-text">Search by keyword, filter by year, type, or topic tag, sort by citation impact, and export APA, IEEE, or BibTeX citations.</p>
+        </header>
+
+        <section id="pubChartCard" class="card" style="margin-bottom:1.5rem;" data-reveal>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+            <span style="font-family:var(--font-mono); font-size:0.78rem;">ANNUAL OUTPUT &amp; CITATIONS (CLICK A BAR TO FILTER BY YEAR)</span>
+            <button type="button" class="btn btn-sm" id="resetPubBtn">Reset All Filters</button>
+          </div>
+          <svg id="pubChartSvg" viewBox="0 0 720 185" role="img" aria-label="Bar chart of publications per year" style="width:100%; height:auto; display:block;"></svg>
+        </section>
+
+        <section id="pubCatalog" data-reveal>
+          <div class="pub-controls">
+            <label class="sr-only" for="pubSearch">Search publications</label>
+            <input type="search" id="pubSearch" class="field" placeholder="Search title, venue, keyword..." />
+
+            <label class="sr-only" for="pubYear">Filter by year</label>
+            <select id="pubYear" class="field"><option value="all">All Years</option></select>
+
+            <label class="sr-only" for="pubType">Filter by type</label>
+            <select id="pubType" class="field"><option value="all">All Types</option></select>
+
+            <label class="sr-only" for="pubSort">Sort publications</label>
+            <select id="pubSort" class="field">
+              <option value="year-desc">Sort: Newest First</option>
+              <option value="year-asc">Sort: Oldest First</option>
+              <option value="citations-desc">Sort: Most Cited</option>
+            </select>
+          </div>
+
+          <div id="pubTagRow" style="display:flex; flex-wrap:wrap; gap:0.42rem; margin-bottom:1rem;" role="group" aria-label="Filter by research topic"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+            <span id="pubCount" aria-live="polite" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-muted);"></span>
+            <div style="display:inline-flex; gap:0.35rem;" role="group" aria-label="Citation copy format">
+              <button type="button" class="pill" data-cite="APA" aria-pressed="true">APA</button>
+              <button type="button" class="pill" data-cite="IEEE" aria-pressed="false">IEEE</button>
+              <button type="button" class="pill" data-cite="BibTeX" aria-pressed="false">BibTeX</button>
+            </div>
+          </div>
+
+          <div id="pubList"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -291,11 +291,18 @@ class BaselineRoutesTestCase(TempDbMixin, unittest.TestCase):
         self.assertEqual(sw_res.status_code, 200)
         self.assertEqual(sw_res.headers.get("Cache-Control"), "no-cache")
         self.assertIn("OFFLINE_ASSETS", sw_body)
+        self.assertIn('"/translator"', sw_body)
+        self.assertIn("bootstrap@5.3.3", sw_body)
+        self.assertIn("three@0.128.0", sw_body)
 
     def test_public_health_and_signs_api(self):
         health = self.client.get("/api/health")
         self.assertEqual(health.status_code, 200)
         self.assertEqual(health.get_json(), {"status": "ok", "app": "SILENT VOICE"})
+        ready = self.client.get("/api/ready")
+        self.assertEqual(ready.status_code, 200)
+        self.assertEqual(ready.get_json()["status"], "ready")
+        self.assertTrue(len(ready.headers["X-Request-ID"]) == 32)
 
         signs = self.client.get("/api/signs")
         self.assertEqual(signs.status_code, 200)

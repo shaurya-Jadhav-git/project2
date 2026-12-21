@@ -90,6 +90,7 @@ class SilentVoiceTestCase(unittest.TestCase):
         self.assertIn("homeDemoAvatarStage", html)
         self.assertIn("svLangSelect", html)
         self.assertIn("three.min.js", html)
+        self.assertIn("sv-hero-actions", html)
 
     def test_3d_avatar_and_multilingual_controls_present(self):
         trans_html = self.client.get("/translator").get_data(as_text=True)
@@ -190,6 +191,18 @@ class SilentVoiceTestCase(unittest.TestCase):
 
         fav_list = self.client.get("/api/favorites")
         self.assertEqual(len(fav_list.get_json()["favorites"]), 1)
+
+        vector = [0.5] * 20
+        custom_post = self.client.post(
+            "/api/custom-signs",
+            json={"sign_key": "MY_SIGN", "label": "My Sign", "feature_vector": vector},
+        )
+        self.assertEqual(custom_post.status_code, 201)
+        custom_list = self.client.get("/api/custom-signs")
+        self.assertEqual(len(custom_list.get_json()["custom_signs"]), 1)
+        self.assertEqual(custom_list.get_json()["custom_signs"][0]["feature_vector"], vector)
+        custom_delete = self.client.delete("/api/custom-signs/MY_SIGN")
+        self.assertEqual(custom_delete.status_code, 200)
 
         # Delete history item
         del_res = self.client.delete(f"/api/history/{item_id}")

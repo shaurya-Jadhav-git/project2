@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="oxblood">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prof. Kavita Narayanan — Academic Monograph &amp; Broadsheet</title>
+  <meta name="description" content="Academic portfolio of Prof. Kavita Narayanan, Professor of Environmental Humanities & Climate History at University Name." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       BROADSHEET MASTHEAD HEADER
+       ====================================================================== -->
+  <header class="masthead" id="topHeader">
+    <div class="masthead-top">
+      <a href="#sec-hero" class="masthead-brand">
+        <span class="monogram-stamp" id="brandInitials" aria-hidden="true">KN</span>
+        <span class="brand-meta">
+          <span class="brand-edition" id="brandEdition">Monograph Series</span>
+          <span class="brand-name" id="brandName">Prof. Kavita Narayanan</span>
+        </span>
+      </a>
+
+      <div class="masthead-controls" role="toolbar" aria-label="Reading and display tools">
+        <div class="ctrl-group" id="textSizeGroup" aria-label="Text size controls">
+          <button type="button" class="ctrl-btn" data-text-size="dec" aria-label="Decrease text size">A-</button>
+          <button type="button" class="ctrl-btn" data-text-size="reset" aria-label="Reset text size">A</button>
+          <button type="button" class="ctrl-btn" data-text-size="inc" aria-label="Increase text size">A+</button>
+        </div>
+
+        <button type="button" class="ctrl-btn" id="readingModeBtn" aria-pressed="false" title="Toggle distraction-free reading mode (R)">
+          <span>Reading Mode</span>
+        </button>
+
+        <button type="button" class="ctrl-btn" id="themeToggleBtn" aria-pressed="false" title="Switch light or dark theme (T)">
+          <span id="themeToggleLabel">Dark Paper</span>
+        </button>
+
+        <div class="swatch-group" id="accentPicker" role="group" aria-label="Accent ink color">
+          <button type="button" class="swatch-btn swatch-oxblood" data-accent-pick="oxblood" aria-label="Oxblood ink" aria-pressed="true"></button>
+          <button type="button" class="swatch-btn swatch-forest" data-accent-pick="forest" aria-label="Forest ink" aria-pressed="false"></button>
+          <button type="button" class="swatch-btn swatch-indigo" data-accent-pick="indigo" aria-label="Indigo ink" aria-pressed="false"></button>
+          <button type="button" class="swatch-btn swatch-ochre" data-accent-pick="ochre" aria-label="Ochre ink" aria-pressed="false"></button>
+        </div>
+
+        <button type="button" class="ctrl-btn" id="shortcutsBtn" aria-label="Keyboard shortcuts">?</button>
+
+        <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">
+          Index ▾
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile folio sections">
+      <ul class="mobile-drawer-list" id="mobileNavList"></ul>
+    </nav>
+  </header>
+
+  <!-- ======================================================================
+       MAIN BROADSHEET SHELL + RIGHT MARGINALIA INDEX
+       ====================================================================== -->
+  <div class="broadsheet-shell">
+    <main id="main-content" class="broadsheet-main">
+
+      <!-- § 01 HERO / LEAD MONOGRAPH -->
+      <section id="sec-hero" class="section-block" data-folio="01" data-label="Lead Folio">
+        <div class="hero-masthead-rule">
+          <span id="heroDept">Department of Humanities &amp; Social Sciences</span>
+          <span id="heroInstitution">University Name</span>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-headline" id="heroName">Prof. Kavita Narayanan</h1>
+            <p class="hero-role" id="heroRole"></p>
+
+            <div class="rotating-focus-line" aria-live="polite">
+              <span>Current Inquiry:</span>
+              <span class="rotating-word" id="rotatingTheme"></span>
+            </div>
+
+            <p class="hero-lead" id="heroTagline"></p>
+
+            <div class="hero-actions">
+              <a href="#sec-publications" class="btn btn-primary">Browse Publications</a>
+              <a href="#sec-contact" class="btn btn-secondary">Office Hours &amp; Contact</a>
+            </div>
+          </div>
+
+          <figure class="hero-emblem-wrap" id="heroEmblemWrap">
+            <svg class="hero-emblem-svg" viewBox="0 0 260 260" role="img" aria-label="Geometric tree-ring and hydrological contour emblem">
+              <circle cx="130" cy="130" r="112" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+              <circle cx="130" cy="130" r="88" fill="none" stroke="var(--accent-ink)" stroke-width="1.8" stroke-dasharray="8 4" />
+              <circle cx="130" cy="130" r="62" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" />
+              <circle cx="130" cy="130" r="34" fill="var(--accent-tint)" stroke="var(--accent-ink)" stroke-width="1.5" />
+              <path d="M25,155 Q95,105 130,130 T235,105" fill="none" stroke="var(--accent-ink)" stroke-width="2" />
+              <line x1="130" y1="12" x2="130" y2="248" stroke="currentColor" stroke-opacity="0.2" />
+              <line x1="12" y1="130" x2="248" y2="130" stroke="currentColor" stroke-opacity="0.2" />
+              <circle cx="130" cy="130" r="5" fill="var(--accent-ink)" />
+            </svg>
+            <figcaption class="hero-emblem-caption">Fig. 00 — Ecological Archive Studio Seal</figcaption>
+          </figure>
+        </div>
+
+        <div class="stats-rule-strip" id="statsStrip" aria-label="Academic metrics"></div>
+      </section>
+
+      <!-- § 02 ABOUT & ACADEMIC TRAJECTORY -->
+      <section id="sec-about" class="section-block" data-folio="02" data-label="Biography &amp; Timeline" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 02</span>
+            <h2 class="section-title">Biography &amp; Trajectory</h2>
+          </div>
+          <p class="section-sub">Click any career or degree entry to inspect archival notes</p>
+        </div>
+
+        <div class="two-col-prose">
+          <div>
+            <div class="portrait-monogram-card">
+              <div class="portrait-svg-box" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="52" height="52">
+                  <circle cx="32" cy="24" r="12" fill="none" stroke="var(--accent-ink)" stroke-width="2" />
+                  <path d="M14,54 C14,42 50,42 50,54" fill="none" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </div>
+              <div>
+                <strong id="aboutCardName">Prof. Kavita Narayanan</strong><br />
+                <span class="timeline-place" id="aboutOffice"></span>
+              </div>
+            </div>
+
+            <p class="dropcap-paragraph" id="bioLead"></p>
+            <div id="bioParagraphs"></div>
+          </div>
+
+          <div>
+            <h3 style="font-family: var(--font-mono); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0;">
+              Education &amp; Academic Appointments
+            </h3>
+            <ul class="timeline-list" id="timelineList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- § 03 RESEARCH INTERESTS & DISPATCHES -->
+      <section id="sec-research" class="section-block" data-folio="03" data-label="Research &amp; News" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 03</span>
+            <h2 class="section-title">Research Agenda &amp; News</h2>
+          </div>
+          <p class="section-sub">Core investigative lines and recent studio dispatches</p>
+        </div>
+
+        <div class="interests-grid" id="interestsGrid"></div>
+
+        <div class="news-ledger">
+          <h3 style="font-family: var(--font-mono); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 0.75rem;">
+            Studio News &amp; Recent Milestones
+          </h3>
+          <div id="newsList"></div>
+        </div>
+      </section>
+
+      <!-- § 04 PUBLICATIONS & ANALYTICS -->
+      <section id="sec-publications" class="section-block" data-folio="04" data-label="Publications" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 04</span>
+            <h2 class="section-title">Publications &amp; Bibliography</h2>
+          </div>
+          <p class="section-sub">Search, filter, sort, inspect abstracts, or export citations</p>
+        </div>
+
+        <div class="chart-panel" id="pubChartPanel">
+          <div class="chart-head">
+            <h3 class="chart-title">Annual Output &amp; Citation Volume (Click a year bar to filter)</h3>
+            <button type="button" class="btn btn-sm btn-secondary" id="resetPubFiltersBtn">Reset Filters</button>
+          </div>
+          <svg class="chart-svg" id="pubChartSvg" viewBox="0 0 720 190" role="img" aria-label="Publications per year bar chart"></svg>
+        </div>
+
+        <div class="pub-controls">
+          <label class="sr-only" for="pubSearch">Search publications</label>
+          <input type="search" id="pubSearch" class="field-input" placeholder="Search title, venue, keyword..." />
+
+          <label class="sr-only" for="pubYearFilter">Filter by year</label>
+          <select id="pubYearFilter" class="field-select">
+            <option value="all">All Years</option>
+          </select>
+
+          <label class="sr-only" for="pubTypeFilter">Filter by type</label>
+          <select id="pubTypeFilter" class="field-select">
+            <option value="all">All Types</option>
+          </select>
+
+          <label class="sr-only" for="pubSort">Sort publications</label>
+          <select id="pubSort" class="field-select">
+            <option value="year-desc">Sort: Newest First</option>
+            <option value="year-asc">Sort: Oldest First</option>
+            <option value="citations-desc">Sort: Most Cited</option>
+          </select>
+        </div>
+
+        <div class="tag-strip" id="pubTagStrip" role="group" aria-label="Filter publications by topic tag"></div>
+
+        <div class="pub-meta-bar">
+          <span id="pubResultCount" aria-live="polite">Showing 0 works</span>
+          <div class="ctrl-group" role="group" aria-label="Citation copy format">
+            <button type="button" class="ctrl-btn is-active" data-cite-fmt="APA" aria-pressed="true">APA</button>
+            <button type="button" class="ctrl-btn" data-cite-fmt="IEEE" aria-pressed="false">IEEE</button>
+            <button type="button" class="ctrl-btn" data-cite-fmt="BibTeX" aria-pressed="false">BibTeX</button>
+          </div>
+        </div>
+
+        <div class="pub-list" id="pubList"></div>
+      </section>
+
+      <!-- § 05 RESEARCH PROJECTS -->
+      <section id="sec-projects" class="section-block" data-folio="05" data-label="Projects" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 05</span>
+            <h2 class="section-title">Funded Projects &amp; Atlases</h2>
+          </div>
+          <p class="section-sub">Filter active grants and completed archival initiatives</p>
+        </div>
+
+        <div class="tab-bar" id="projectTabs" role="tablist" aria-label="Filter projects by status"></div>
+        <div class="card-grid-2" id="projectsGrid"></div>
+      </section>
+
+      <!-- § 06 TEACHING & PROSPECTIVE STUDENTS FAQ -->
+      <section id="sec-teaching" class="section-block" data-folio="06" data-label="Teaching &amp; FAQ" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 06</span>
+            <h2 class="section-title">Teaching &amp; Seminars</h2>
+          </div>
+          <p class="section-sub">Course offerings and guidance for prospective advisees</p>
+        </div>
+
+        <div class="tab-bar" id="courseTabs" role="tablist" aria-label="Filter courses by level"></div>
+        <div class="card-grid-2" id="coursesGrid"></div>
+
+        <div id="faqBlock">
+          <h3 style="font-family: var(--font-mono); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 2.25rem 0 0.5rem;">
+            Prospective Student FAQ
+          </h3>
+          <div class="faq-list" id="faqList"></div>
+        </div>
+      </section>
+
+      <!-- § 07 AWARDS, PATENTS & SUPERVISION -->
+      <section id="sec-recognition" class="section-block" data-folio="07" data-label="Awards &amp; Scholars" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 07</span>
+            <h2 class="section-title">Honors, Patents &amp; Scholars</h2>
+          </div>
+          <p class="section-sub">Institutional recognition, open registries, and doctoral advising</p>
+        </div>
+
+        <div class="tab-bar" id="recognitionTabs" role="tablist" aria-label="Switch between awards, patents, and students">
+          <button type="button" class="filter-pill" data-rec-tab="awards" aria-pressed="true">Awards &amp; Honors</button>
+          <button type="button" class="filter-pill" data-rec-tab="patents" aria-pressed="false">Patents &amp; Standards</button>
+          <button type="button" class="filter-pill" data-rec-tab="students" aria-pressed="false">Supervised Scholars</button>
+        </div>
+
+        <div class="tag-strip" id="awardCategoryFilter"></div>
+        <div class="card-grid-2" id="recognitionGrid"></div>
+      </section>
+
+      <!-- § 08 TALKS & TESTIMONIALS -->
+      <section id="sec-talks" class="section-block" data-folio="08" data-label="Talks &amp; Voices" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 08</span>
+            <h2 class="section-title">Invited Talks &amp; Colleague Notes</h2>
+          </div>
+          <p class="section-sub">Recent colloquia, keynotes, and scholarly endorsements</p>
+        </div>
+
+        <div class="card-grid-2" id="talksGrid"></div>
+
+        <div class="carousel-shell" id="testimonialsCarousel" aria-roledescription="carousel" aria-label="Colleague and alumni testimonials">
+          <blockquote class="carousel-quote" id="testimonialQuote"></blockquote>
+          <div class="carousel-footer">
+            <div>
+              <strong id="testimonialAuthor"></strong>
+              <span class="timeline-place" id="testimonialRole"></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div class="carousel-dots" id="testimonialDots"></div>
+              <button type="button" class="btn btn-sm btn-secondary" id="prevTestimonialBtn" aria-label="Previous testimonial">Prev</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="nextTestimonialBtn" aria-label="Next testimonial">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- § 09 VISUAL ARCHIVE GALLERY -->
+      <section id="sec-gallery" class="section-block" data-folio="09" data-label="Visual Plates" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 09</span>
+            <h2 class="section-title">Archival Plates &amp; Diagrams</h2>
+          </div>
+          <p class="section-sub">Select any plate to inspect in lightbox view (arrow keys &amp; swipe enabled)</p>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </section>
+
+      <!-- § 10 OFFICE HOURS & CONTACT -->
+      <section id="sec-contact" class="section-block" data-folio="10" data-label="Correspondence" data-reveal>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 10</span>
+            <h2 class="section-title">Office Hours &amp; Correspondence</h2>
+          </div>
+          <p class="section-sub">Reserve an advising slot or send an inquiry</p>
+        </div>
+
+        <div class="contact-grid">
+          <div>
+            <div class="broadsheet-card" style="margin-bottom: 1.25rem;">
+              <span class="card-code">Direct Desk</span>
+              <h3 style="margin-top: 0.25rem;">Faculty Contact</h3>
+              <p style="margin: 0.4rem 0;"><strong>Email:</strong> <a id="contactEmail" href="mailto:kavita.narayanan@example.com">kavita.narayanan@example.com</a></p>
+              <p style="margin: 0.4rem 0;"><strong>Telephone:</strong> <span id="contactPhone">+91 00000 00000</span></p>
+              <p style="margin: 0.4rem 0;"><strong>Office:</strong> <span id="contactOffice"></span></p>
+              <p style="margin: 0.4rem 0 0; color: var(--ink-muted);" id="contactHoursNote"></p>
+            </div>
+
+            <div class="broadsheet-card" id="officeHoursWidget">
+              <span class="card-code">Interactive Calendar</span>
+              <h3 style="margin-top: 0.25rem;">Reserve an Office-Hour Slot</h3>
+              <div id="officeHoursSlots"></div>
+              <p id="officeHoursStatus" aria-live="polite" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-ink); margin: 0.85rem 0 0;"></p>
+            </div>
+          </div>
+
+          <form class="broadsheet-card" id="contactForm" novalidate>
+            <span class="card-code">Inquiry Dispatch</span>
+            <h3 style="margin-top: 0.25rem; margin-bottom: 1rem;">Send a Message</h3>
+
+            <div class="form-field">
+              <label class="form-label" for="senderName"><span>Full Name</span></label>
+              <input type="text" id="senderName" class="field-input" required minlength="2" placeholder="e.g., Arjun Nair" />
+              <div class="field-error" id="errName" aria-live="polite"></div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="senderEmail"><span>Academic or Personal Email</span></label>
+              <input type="email" id="senderEmail" class="field-input" required placeholder="name@example.com" />
+              <div class="field-error" id="errEmail" aria-live="polite"></div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="senderSubject"><span>Subject</span></label>
+              <input type="text" id="senderSubject" class="field-input" required minlength="4" placeholder="Thesis advising, syllabus request, talk invitation..." />
+              <div class="field-error" id="errSubject" aria-live="polite"></div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="senderMessage">
+                <span>Message</span>
+                <span id="msgCounter">0 / 500</span>
+              </label>
+              <textarea id="senderMessage" class="field-textarea" rows="4" maxlength="500" required minlength="15" placeholder="Write your message (15–500 characters)..."></textarea>
+              <div class="field-error" id="errMessage" aria-live="polite"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Dispatch Inquiry</button>
+
+            <div class="form-success-banner" id="formSuccessBanner" role="status" aria-live="polite">
+              <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+                <circle cx="13" cy="13" r="11" fill="none" stroke="var(--accent-ink)" stroke-width="1.8" />
+                <path class="check-path" d="M7.5 13.5 L11.5 17.2 L18.5 9.5" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div>
+                <strong>Message validated &amp; logged locally.</strong>
+                <div style="font-size: 0.88rem; color: var(--ink-muted);">Thank you — this static template simulates submission without transmitting data.</div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RIGHT-EDGE MARGINALIA INDEX RAIL -->
+    <aside class="folio-rail" aria-label="Folio section index">
+      <p class="folio-rail-label">Folio Index</p>
+      <ul class="folio-rail-list" id="folioRailList"></ul>
+    </aside>
+  </div>
+
+  <!-- ======================================================================
+       SIGNATURE INTERACTION: DRAGGABLE READING PROGRESS MARGIN NOTE
+       ====================================================================== -->
+  <aside class="margin-note" id="marginNote" aria-label="Draggable reading progress margin note">
+    <div class="margin-note-handle" id="marginNoteHandle" tabindex="0" title="Drag note or use arrow keys to nudge">
+      <span>::: Margin Bookmark</span>
+      <button type="button" class="ctrl-btn" id="marginNoteCollapseBtn" aria-expanded="true" aria-label="Collapse margin note" style="padding: 0.1rem 0.4rem;">—</button>
+    </div>
+    <div class="margin-note-body">
+      <div class="margin-note-stats">
+        <span id="marginNoteSection">§ 01 Lead Folio</span>
+        <strong id="marginNotePct">0%</strong>
+      </div>
+      <label class="sr-only" for="marginNoteText">Personal reading note</label>
+      <textarea id="marginNoteText" class="margin-note-input" placeholder="Jot a quick citation or page reminder..."></textarea>
+    </div>
+  </aside>
+
+  <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Back to top">Top ↑</button>
+
+  <!-- ======================================================================
+       LIGHTBOX MODAL
+       ====================================================================== -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="lightboxTitle" style="font-family: var(--font-serif); font-size: 1.25rem; margin: 0;">Plate Viewer</h2>
+        <button type="button" class="btn btn-sm btn-secondary" id="lightboxCloseBtn" aria-label="Close lightbox">Close (Esc)</button>
+      </div>
+      <img id="lightboxImg" src="" alt="" style="width: 100%; border: 1px solid var(--rule);" />
+      <p id="lightboxCaption" style="margin: 0.85rem 0 0; color: var(--ink-muted);"></p>
+      <div class="lightbox-nav">
+        <button type="button" class="btn btn-sm btn-secondary" id="lightboxPrevBtn">← Previous Plate</button>
+        <span id="lightboxIndex" style="font-family: var(--font-mono); font-size: 0.78rem;">1 / 4</span>
+        <button type="button" class="btn btn-sm btn-secondary" id="lightboxNextBtn">Next Plate →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       KEYBOARD SHORTCUTS OVERLAY
+       ====================================================================== -->
+  <div class="modal-backdrop" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-head">
+        <h2 id="shortcutsTitle" style="font-family: var(--font-serif); font-size: 1.25rem; margin: 0;">Keyboard Shortcuts</h2>
+        <button type="button" class="btn btn-sm btn-secondary" id="shortcutsCloseBtn">Close</button>
+      </div>
+      <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem; font-family: var(--font-mono); font-size: 0.84rem;">
+        <li><strong>T</strong> — Toggle Light / Dark paper theme</li>
+        <li><strong>R</strong> — Toggle distraction-free Reading Mode</li>
+        <li><strong>+ / -</strong> — Increase or decrease text size</li>
+        <li><strong>/</strong> — Jump to Publication Search</li>
+        <li><strong>?</strong> — Open or close this Shortcuts Help</li>
+        <li><strong>← / →</strong> — Navigate plates inside Lightbox</li>
+        <li><strong>Esc</strong> — Close open modal or mobile index</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <p style="margin: 0;" id="footerText"></p>
+  </footer>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

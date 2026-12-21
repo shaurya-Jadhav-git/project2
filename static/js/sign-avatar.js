@@ -566,7 +566,26 @@
 
     _bindPointerOrbit(dom) {
       if (!dom) return;
+      dom.tabIndex = 0;
+      dom.setAttribute("role", "img");
+      dom.setAttribute(
+        "aria-label",
+        "Interactive sign avatar. Use arrow keys to rotate the view."
+      );
       dom.style.cursor = "grab";
+      dom.addEventListener("keydown", (e) => {
+        const step = e.shiftKey ? 0.18 : 0.08;
+        let handled = true;
+        if (e.key === "ArrowLeft") this.camTarget.theta -= step;
+        else if (e.key === "ArrowRight") this.camTarget.theta += step;
+        else if (e.key === "ArrowUp") this.camTarget.phi = Math.min(1.95, this.camTarget.phi + step);
+        else if (e.key === "ArrowDown") this.camTarget.phi = Math.max(0.75, this.camTarget.phi - step);
+        else handled = false;
+        if (handled) {
+          e.preventDefault();
+          this._updateCameraPosition();
+        }
+      });
       dom.addEventListener("pointerdown", (e) => {
         this.isDragging = true;
         this.dragLast = { x: e.clientX, y: e.clientY };

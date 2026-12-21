@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="cobalt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connect — Dr. Siddharth Kulkarni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="connect">
+  <main id="main-content" class="bento-wrap">
+    <header style="margin-bottom:2rem;">
+      <div class="kicker">Connect · Office Hours &amp; Direct Form</div>
+      <h1 class="display-h1">Schedule Advising or Send an Inquiry</h1>
+    </header>
+
+    <div class="grid-2" style="align-items:start;">
+      <div style="display:flex; flex-direction:column; gap:1.25rem;">
+        <section class="bento-card" data-reveal>
+          <div class="kicker">Coordinates</div>
+          <h2 class="h2-title" style="font-size:1.35rem;">Policy Lab Desk</h2>
+          <p style="margin:0.4rem 0;"><strong>Email:</strong> <a id="cEmail" href="mailto:siddharth.kulkarni@example.com">siddharth.kulkarni@example.com</a></p>
+          <p style="margin:0.4rem 0;"><strong>Phone:</strong> <span id="cPhone">+91 00000 00000</span></p>
+          <p style="margin:0.4rem 0;"><strong>Office:</strong> <span id="cOffice"></span></p>
+          <p style="margin:0.4rem 0 0; color:var(--ink-muted);"><strong>Hours:</strong> <span id="cHours"></span></p>
+        </section>
+
+        <section class="bento-card" id="officeBox" data-reveal>
+          <div class="kicker">Interactive Calendar</div>
+          <h2 class="h2-title" style="font-size:1.35rem;">Office Hours Slots</h2>
+          <div id="officeSlots"></div>
+          <p id="officeStatus" aria-live="polite" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent-ink); margin:0.8rem 0 0;"></p>
+        </section>
+      </div>
+
+      <form class="bento-card" id="contactForm" novalidate data-reveal>
+        <div class="kicker">Validated Static Form</div>
+        <h2 class="h2-title" style="font-size:1.35rem; margin-bottom:1rem;">Send Message</h2>
+
+        <div style="margin-bottom:0.85rem;">
+          <label for="fName" style="display:block; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.3rem;">FULL NAME</label>
+          <input type="text" id="fName" class="field" required minlength="2" placeholder="Your full name" />
+          <div class="err-msg" id="eName" aria-live="polite"></div>
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+          <label for="fEmail" style="display:block; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.3rem;">EMAIL</label>
+          <input type="email" id="fEmail" class="field" required placeholder="name@example.com" />
+          <div class="err-msg" id="eEmail" aria-live="polite"></div>
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+          <label for="fSubject" style="display:block; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.3rem;">SUBJECT</label>
+          <input type="text" id="fSubject" class="field" required minlength="4" placeholder="Thesis topic, policy collaboration, talk..." />
+          <div class="err-msg" id="eSubject" aria-live="polite"></div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <label for="fMsg" style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.3rem;">
+            <span>MESSAGE</span>
+            <span id="fCounter">0 / 500</span>
+          </label>
+          <textarea id="fMsg" class="field" rows="4" maxlength="500" required minlength="15" placeholder="Write your message (15–500 characters)..."></textarea>
+          <div class="err-msg" id="eMsg" aria-live="polite"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Inquiry</button>
+
+        <div class="success-banner" id="fSuccess" role="status" aria-live="polite">
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+            <circle cx="13" cy="13" r="11" fill="none" stroke="var(--accent-ink)" stroke-width="2" />
+            <path class="check-path" d="M7.5 13.5 L11.5 17.2 L18.5 9.5" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div>
+            <strong>Inquiry validated locally.</strong>
+            <div style="font-size:0.86rem; color:var(--ink-muted);">Static portfolio template preview — no backend server needed.</div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

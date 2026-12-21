@@ -131,6 +131,18 @@ def init_db() -> None:
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
 
+            CREATE TABLE IF NOT EXISTS custom_signs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                sign_key TEXT NOT NULL,
+                label TEXT NOT NULL,
+                feature_vector_json TEXT NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(user_id, sign_key),
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
             CREATE TABLE IF NOT EXISTS contact_messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
@@ -309,6 +321,21 @@ def init_db() -> None:
                 actor_user_id INTEGER,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             );
+
+            CREATE INDEX IF NOT EXISTS idx_translation_history_user_created
+                ON translation_history(user_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_learning_progress_user_practiced
+                ON learning_progress(user_id, last_practiced DESC);
+            CREATE INDEX IF NOT EXISTS idx_favorite_signs_user
+                ON favorite_signs(user_id, sign_key);
+            CREATE INDEX IF NOT EXISTS idx_custom_signs_user
+                ON custom_signs(user_id, sign_key);
+            CREATE INDEX IF NOT EXISTS idx_assistant_messages_user_created
+                ON assistant_messages(user_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_video_projects_user_created
+                ON video_projects(user_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_feedback_reports_status_created
+                ON feedback_reports(status, created_at DESC);
             """
         )
         # Non-destructive migration for pre-existing users tables without is_admin
@@ -614,6 +641,69 @@ def get_favorite_signs(user_id: int) -> list:
             "SELECT * FROM favorite_signs WHERE user_id = ? ORDER BY id DESC", (user_id,)
         ).fetchall()
         return [dict(r) for r in rows]
+
+
+def save_custom_sign(user_id: int, sign_key: str, label: str, feature_vector: list) -> dict:
+    key = str(sign_key or "").strip().upper()
+    name = str(label or "").strip()
+    vector = feature_vector if isinstance(feature_vector, list) else []
+    if not key or len(key) > 80:
+        raise ValueError("sign_key must contain 1 to 80 characters.")
+    if not name or len(name) > 80:
+        raise ValueError("label must contain 1 to 80 characters.")
+    if len(vector) not in (12, 20):
+        raise ValueError("feature_vector must contain 12 or 20 values.")
+    normalized = []
+    for value in vector:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("feature_vector values must be numeric.")
+        number = float(value)
+        if not math.isfinite(number) or number < 0 or number > 1:
+            raise ValueError("feature_vector values must be finite numbers between 0 and 1.")
+        normalized.append(number)
+    with get_connection() as conn:
+        conn.execute(
+            """
+            INSERT INTO custom_signs (user_id, sign_key, label, feature_vector_json)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(user_id, sign_key) DO UPDATE SET
+                label = excluded.label,
+                feature_vector_json = excluded.feature_vector_json,
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (user_id, key, name, json.dumps(normalized)),
+        )
+        row = conn.execute(
+            "SELECT * FROM custom_signs WHERE user_id = ? AND sign_key = ?", (user_id, key)
+        ).fetchone()
+    item = dict(row)
+    item["feature_vector"] = json.loads(item.pop("feature_vector_json"))
+    return item
+
+
+def get_custom_signs(user_id: int) -> list:
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT * FROM custom_signs WHERE user_id = ? ORDER BY id ASC", (user_id,)
+        ).fetchall()
+    items = []
+    for row in rows:
+        item = dict(row)
+        try:
+            item["feature_vector"] = json.loads(item.pop("feature_vector_json"))
+        except (json.JSONDecodeError, TypeError):
+            item["feature_vector"] = []
+        items.append(item)
+    return items
+
+
+def delete_custom_sign(user_id: int, sign_key: str) -> bool:
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "DELETE FROM custom_signs WHERE user_id = ? AND sign_key = ?",
+            (user_id, str(sign_key or "").strip().upper()),
+        )
+        return cursor.rowcount > 0
 
 
 def save_contact_message(name: str, email: str, subject: str, message: str) -> dict:

@@ -253,11 +253,16 @@ class SigningAccuracyTestCase(unittest.TestCase):
         self.assertIn("jointFlexRatio", clf_js)
         self.assertIn("computePalmNormal", clf_js)
         self.assertIn("Boolean(s.camera_supported)", clf_js)
+        self.assertIn("Sign ambiguous; hold it steady", clf_js)
+        self.assertIn("trained_model: false", clf_js)
+        self.assertIn("requiredMargin", clf_js)
 
         with open(os.path.join(root, "static", "js", "sign-avatar.js"), "r", encoding="utf-8") as fh:
             av_js = fh.read()
         self.assertIn("SVPlanTextToSigns", av_js)
         self.assertIn("repeatedFromPrev", av_js)
+        self.assertIn('dom.tabIndex = 0', av_js)
+        self.assertIn('e.key === "ArrowLeft"', av_js)
 
         # Admin verification gate: anonymous & non-admin blocked; non-human confirmation rejected; human admin succeeds
         anon = _CsrfTestClient(sv_app.app.test_client())

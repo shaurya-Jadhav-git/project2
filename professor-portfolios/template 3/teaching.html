@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="terracotta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teaching &amp; Mentorship — Dr. Meera Deshpande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="teaching">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="atelier-shell" id="appChrome">
+    <div class="atelier-content">
+      <main id="main-content" class="page-wrap">
+        <nav class="subpage-anchor-bar" aria-label="On this page">
+          <a href="#courses-sec" class="anchor-pill is-active">Courses</a>
+          <a href="#students-sec" class="anchor-pill">Supervised Scholars</a>
+          <a href="#testimonialsBox" class="anchor-pill">Voices</a>
+          <a href="#faqBox" class="anchor-pill">Prospective FAQ</a>
+        </nav>
+
+        <header class="page-header">
+          <div class="kicker">Page 05 · Pedagogy &amp; Group</div>
+          <h1 class="display-title">Courses, Scholars &amp; Prospective FAQ</h1>
+          <p class="lead-text">Hands-on structural testing seminars, doctoral advising cohorts, and lab entry guidance.</p>
+        </header>
+
+        <section id="courses-sec" style="margin-bottom:2.25rem;" data-reveal>
+          <div class="kicker">Curriculum</div>
+          <h2 class="section-heading">Courses &amp; Design Studios</h2>
+          <div id="courseTabs" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin:0.9rem 0 1.2rem;" role="tablist" aria-label="Filter courses by level"></div>
+          <div id="coursesGrid" class="grid-2"></div>
+        </section>
+
+        <section id="students-sec" style="margin-bottom:2.25rem;" data-reveal>
+          <div class="kicker">Mentorship</div>
+          <h2 class="section-heading">Supervised Ph.D. &amp; M.Tech Researchers</h2>
+          <div id="studentsGrid" class="grid-2" style="margin-top:1rem;"></div>
+        </section>
+
+        <section id="testimonialsBox" class="card" style="margin-bottom:2.25rem;" data-reveal aria-roledescription="carousel" aria-label="Student and collaborator testimonials">
+          <div class="kicker">Colleagues &amp; Alumni</div>
+          <blockquote id="testQuote" style="font-family:var(--font-display); font-size:1.25rem; margin:0.65rem 0 1rem;"></blockquote>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <div>
+              <strong id="testAuthor"></strong>
+              <span id="testRole" style="color:var(--ink-muted);"></span>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" class="btn btn-sm" id="prevTest">← Prev</button>
+              <button type="button" class="btn btn-sm" id="nextTest">Next →</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="faqBox" class="card" data-reveal>
+          <div class="kicker">Admissions &amp; Studio</div>
+          <h2 class="section-heading">Prospective Student FAQ</h2>
+          <div id="faqList"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

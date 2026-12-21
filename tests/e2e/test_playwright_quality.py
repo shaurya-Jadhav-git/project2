@@ -426,3 +426,5 @@ def test_axe_accessibility_zero_violations_and_keyboard_navigation():
             browser.close()
     finally:
         stop_srv()
+
+

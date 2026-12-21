@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="terracotta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About &amp; CV — Dr. Meera Deshpande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="atelier-shell" id="appChrome">
+    <div class="atelier-content">
+      <main id="main-content" class="page-wrap">
+        <nav class="subpage-anchor-bar" aria-label="On this page">
+          <a href="#bio-sec" class="anchor-pill is-active">Biography</a>
+          <a href="#timeline-sec" class="anchor-pill">Academic Timeline</a>
+          <a href="#recognition-sec" class="anchor-pill">Awards, Patents &amp; Talks</a>
+        </nav>
+
+        <header class="page-header">
+          <div class="kicker">Page 02 · Academic Dossier</div>
+          <h1 class="display-title">Biography, Appointments &amp; Honors</h1>
+          <p class="lead-text">Career trajectory, patent disclosures, invited lectures, and one-click printable curriculum vitae.</p>
+        </header>
+
+        <section id="bio-sec" class="card" style="margin-bottom:2rem;" data-reveal>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+            <div style="display:flex; align-items:center; gap:0.9rem;">
+              <svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" style="border-radius:12px; background:var(--surface-alt); border:1px solid var(--accent);">
+                <text x="32" y="40" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="22" fill="var(--accent-ink)">MD</text>
+              </svg>
+              <div>
+                <strong style="font-family:var(--font-display); font-size:1.2rem;">Dr. Meera Deshpande</strong>
+                <div style="font-size:0.9rem; color:var(--ink-muted);">Department of Civil &amp; Materials Engineering · University Name</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="aboutOpenCvBtn">Open Printable CV Sheet</button>
+          </div>
+          <div id="aboutBio"></div>
+        </section>
+
+        <section id="timeline-sec" style="margin-bottom:2.25rem;" data-reveal>
+          <div class="kicker">Chronology</div>
+          <h2 class="section-heading">Education &amp; Faculty Appointments</h2>
+          <p class="lead-text" style="margin-bottom:1rem;">Select any milestone to expand dissertation or lab details.</p>
+          <div id="aboutTimeline"></div>
+        </section>
+
+        <section id="recognition-sec" data-reveal>
+          <div class="kicker">Distinctions</div>
+          <h2 class="section-heading">Awards, Patents &amp; Invited Talks</h2>
+
+          <div id="aboutRecTabs" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin:1rem 0;" role="tablist" aria-label="Recognition categories">
+            <button type="button" class="pill" data-rec="awards" aria-pressed="true">Awards &amp; Medals</button>
+            <button type="button" class="pill" data-rec="patents" aria-pressed="false">Patents</button>
+            <button type="button" class="pill" data-rec="talks" aria-pressed="false">Keynotes &amp; Talks</button>
+          </div>
+
+          <div id="awardCategoryBar" style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1rem;"></div>
+          <div id="aboutRecGrid" class="grid-2"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

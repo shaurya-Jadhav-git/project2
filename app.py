@@ -165,6 +165,13 @@ def get_csrf_token() -> str:
 
 
 @app.before_request
+def assign_request_id():
+    request_id = uuid.uuid4().hex
+    request.environ["SILENT_VOICE_REQUEST_ID"] = request_id
+    return None
+
+
+@app.before_request
 def enforce_csrf_protection():
     """Verify session-bound CSRF token on all state-changing HTTP requests."""
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
@@ -189,6 +196,8 @@ def enforce_csrf_protection():
 @app.after_request
 def apply_security_headers(response):
     """Attach security headers compatible with camera, microphone, Three.js, MediaPipe, and CDNs."""
+    request_id = request.environ.get("SILENT_VOICE_REQUEST_ID") or uuid.uuid4().hex
+    response.headers.setdefault("X-Request-ID", request_id)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -214,6 +223,14 @@ def apply_security_headers(response):
     response.headers.setdefault("Content-Security-Policy", csp)
     if request.is_secure or is_production_env():
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if response.status_code >= 400:
+        app.logger.warning(
+            "request_completed request_id=%s method=%s path=%s status=%s",
+            request_id,
+            request.method,
+            request.path,
+            response.status_code,
+        )
     return response
 
 
@@ -432,6 +449,17 @@ def service_worker():
 @app.route("/api/health")
 def api_health():
     return jsonify({"status": "ok", "app": "SILENT VOICE"})
+
+
+@app.route("/api/ready")
+def api_ready():
+    try:
+        with db.get_connection() as conn:
+            conn.execute("SELECT 1").fetchone()
+        return jsonify({"status": "ready", "database": "ok"})
+    except sqlite3.Error as exc:
+        app.logger.error("readiness_check_failed error=%s", type(exc).__name__)
+        return jsonify({"status": "not_ready", "database": "unavailable"}), 503
 
 
 @app.route("/api/csrf-token")
@@ -710,6 +738,34 @@ def api_favorites_toggle(user):
 
     result = db.toggle_favorite_sign(user["id"], sign_key, category)
     return jsonify(result)
+
+
+@app.route("/api/custom-signs", methods=["GET", "POST"])
+@api_login_required
+def api_custom_signs(user):
+    if request.method == "GET":
+        return jsonify({"custom_signs": db.get_custom_signs(user["id"])})
+
+    data, err = parse_json_object()
+    if err:
+        return err
+    try:
+        sign_key = _get_str_field(data, "sign_key").upper()
+        label = _get_str_field(data, "label")
+        feature_vector = data.get("feature_vector")
+        item = db.save_custom_sign(user["id"], sign_key, label, feature_vector)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify({"custom_sign": item}), 201
+
+
+@app.route("/api/custom-signs/<path:sign_key>", methods=["DELETE"])
+@api_login_required
+def api_custom_sign_delete(user, sign_key):
+    deleted = db.delete_custom_sign(user["id"], sign_key)
+    if not deleted:
+        return jsonify({"error": "Custom sign not found."}), 404
+    return jsonify({"deleted": True, "sign_key": sign_key.upper()})
 
 
 @app.route("/api/contact", methods=["POST"])

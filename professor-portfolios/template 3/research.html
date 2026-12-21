@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="terracotta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research &amp; Topic Graph — Dr. Meera Deshpande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="research">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="atelier-shell" id="appChrome">
+    <div class="atelier-content">
+      <main id="main-content" class="page-wrap">
+        <nav class="subpage-anchor-bar" aria-label="On this page">
+          <a href="#networkSection" class="anchor-pill is-active">Topic Network Graph</a>
+          <a href="#projectsSection" class="anchor-pill">Funded Projects</a>
+        </nav>
+
+        <header class="page-header">
+          <div class="kicker">Page 03 · Inquiry Map</div>
+          <h1 class="display-title">Research Agenda &amp; Topic Network</h1>
+          <p class="lead-text">Explore how our material science lines intersect — click any node below to filter linked papers live.</p>
+        </header>
+
+        <!-- SIGNATURE INTERACTION: INTERACTIVE RESEARCH-TOPIC NETWORK GRAPH -->
+        <section id="networkSection" class="network-panel" data-reveal>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+            <div>
+              <div class="kicker">Signature Interaction · Interactive SVG Graph</div>
+              <h2 class="section-heading" style="margin:0;">Click a Research Node to Filter Linked Papers</h2>
+            </div>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-muted);">Keyboard: Tab + Enter to select node</span>
+          </div>
+
+          <svg id="topicGraphSvg" class="network-svg" viewBox="0 0 760 320" role="img" aria-label="Interactive research topic network graph"></svg>
+
+          <div id="graphLinkedPapers" style="margin-top:1.35rem; padding-top:1.15rem; border-top:1px dashed var(--rule);"></div>
+        </section>
+
+        <section id="projectsSection" data-reveal>
+          <div class="kicker">Atelier Initiatives</div>
+          <h2 class="section-heading">Funded Grants &amp; Structural Pilots</h2>
+          <div id="projectTabs" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin:0.9rem 0 1.2rem;" role="tablist" aria-label="Project status filter"></div>
+          <div id="projectsGrid" class="grid-2"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

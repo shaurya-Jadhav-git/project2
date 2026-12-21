@@ -55,6 +55,11 @@
     const historyListEl = document.getElementById("vsHistoryList");
 
     const avatarStage = document.getElementById("vsAvatarStage");
+    const cameraToggleBtn = document.getElementById("vsCameraToggleBtn");
+    const cameraIncludeCheck = document.getElementById("vsCameraIncludeCheck");
+    const cameraStatus = document.getElementById("vsCameraStatus");
+    const cameraPip = document.getElementById("vsCameraPip");
+    const cameraPreview = document.getElementById("vsCameraPreview");
     const playPreviewBtn = document.getElementById("vsPlayPreviewBtn");
     const recordBtn = document.getElementById("vsRecordBtn");
     const stopRecordBtn = document.getElementById("vsStopRecordBtn");
@@ -89,6 +94,67 @@
     let isRecording = false;
     let recordRaf = null;
     let recordSafetyTimer = null;
+    let cameraStream = null;
+
+    function renderCameraStatus() {
+      if (!cameraStatus) return;
+      if (!cameraStream) {
+        cameraStatus.textContent = t("vs_camera_off");
+        return;
+      }
+      cameraStatus.textContent = t(cameraIncludeCheck?.checked ? "vs_camera_included" : "vs_camera_preview_only");
+    }
+
+    function stopLiveCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+      }
+      if (cameraPreview) {
+        cameraPreview.pause();
+        cameraPreview.srcObject = null;
+      }
+      cameraPip?.classList.add("d-none");
+      if (cameraToggleBtn) {
+        cameraToggleBtn.textContent = t("vs_camera_start");
+        cameraToggleBtn.disabled = false;
+      }
+      renderCameraStatus();
+    }
+
+    async function startLiveCamera() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        if (cameraStatus) cameraStatus.textContent = t("vs_camera_error", { message: "Camera access is not available in this browser." });
+        return;
+      }
+      cameraToggleBtn.disabled = true;
+      if (cameraStatus) cameraStatus.textContent = t("msg_cam_loading");
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: false,
+        });
+        cameraPreview.srcObject = cameraStream;
+        await cameraPreview.play();
+        cameraPip?.classList.remove("d-none");
+        cameraToggleBtn.textContent = t("vs_camera_stop");
+        renderCameraStatus();
+      } catch (error) {
+        stopLiveCamera();
+        const message = error?.message || "Permission was denied.";
+        if (cameraStatus) cameraStatus.textContent = t("vs_camera_error", { message });
+        window.SVToast?.(t("vs_camera_error", { message }), "warning");
+      } finally {
+        cameraToggleBtn.disabled = false;
+      }
+    }
+
+    cameraToggleBtn?.addEventListener("click", () => {
+      if (cameraStream) stopLiveCamera();
+      else startLiveCamera();
+    });
+    cameraIncludeCheck?.addEventListener("change", renderCameraStatus);
+    window.addEventListener("pagehide", stopLiveCamera);
 
     // ---------------------------------------------------------
     // 1. Browser MediaRecorder & Format Capability Detection
@@ -581,6 +647,51 @@
         26,
         33
       );
+
+      if (
+        cameraIncludeCheck?.checked &&
+        cameraStream &&
+        cameraPreview?.readyState >= 2 &&
+        cameraPreview.videoWidth > 0 &&
+        cameraPreview.videoHeight > 0
+      ) {
+        const pipX = w - 214;
+        const pipY = 176;
+        const pipW = 198;
+        const pipH = 164;
+        const videoY = pipY + 22;
+        const videoH = pipH - 22;
+        const sourceRatio = cameraPreview.videoWidth / cameraPreview.videoHeight;
+        const targetRatio = pipW / videoH;
+        let sx = 0;
+        let sy = 0;
+        let sw = cameraPreview.videoWidth;
+        let sh = cameraPreview.videoHeight;
+        if (sourceRatio > targetRatio) {
+          sw = sh * targetRatio;
+          sx = (cameraPreview.videoWidth - sw) / 2;
+        } else {
+          sh = sw / targetRatio;
+          sy = (cameraPreview.videoHeight - sh) / 2;
+        }
+
+        compCtx.fillStyle = "rgba(2, 6, 23, 0.96)";
+        compCtx.fillRect(pipX, pipY, pipW, pipH);
+        compCtx.save();
+        compCtx.beginPath();
+        compCtx.rect(pipX, videoY, pipW, videoH);
+        compCtx.clip();
+        compCtx.translate(pipX + pipW, videoY);
+        compCtx.scale(-1, 1);
+        compCtx.drawImage(cameraPreview, sx, sy, sw, sh, 0, 0, pipW, videoH);
+        compCtx.restore();
+        compCtx.strokeStyle = "rgba(125, 211, 252, 0.95)";
+        compCtx.lineWidth = 3;
+        compCtx.strokeRect(pipX, pipY, pipW, pipH);
+        compCtx.fillStyle = "#ffffff";
+        compCtx.font = "bold 12px system-ui, sans-serif";
+        compCtx.fillText(t("vs_camera_live"), pipX + 8, pipY + 16);
+      }
 
       // Burn-in Captions bar (kept safely above native HTML5 video scrubber overlay)
       if (captionsCheck?.checked) {

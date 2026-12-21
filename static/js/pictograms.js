@@ -26,6 +26,16 @@
       } catch {}
     }
 
+    function updateOfflineStatus() {
+      const status = document.getElementById("pictogramActiveCategory");
+      if (status && !navigator.onLine) {
+        status.textContent = "Offline Pictogram Mode";
+      }
+    }
+    updateOfflineStatus();
+    window.addEventListener("online", updateOfflineStatus);
+    window.addEventListener("offline", updateOfflineStatus);
+
     let currentPhrase = "";
 
     pictoCards.forEach((btn) => {

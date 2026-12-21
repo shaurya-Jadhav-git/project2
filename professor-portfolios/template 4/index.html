@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="cobalt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Siddharth Kulkarni — Bento Overview | Quantitative Policy Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="home">
+  <main id="main-content" class="bento-wrap">
+    <section class="hero-mosaic" aria-label="Introduction and metrics">
+      <div class="bento-card span-8">
+        <div class="kicker">Computational Policy &amp; Market Design Lab · University Name</div>
+        <h1 class="display-h1" id="heroName">Dr. Siddharth Kulkarni</h1>
+        <p style="margin:0 0 0.85rem; color:var(--ink-muted);" id="heroRole"></p>
+
+        <div style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.32rem 0.7rem; border:2px solid var(--border); border-radius:8px; background:var(--surface-alt); font-family:var(--font-mono); font-size:0.78rem; margin-bottom:1rem;" aria-live="polite">
+          <span>ACTIVE:</span>
+          <strong id="rotTopic" style="color:var(--accent-ink);"></strong>
+        </div>
+
+        <p id="heroTagline" style="margin:0 0 1.25rem; font-size:1.06rem;"></p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+          <a href="scholarship.html" class="btn btn-primary">Explore Publications</a>
+          <a href="academics.html" class="btn">Flip Course Cards</a>
+          <a href="connect.html" class="btn">Office Hours</a>
+        </div>
+      </div>
+
+      <div class="bento-card span-4" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <svg viewBox="0 0 280 200" role="img" aria-label="Geometric econometric chart and auction balance emblem" style="width:100%; height:auto;">
+          <rect x="8" y="8" width="264" height="184" fill="none" stroke="var(--border)" stroke-width="2" />
+          <rect x="42" y="106" width="32" height="62" fill="var(--accent)" fill-opacity="0.35" stroke="var(--border)" stroke-width="2" />
+          <rect x="92" y="76" width="32" height="92" fill="var(--accent)" fill-opacity="0.65" stroke="var(--border)" stroke-width="2" />
+          <rect x="142" y="48" width="32" height="120" fill="var(--accent)" stroke="var(--border)" stroke-width="2" />
+          <rect x="192" y="86" width="32" height="82" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="2" />
+          <path d="M40,95 L108,65 L158,38 L225,75" fill="none" stroke="var(--ink)" stroke-width="2.5" />
+        </svg>
+        <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-muted); margin-top:0.65rem;">
+          Tip: Press <strong>Ctrl+K</strong> anywhere to jump across pages, papers, and courses.
+        </div>
+      </div>
+
+      <div id="homeStats" style="display:contents;"></div>
+    </section>
+
+    <!-- SIGNATURE INTERACTION: RE-ORDERABLE BENTO MOSAIC -->
+    <section aria-label="Re-orderable bento mosaic" style="margin-bottom:2.5rem;" data-reveal>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <div>
+          <div class="kicker">Signature Interaction · Drag or Arrow-Move Tiles</div>
+          <h2 class="h2-title">Interactive Portfolio Mosaic</h2>
+        </div>
+        <button type="button" class="btn btn-sm" id="resetBentoBtn">Reset Tile Order</button>
+      </div>
+
+      <div class="bento-mosaic-grid" id="bentoMosaicGrid"></div>
+    </section>
+
+    <!-- GALLERY & LIGHTBOX -->
+    <section id="gallerySection" data-reveal>
+      <div class="kicker">Empirical Visuals</div>
+      <h2 class="h2-title">Policy Diagrams &amp; Figures</h2>
+      <p style="color:var(--ink-muted); margin:0 0 1.1rem;">Click any figure to open lightbox mode (supports ← / → arrows and touch swipe).</p>
+      <div class="grid-2" id="galleryGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; border-bottom:2px solid var(--border); padding-bottom:0.6rem; margin-bottom:0.9rem;">
+        <h2 id="lbTitle" style="font-family:var(--font-display); margin:0; font-size:1.15rem;">Figure</h2>
+        <button type="button" class="btn btn-sm" id="lbClose">Close (Esc)</button>
+      </div>
+      <img id="lbImg" src="" alt="" style="width:100%; border-radius:6px; border:2px solid var(--border);" />
+      <p id="lbCap" style="color:var(--ink-muted); margin:0.75rem 0;"></p>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button type="button" class="btn btn-sm" id="lbPrev">← Prev</button>
+        <span id="lbCount" style="font-family:var(--font-mono); font-size:0.78rem;">1 / 4</span>
+        <button type="button" class="btn btn-sm" id="lbNext">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="vermilion">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Aarav Menon — Distributed Systems &amp; Cryptography Chronicle</title>
+  <meta name="description" content="Academic portfolio of Dr. Aarav Menon, Associate Professor of Computer Science at University Name." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="spotlight-layer" id="spotlightLayer" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       TOP TELEMETRY BAR
+       ====================================================================== -->
+  <header class="telemetry-bar">
+    <div class="telemetry-inner">
+      <a href="#sec-hero" class="callsign-link">
+        <span class="callsign-badge" id="callsignBadge" aria-hidden="true">AM</span>
+        <span class="callsign-text" id="callsignText">AM // CS-SYS</span>
+      </a>
+
+      <div class="telemetry-right" role="toolbar" aria-label="Display and navigation tools">
+        <span class="readout-pill" id="scrollReadout">DEPTH 0%</span>
+
+        <button type="button" class="tool-btn" id="themeToggleBtn" aria-pressed="false" title="Toggle Dark/Light theme (T)">
+          <span id="themeToggleText">Light Mode</span>
+        </button>
+
+        <div class="swatch-bar" id="accentPicker" role="group" aria-label="Accent color theme">
+          <button type="button" class="swatch sw-vermilion" data-accent-pick="vermilion" aria-label="Vermilion accent" aria-pressed="true"></button>
+          <button type="button" class="swatch sw-cyan" data-accent-pick="cyan" aria-label="Cyan accent" aria-pressed="false"></button>
+          <button type="button" class="swatch sw-lime" data-accent-pick="lime" aria-label="Lime accent" aria-pressed="false"></button>
+          <button type="button" class="swatch sw-violet" data-accent-pick="violet" aria-label="Violet accent" aria-pressed="false"></button>
+        </div>
+
+        <button type="button" class="tool-btn" id="shortcutsBtn" aria-label="Keyboard shortcuts">?</button>
+
+        <button type="button" class="tool-btn mobile-drawer-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNavDrawer">
+          Menu ▾
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Mobile section index">
+      <ul class="mobile-nav-grid" id="mobileNavList"></ul>
+    </nav>
+  </header>
+
+  <!-- ======================================================================
+       BOTTOM FLOATING CAPSULE DOCK (DESKTOP)
+       ====================================================================== -->
+  <nav class="bottom-dock" id="bottomDock" aria-label="Chronicle section dock"></nav>
+
+  <!-- ======================================================================
+       MAIN CHRONICLE SPINE
+       ====================================================================== -->
+  <main id="main-content" class="chronicle-main">
+
+    <!-- 01 HERO & RESEARCH-JOURNEY SCRUBBER -->
+    <section id="sec-hero" class="spine-section" data-node="01" data-label="Chronicle">
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">01</span>
+          <span>INIT</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="hero-swiss-grid">
+          <div class="swiss-panel">
+            <div class="sec-kicker" id="heroInstitutionLine">University Name · Department of Computer Science</div>
+            <h1 class="hero-title" id="heroName">Dr. Aarav Menon</h1>
+            <p style="margin: 0 0 0.9rem; color: var(--ink-muted);" id="heroRole"></p>
+
+            <div class="typing-strip" aria-live="polite">
+              <span>FOCUS:</span>
+              <span id="typedPhrase"></span>
+              <span class="typing-cursor" aria-hidden="true"></span>
+            </div>
+
+            <p style="margin: 0 0 1.25rem; font-size: 1.05rem;" id="heroTagline"></p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              <a href="#sec-publications" class="btn-swiss btn-swiss-primary">Explore Publications</a>
+              <a href="#sec-contact" class="btn-swiss">Book Office Hours</a>
+            </div>
+          </div>
+
+          <div class="swiss-panel" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <svg viewBox="0 0 320 220" role="img" aria-label="Geometric distributed lattice graphic" style="width:100%; height:auto;">
+              <rect x="8" y="8" width="304" height="204" fill="none" stroke="var(--rule)" />
+              <line x1="65" y1="60" x2="160" y2="42" stroke="var(--accent)" stroke-width="2" />
+              <line x1="160" y1="42" x2="255" y2="85" stroke="var(--accent)" stroke-width="2" />
+              <line x1="65" y1="60" x2="115" y2="155" stroke="var(--ink-muted)" stroke-opacity="0.5" />
+              <line x1="160" y1="42" x2="205" y2="168" stroke="var(--ink-muted)" stroke-opacity="0.5" />
+              <line x1="115" y1="155" x2="205" y2="168" stroke="var(--accent)" stroke-width="2" />
+              <line x1="255" y1="85" x2="205" y2="168" stroke="var(--ink-muted)" stroke-opacity="0.5" />
+              <circle cx="65" cy="60" r="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" />
+              <circle cx="160" cy="42" r="11" fill="var(--accent)" />
+              <circle cx="255" cy="85" r="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" />
+              <circle cx="115" cy="155" r="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" />
+              <circle cx="205" cy="168" r="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" />
+            </svg>
+            <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted); margin-top:0.75rem; border-top:1px solid var(--rule); padding-top:0.65rem;" id="heroLabLocation"></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid" aria-label="Academic metrics"></div>
+
+        <!-- SIGNATURE INTERACTION: INTERACTIVE RESEARCH-JOURNEY SCRUBBER -->
+        <div class="scrubber-deck" id="journeyScrubberDeck">
+          <div class="scrubber-top">
+            <div>
+              <div class="sec-kicker">Interactive Signature · 2012 – 2026</div>
+              <h2 style="font-family:var(--font-display); font-size:1.35rem; margin:0;">Scrub the Research Journey Timeline</h2>
+            </div>
+            <span class="tag-chip tag-chip-accent" id="scrubberYearBadge">2026</span>
+          </div>
+
+          <label class="sr-only" for="journeyRange">Scrub research career timeline from 2012 to 2026</label>
+          <input type="range" id="journeyRange" class="scrubber-slider" min="0" max="5" step="1" value="5" />
+
+          <div class="era-pills" id="eraPills"></div>
+
+          <div class="scrubber-grid">
+            <div class="swiss-panel" style="background: var(--surface-alt);">
+              <div class="sec-kicker" id="scrubMilestone"></div>
+              <h3 id="scrubEra" style="font-family:var(--font-display); margin:0 0 0.45rem; font-size:1.25rem;"></h3>
+              <p id="scrubFocus" style="margin:0 0 0.7rem; color:var(--ink-muted);"></p>
+              <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent-ink);" id="scrubMetrics"></div>
+            </div>
+
+            <svg id="scrubberSvg" viewBox="0 0 360 150" role="img" aria-label="Career trajectory curve" style="width:100%; height:auto; background:var(--surface-alt); border:1px solid var(--rule); border-radius:3px;"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 ABOUT & CAREER SPINE -->
+    <section id="sec-about" class="spine-section" data-node="02" data-label="Profile &amp; CV" data-reveal>
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">02</span>
+          <span>BIO</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <div class="sec-kicker">Section 02</div>
+          <h2 class="sec-title">Profile &amp; Academic Spine</h2>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="swiss-panel">
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+              <svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true" style="border:1px solid var(--accent); background:var(--surface-alt); border-radius:3px; flex-shrink:0;">
+                <text x="32" y="40" text-anchor="middle" font-family="Syne, sans-serif" font-weight="700" font-size="22" fill="var(--accent-ink)">AM</text>
+              </svg>
+              <div>
+                <strong id="aboutName">Dr. Aarav Menon</strong>
+                <div style="font-family:var(--font-mono); font-size:0.76rem; color:var(--ink-muted);" id="aboutOffice"></div>
+              </div>
+            </div>
+            <p id="bioPrimary" style="margin:0 0 0.85rem;"></p>
+            <p id="bioSecondary" style="margin:0; color:var(--ink-muted);"></p>
+          </div>
+
+          <div class="career-node-list" id="careerTimeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 RESEARCH DOMAINS & LAB FEED -->
+    <section id="sec-research" class="spine-section" data-node="03" data-label="Research" data-reveal>
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">03</span>
+          <span>LAB</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <div class="sec-kicker">Section 03</div>
+          <h2 class="sec-title">Research Pillars &amp; Lab Telemetry</h2>
+        </div>
+
+        <div class="grid-2" id="researchGrid"></div>
+
+        <div class="news-terminal" aria-label="Latest lab updates">
+          <div style="color:var(--accent-ink); margin-bottom:0.5rem;">// LAB DISPATCH LOG</div>
+          <div id="newsTerminalList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 PUBLICATIONS, SVG TREND CHART & CITATION TOOLKIT -->
+    <section id="sec-publications" class="spine-section" data-node="04" data-label="Papers" data-reveal>
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">04</span>
+          <span>PUBS</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <div class="sec-kicker">Section 04</div>
+          <h2 class="sec-title">Publications &amp; Citation Graph</h2>
+        </div>
+
+        <div class="swiss-panel" id="pubChartPanel" style="margin-bottom:1.25rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+            <span style="font-family:var(--font-mono); font-size:0.78rem;">ANNUAL CITATION &amp; PAPER TREND (CLICK A YEAR NODE TO FILTER)</span>
+            <button type="button" class="btn-swiss btn-sm" id="resetPubBtn">Reset Filters</button>
+          </div>
+          <svg id="pubTrendSvg" viewBox="0 0 720 190" role="img" aria-label="Line and area chart of publications per year" style="width:100%; height:auto; display:block;"></svg>
+        </div>
+
+        <div class="pub-toolbar">
+          <label class="sr-only" for="pubSearch">Search publications</label>
+          <input type="search" id="pubSearch" class="input-swiss" placeholder="Filter by title, keyword, venue..." />
+
+          <label class="sr-only" for="pubYear">Year filter</label>
+          <select id="pubYear" class="input-swiss"><option value="all">All Years</option></select>
+
+          <label class="sr-only" for="pubType">Type filter</label>
+          <select id="pubType" class="input-swiss"><option value="all">All Types</option></select>
+
+          <label class="sr-only" for="pubSort">Sort order</label>
+          <select id="pubSort" class="input-swiss">
+            <option value="year-desc">Sort: Newest</option>
+            <option value="year-asc">Sort: Oldest</option>
+            <option value="citations-desc">Sort: Citations</option>
+          </select>
+        </div>
+
+        <div id="pubTagPills" class="era-pills" role="group" aria-label="Topic tags"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <span id="pubCountLabel" aria-live="polite" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-muted);"></span>
+          <div style="display:inline-flex; gap:0.35rem;" role="group" aria-label="Citation copy style">
+            <button type="button" class="pill-btn" data-cite-fmt="APA" aria-pressed="true">APA</button>
+            <button type="button" class="pill-btn" data-cite-fmt="IEEE" aria-pressed="false">IEEE</button>
+            <button type="button" class="pill-btn" data-cite-fmt="BibTeX" aria-pressed="false">BibTeX</button>
+          </div>
+        </div>
+
+        <div id="pubList"></div>
+      </div>
+    </section>
+
+    <!-- 05 PROJECTS & SYSTEMS -->
+    <section id="sec-projects" class="spine-section" data-node="05" data-label="Systems" data-reveal>
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">05</span>
+          <span>SYS</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <div class="sec-kicker">Section 05</div>
+          <h2 class="sec-title">Systems &amp; Grant Initiatives</h2>
+        </div>
+
+        <div id="projectTabs" class="era-pills" role="tablist" aria-label="Filter projects"></div>
+        <div id="projectsGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- 06 TEACHING, SUPERVISION & FAQ -->
+    <section id="sec-teaching" class="spine-section" data-node="06" data-label="Teaching" data-reveal>
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">06</span>
+          <span>EDU</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <div class="sec-kicker">Section 06</div>
+          <h2 class="sec-title">Courses, Scholars &amp; FAQ</h2>
+        </div>
+
+        <div id="courseTabs" class="era-pills" role="tablist" aria-label="Filter courses"></div>
+        <div id="coursesGrid" class="grid-2" style="margin-bottom:1.5rem;"></div>
+
+        <div class="swiss-panel" style="margin-bottom:1.5rem;">
+          <div class="sec-kicker">Mentored Group</div>
+          <h3 style="font-family:var(--font-display); margin:0 0 0.85rem;">Supervised Ph.D., Master's &amp; Honors Researchers</h3>
+          <div id="studentsGrid" class="grid-2"></div>
+        </div>
+
+        <div class="swiss-panel" id="faqSection">
+          <div class="sec-kicker">Joining the Lab</div>
+          <h3 style="font-family:var(--font-display); margin:0 0 0.5rem;">Prospective Student FAQ</h3>
+          <div id="faqList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 AWARDS, PATENTS, TALKS & TESTIMONIALS -->
+    <section id="sec-recognition" class="spine-section" data-node="07" data-label="Honors" data-reveal>
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">07</span>
+          <span>REC</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <div class="sec-kicker">Section 07</div>
+          <h2 class="sec-title">Awards, Patents &amp; Talks</h2>
+        </div>
+
+        <div id="recTabs" class="era-pills" role="tablist" aria-label="Switch honors category">
+          <button type="button" class="pill-btn" data-rec="awards" aria-pressed="true">Awards &amp; Honors</button>
+          <button type="button" class="pill-btn" data-rec="patents" aria-pressed="false">Patents</button>
+          <button type="button" class="pill-btn" data-rec="talks" aria-pressed="false">Keynotes &amp; Talks</button>
+        </div>
+
+        <div id="recGrid" class="grid-2" style="margin-bottom:1.5rem;"></div>
+
+        <div class="swiss-panel" id="testimonialsCarousel" aria-roledescription="carousel" aria-label="Collaborator and alumni notes">
+          <div class="sec-kicker">Peer &amp; Alumni Endorsements</div>
+          <blockquote id="testQuote" style="margin:0.5rem 0 1rem; font-size:1.12rem;"></blockquote>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <div>
+              <strong id="testAuthor"></strong>
+              <span id="testRole" style="color:var(--ink-muted); font-size:0.9rem;"></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <div id="testDots" style="display:inline-flex; gap:0.35rem;"></div>
+              <button type="button" class="btn-swiss btn-sm" id="prevTestBtn">Prev</button>
+              <button type="button" class="btn-swiss btn-sm" id="nextTestBtn">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 GALLERY LIGHTBOX -->
+    <section id="sec-gallery" class="spine-section" data-node="08" data-label="Diagrams" data-reveal>
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">08</span>
+          <span>VIS</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <div class="sec-kicker">Section 08</div>
+          <h2 class="sec-title">Architecture &amp; Protocol Diagrams</h2>
+        </div>
+
+        <div id="galleryGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- 09 OFFICE HOURS & CONTACT -->
+    <section id="sec-contact" class="spine-section" data-node="09" data-label="Contact" data-reveal>
+      <div class="spine-gutter">
+        <div class="spine-node">
+          <span class="spine-dot">09</span>
+          <span>MSG</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <div class="sec-kicker">Section 09</div>
+          <h2 class="sec-title">Office Hours &amp; Direct Dispatch</h2>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="swiss-panel">
+              <div class="sec-kicker">Coordinates</div>
+              <p style="margin:0.4rem 0;"><strong>Email:</strong> <a id="contactEmail" href="mailto:aarav.menon@example.com">aarav.menon@example.com</a></p>
+              <p style="margin:0.4rem 0;"><strong>Phone:</strong> <span id="contactPhone">+91 00000 00000</span></p>
+              <p style="margin:0.4rem 0;"><strong>Office:</strong> <span id="contactOffice"></span></p>
+              <p style="margin:0.4rem 0 0; color:var(--ink-muted);" id="contactHoursNote"></p>
+            </div>
+
+            <div class="swiss-panel" id="officeHoursWidget">
+              <div class="sec-kicker">Dummy Slot Scheduler</div>
+              <h3 style="font-family:var(--font-display); margin:0.2rem 0 0.75rem;">Book Office Hours</h3>
+              <div id="officeSlotsWrap"></div>
+              <p id="officeSlotStatus" aria-live="polite" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent-ink); margin:0.75rem 0 0;"></p>
+            </div>
+          </div>
+
+          <form class="swiss-panel" id="contactForm" novalidate>
+            <div class="sec-kicker">Encrypted-Style Local Validation</div>
+            <h3 style="font-family:var(--font-display); margin:0.2rem 0 1rem;">Send Inquiry</h3>
+
+            <div style="margin-bottom:0.85rem;">
+              <label for="cName" style="display:block; font-family:var(--font-mono); font-size:0.74rem; margin-bottom:0.3rem;">FULL NAME</label>
+              <input type="text" id="cName" class="input-swiss" required minlength="2" placeholder="Your name" />
+              <div class="err-text" id="errName" aria-live="polite"></div>
+            </div>
+
+            <div style="margin-bottom:0.85rem;">
+              <label for="cEmail" style="display:block; font-family:var(--font-mono); font-size:0.74rem; margin-bottom:0.3rem;">EMAIL</label>
+              <input type="email" id="cEmail" class="input-swiss" required placeholder="name@example.com" />
+              <div class="err-text" id="errEmail" aria-live="polite"></div>
+            </div>
+
+            <div style="margin-bottom:0.85rem;">
+              <label for="cSubject" style="display:block; font-family:var(--font-mono); font-size:0.74rem; margin-bottom:0.3rem;">SUBJECT</label>
+              <input type="text" id="cSubject" class="input-swiss" required minlength="4" placeholder="Research collaboration, advising, talk..." />
+              <div class="err-text" id="errSubject" aria-live="polite"></div>
+            </div>
+
+            <div style="margin-bottom:1rem;">
+              <label for="cMessage" style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.74rem; margin-bottom:0.3rem;">
+                <span>MESSAGE</span>
+                <span id="msgCounter">0 / 500</span>
+              </label>
+              <textarea id="cMessage" class="input-swiss" rows="4" maxlength="500" required minlength="15" placeholder="Write your inquiry (15–500 chars)..."></textarea>
+              <div class="err-text" id="errMessage" aria-live="polite"></div>
+            </div>
+
+            <button type="submit" class="btn-swiss btn-swiss-primary">Transmit Inquiry</button>
+
+            <div class="success-box" id="formSuccessBox" role="status" aria-live="polite">
+              <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+                <circle cx="13" cy="13" r="11" fill="none" stroke="var(--accent-ink)" stroke-width="1.8" />
+                <path class="check-stroke" d="M7.5 13.5 L11.5 17.2 L18.5 9.5" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div>
+                <strong>Validated &amp; logged locally.</strong>
+                <div style="font-size:0.86rem; color:var(--ink-muted);">Static portfolio template preview — no network submission required.</div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <button type="button" class="back-top" id="backTopBtn" aria-label="Scroll back to top">TOP ↑</button>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal-layer" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:0.85rem; border-bottom:1px solid var(--rule); padding-bottom:0.65rem;">
+        <h2 id="lbTitle" style="font-family:var(--font-display); font-size:1.2rem; margin:0;">Diagram Viewer</h2>
+        <button type="button" class="btn-swiss btn-sm" id="lbCloseBtn">Close (Esc)</button>
+      </div>
+      <img id="lbImg" src="" alt="" style="width:100%; border:1px solid var(--rule);" />
+      <p id="lbCaption" style="color:var(--ink-muted); margin:0.75rem 0;"></p>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button type="button" class="btn-swiss btn-sm" id="lbPrevBtn">← Prev</button>
+        <span id="lbIdx" style="font-family:var(--font-mono); font-size:0.78rem;">1 / 4</span>
+        <button type="button" class="btn-swiss btn-sm" id="lbNextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHORTCUTS MODAL -->
+  <div class="modal-layer" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+    <div class="modal-box" style="max-width:500px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem; border-bottom:1px solid var(--rule); padding-bottom:0.65rem;">
+        <h2 id="scTitle" style="font-family:var(--font-display); font-size:1.2rem; margin:0;">Chronicle Keyboard Shortcuts</h2>
+        <button type="button" class="btn-swiss btn-sm" id="scCloseBtn">Close</button>
+      </div>
+      <ul style="list-style:none; padding:0; margin:0; display:grid; gap:0.5rem; font-family:var(--font-mono); font-size:0.82rem;">
+        <li><strong>T</strong> — Toggle Dark / Light theme</li>
+        <li><strong>/</strong> — Jump to Publication filter</li>
+        <li><strong>[ / ]</strong> — Scrub Research Journey timeline backward / forward</li>
+        <li><strong>?</strong> — Toggle Shortcuts Overlay</li>
+        <li><strong>← / →</strong> — Step diagrams in Lightbox</li>
+        <li><strong>Esc</strong> — Close dialog or mobile menu</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <p style="margin:0;" id="footerCopy"></p>
+  </footer>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="cobalt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholarship — Dr. Siddharth Kulkarni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="scholarship">
+  <main id="main-content" class="bento-wrap">
+    <header style="margin-bottom:2rem;">
+      <div class="kicker">Scholarship · Research, Papers &amp; Grants</div>
+      <h1 class="display-h1">Research Pillars, Publications &amp; Projects</h1>
+      <p style="color:var(--ink-muted); max-width:65ch; margin:0;">Filter publications by keyword, year, type, or topic tag; click chart bars to isolate a year; copy APA, IEEE, or BibTeX citations.</p>
+    </header>
+
+    <section style="margin-bottom:2.25rem;" data-reveal>
+      <div class="kicker">Core Domains</div>
+      <h2 class="h2-title">Research Agenda</h2>
+      <div class="grid-2" id="researchDomainsGrid" style="margin-top:0.85rem;"></div>
+    </section>
+
+    <section class="bento-card" id="pubChartCard" style="margin-bottom:1.5rem;" data-reveal>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+        <span style="font-family:var(--font-mono); font-size:0.78rem; font-weight:700;">PUBLICATIONS &amp; CITATIONS BY YEAR (CLICK BAR TO FILTER)</span>
+        <button type="button" class="btn btn-sm" id="resetPubBtn">Reset Filters</button>
+      </div>
+      <svg id="pubChartSvg" viewBox="0 0 720 185" role="img" aria-label="Publications per year bar chart" style="width:100%; height:auto; display:block;"></svg>
+    </section>
+
+    <section style="margin-bottom:2.5rem;" data-reveal>
+      <div class="pub-controls">
+        <label class="sr-only" for="pubSearch">Search publications</label>
+        <input type="search" id="pubSearch" class="field" placeholder="Search title, venue, keyword..." />
+
+        <label class="sr-only" for="pubYear">Year filter</label>
+        <select id="pubYear" class="field"><option value="all">All Years</option></select>
+
+        <label class="sr-only" for="pubType">Type filter</label>
+        <select id="pubType" class="field"><option value="all">All Types</option></select>
+
+        <label class="sr-only" for="pubSort">Sort publications</label>
+        <select id="pubSort" class="field">
+          <option value="year-desc">Sort: Newest</option>
+          <option value="year-asc">Sort: Oldest</option>
+          <option value="citations-desc">Sort: Most Cited</option>
+        </select>
+      </div>
+
+      <div id="pubTagRow" style="display:flex; flex-wrap:wrap; gap:0.42rem; margin-bottom:1rem;" role="group" aria-label="Filter by topic tag"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <span id="pubCount" aria-live="polite" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-muted);"></span>
+        <div style="display:inline-flex; gap:0.35rem;" role="group" aria-label="Citation copy format">
+          <button type="button" class="pill" data-cite="APA" aria-pressed="true">APA</button>
+          <button type="button" class="pill" data-cite="IEEE" aria-pressed="false">IEEE</button>
+          <button type="button" class="pill" data-cite="BibTeX" aria-pressed="false">BibTeX</button>
+        </div>
+      </div>
+
+      <div id="pubList"></div>
+    </section>
+
+    <section data-reveal>
+      <div class="kicker">Applied Policy Grants</div>
+      <h2 class="h2-title">Research Projects</h2>
+      <div id="projectTabs" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin:0.85rem 0 1.15rem;" role="tablist" aria-label="Filter projects by status"></div>
+      <div id="projectsGrid" class="grid-2"></div>
+    </section>
+  </main>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

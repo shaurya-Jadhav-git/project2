@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="cobalt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academics — Dr. Siddharth Kulkarni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-page="academics">
+  <main id="main-content" class="bento-wrap">
+    <header style="margin-bottom:2rem;">
+      <div class="kicker">Academics · Flip Syllabi, Scholars &amp; FAQ</div>
+      <h1 class="display-h1">Teaching, Mentorship &amp; Prospective FAQ</h1>
+      <p style="color:var(--ink-muted); max-width:65ch; margin:0;">Filter courses by level and flip any interactive course card to inspect syllabus structure and learning outcomes.</p>
+    </header>
+
+    <section style="margin-bottom:2.5rem;" data-reveal>
+      <div class="kicker">Signature Interaction · 3D Flip Course Cards</div>
+      <h2 class="h2-title">Course Catalog</h2>
+      <div id="courseTabs" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin:0.85rem 0 1.2rem;" role="tablist" aria-label="Filter courses by level"></div>
+      <div id="coursesGrid" class="flip-grid"></div>
+    </section>
+
+    <section style="margin-bottom:2.5rem;" data-reveal>
+      <div class="kicker">Policy Lab Group</div>
+      <h2 class="h2-title">Supervised Graduate &amp; Doctoral Scholars</h2>
+      <div id="studentsGrid" class="grid-2" style="margin-top:0.9rem;"></div>
+    </section>
+
+    <section id="testimonialsBox" class="bento-card" style="margin-bottom:2.25rem;" data-reveal aria-roledescription="carousel" aria-label="Colleague and student testimonials">
+      <div class="kicker">Endorsements</div>
+      <blockquote id="testQuote" style="font-family:var(--font-display); font-size:1.25rem; margin:0.55rem 0 1rem;"></blockquote>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <strong id="testAuthor"></strong>
+          <span id="testRole" style="color:var(--ink-muted);"></span>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn btn-sm" id="prevTest">← Prev</button>
+          <button type="button" class="btn btn-sm" id="nextTest">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="faqBox" class="bento-card" data-reveal>
+      <div class="kicker">Prospective Advisees</div>
+      <h2 class="h2-title">Frequently Asked Questions</h2>
+      <div id="faqList"></div>
+    </section>
+  </main>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

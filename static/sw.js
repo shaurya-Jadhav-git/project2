@@ -1,6 +1,7 @@
-const CACHE_NAME = "silent-voice-v16";
+const CACHE_NAME = "silent-voice-v17";
 const OFFLINE_ASSETS = [
   "/",
+  "/translator",
   "/pictograms",
   "/learning",
   "/video-studio",
@@ -24,7 +25,14 @@ const OFFLINE_ASSETS = [
   "/static/data/assistant_rules.json",
   "/static/js/assistant.js",
   "/static/icons/icon-192.png",
-  "/static/icons/icon-512.png"
+  "/static/icons/icon-512.png",
+  "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
+  "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js",
+  "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css",
+  "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+  "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js",
+  "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js",
+  "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
 ];
 
 self.addEventListener("install", (event) => {

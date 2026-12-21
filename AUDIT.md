@@ -1,5 +1,18 @@
 # SILENT VOICE — Full Codebase & Runtime Audit
 
+## Post-Audit Implementation Status
+
+This audit supersedes the original dated findings where the implementation has changed:
+
+- Custom signs are persisted in SQLite for authenticated users, with local-storage fallback for guests/offline use.
+- Gesture recognition is explicitly limited to static landmark RBF similarity; it does not claim to be a trained neural model.
+- Recognition now rejects low-confidence and ambiguous candidates.
+- Offline precaching includes local app assets and pinned CDN dependencies.
+- Production startup uses Waitress via `serve.py`.
+- Health/readiness endpoints and request-ID logging are enabled.
+- Mobile layouts were browser-tested at 320px, 375px, 768px, and desktop widths with no horizontal overflow.
+- CI includes Python tests, JavaScript syntax, Playwright quality tests, and dependency auditing.
+
 **Audit Date:** 2026-12-14  
 **Scope:** Full read-through of `app.py`, `database.py`, `sign_data.py`, `generate_icons.py`, `requirements.txt`, `README.md`, `templates/*`, `static/*`, and `tests/test_app.py`, plus live server & headless Chromium browser verification on `http://127.0.0.1:5000` (desktop `1280×800` and mobile `375×812`).  
 *(Note: The workspace also contains an unrelated `ecommerce-store/` directory that is outside SILENT VOICE.)*
