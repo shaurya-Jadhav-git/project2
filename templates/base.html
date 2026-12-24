@@ -75,12 +75,6 @@
             <a href="/dashboard" class="btn btn-sm btn-sv-primary">
               <i class="bi bi-person-circle me-1"></i>{{ current_user.full_name.split(' ')[0] }} · <span data-i18n="nav_dashboard">Dashboard</span>
             </a>
-            <form method="POST" action="/logout" class="d-inline">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button type="submit" id="navLogoutBtn" class="btn btn-sm btn-outline-danger">
-                <i class="bi bi-box-arrow-right me-1"></i><span data-i18n="nav_logout">Log Out</span>
-              </button>
-            </form>
           {% else %}
             <a href="/auth" class="btn btn-sm btn-sv-primary">
               <i class="bi bi-box-arrow-in-right me-1"></i><span data-i18n="nav_login_signup">Login / Sign Up</span>
@@ -132,7 +126,7 @@
           <p class="h6 fw-bold text-white mb-3" data-i18n="footer_privacy_title">Privacy &amp; Accessibility</p>
           <p class="sv-text-muted small mb-2">
             <i class="bi bi-shield-lock text-info me-1"></i>
-            <span data-i18n="footer_privacy_desc">Default MediaPipe camera landmarks run locally in your browser without uploading frames. Optional Sign-Speak cloud ASL clips upload only after your confirmation. If you sign in with Google, we store only your Google sub ID, email address, and display name.</span>
+            <span data-i18n="footer_privacy_desc">Camera landmarks are processed locally in your browser. Video frames are never uploaded or stored.</span>
           </p>
           <span class="sv-pill"><i class="bi bi-phone"></i> <span data-i18n="footer_pwa_badge">Installable PWA · Offline Ready</span></span>
         </div>

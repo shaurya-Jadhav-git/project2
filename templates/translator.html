@@ -62,38 +62,6 @@
             </button>
           </div>
 
-          <!-- Optional Sign-Speak Cloud ASL Video-to-Text (Explicit Consent Required) -->
-          <div id="signSpeakTranslateWrap" class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 mb-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-              <div class="small fw-semibold text-white">
-                <i class="bi bi-cloud-arrow-up text-info me-1" aria-hidden="true"></i>
-                <span data-i18n="ss_clip_title">Optional Cloud ASL Clip Translation (Sign-Speak)</span>
-              </div>
-              <span id="signSpeakTranslateBadge" class="badge text-bg-dark border border-info border-opacity-50">ASL Only</span>
-            </div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <button type="button" id="signSpeakRecordBtn" class="btn btn-sm btn-sv-outline">
-                <i class="bi bi-record-circle me-1" aria-hidden="true"></i><span data-i18n="ss_clip_btn">Record &amp; Translate ASL Clip</span>
-              </button>
-              <span id="signSpeakTranslateStatus" class="small sv-text-muted" aria-live="polite" data-i18n="ss_clip_hint">
-                Live MediaPipe runs locally. Uploading a video clip requires your explicit confirmation.
-              </span>
-            </div>
-            <div id="signSpeakConsentCard" class="p-3 rounded-3 bg-dark border border-warning mt-2 d-none" role="region" aria-label="Camera upload consent">
-              <p class="small text-light mb-2" data-i18n="ss_consent_msg">
-                Allow Silent Voice to record a short 4-second ASL camera clip and upload it to the Sign-Speak API for cloud translation? Your live MediaPipe tracking stays in this browser.
-              </p>
-              <div class="d-flex flex-wrap gap-2">
-                <button type="button" id="signSpeakConsentAllowBtn" class="btn btn-sm btn-sv-primary" data-i18n="ss_consent_allow">
-                  Yes, Record &amp; Upload Clip
-                </button>
-                <button type="button" id="signSpeakConsentCancelBtn" class="btn btn-sm btn-outline-light" data-i18n="ast_cancel_btn">
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-
           <!-- Live Detection Status -->
           <div class="p-3 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25 mb-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -194,21 +162,6 @@
             <canvas id="signAvatarCanvas" width="640" height="480" aria-label="Animated 3D Sign Language Avatar"></canvas>
           </div>
 
-          <!-- Official Sign-Speak ASL Avatar Output Stage (ASL Only; falls back to 3D Avatar above) -->
-          <div id="signSpeakVideoWrap" class="sv-avatar-stage mb-2 d-none flex-column justify-content-between p-2">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1 px-1">
-              <div class="d-flex align-items-center gap-2">
-                <span class="badge text-bg-info" data-i18n="ss_asl_video_badge">Sign-Speak ASL Avatar</span>
-                <span id="signSpeakCachedBadge" class="badge text-bg-dark border border-info border-opacity-50 d-none" data-i18n="ss_cached_badge">Cached</span>
-              </div>
-              <button type="button" id="signSpeakUseLocalBtn" class="btn btn-sm btn-outline-light py-0 px-2" data-i18n="ss_use_local_btn">
-                Use 3D Avatar
-              </button>
-            </div>
-            <video id="signSpeakOutputVideo" class="w-100 rounded-3 bg-black flex-grow-1" style="min-height: 220px; max-height: 360px; object-fit: contain;" aria-label="Sign-Speak ASL Avatar Video" controls playsinline></video>
-          </div>
-          <div id="signSpeakAvatarStatus" class="small sv-text-muted mb-2" role="status" aria-live="polite"></div>
-
           <!-- Viewing Angle & Zoom Bar -->
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <div class="sv-angle-bar">
@@ -272,16 +225,6 @@
               <input class="form-check-input me-2" type="checkbox" id="allowFingerspell" checked>
               <label class="form-check-label small sv-text-muted" for="allowFingerspell" data-i18n="trans_fingerspell">Fingerspell unknown words</label>
             </div>
-          </div>
-
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-            <div class="form-check form-switch d-flex align-items-center mb-0">
-              <input class="form-check-input me-2" type="checkbox" id="useSignSpeakAvatarToggle">
-              <label class="form-check-label small text-light" for="useSignSpeakAvatarToggle" data-i18n="ss_avatar_toggle">
-                Use Sign-Speak ASL Avatar (Cloud · ASL only)
-              </label>
-            </div>
-            <span id="signSpeakPlanBadge" class="badge text-bg-dark border border-secondary">3D Avatar Fallback Ready</span>
           </div>
 
           <div class="input-group mb-3">

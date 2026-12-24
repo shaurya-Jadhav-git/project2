@@ -560,16 +560,6 @@ main {
   transform: translateY(1px) scale(0.985);
 }
 
-.sv-pictogram-btn.is-active {
-  border-color: var(--sv-blue-400);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 18px 34px rgba(3, 8, 22, 0.55);
-}
-
-.sv-pictogram-btn.is-speaking {
-  border-color: #22d3ee;
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.45), 0 20px 38px rgba(56, 189, 248, 0.3);
-}
-
 .sv-pictogram-icon {
   width: 54px;
   height: 54px;

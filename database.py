@@ -4,20 +4,11 @@ import hashlib
 import json
 import math
 import os
-import re
 import sqlite3
-import ssl
-import tempfile
 import threading
-from urllib.parse import parse_qs, unquote, urlparse
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ai.privacy import scrub_personal_details
-
-try:
-    import pg8000.dbapi as _pg8000
-except ImportError:
-    _pg8000 = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DB_PATH = os.path.join(BASE_DIR, "silent_voice.db")
@@ -27,33 +18,7 @@ ALLOWED_DIRECTIONS = ("sign_to_speech", "speech_to_sign", "pictogram")
 ALLOWED_CATEGORIES = ("alphabet", "number", "word", "custom")
 ALLOWED_AVATAR_STYLES = ("cyber", "aurora", "sunny", "classic")
 
-DBError = (sqlite3.Error, _pg8000.Error) if _pg8000 is not None else (sqlite3.Error,)
-DBIntegrityError = (
-    (sqlite3.IntegrityError, _pg8000.IntegrityError)
-    if _pg8000 is not None
-    else (sqlite3.IntegrityError,)
-)
-
 _token_lock = threading.RLock()
-_PG_ADVISORY_LOCK_KEY = 948271
-
-_PG_IDENTITY_COL = {
-    "users": "id",
-    "translation_history": "id",
-    "learning_progress": "id",
-    "favorite_signs": "id",
-    "custom_signs": "id",
-    "contact_messages": "id",
-    "token_ledger": "id",
-    "token_grants": "id",
-    "assistant_messages": "id",
-    "video_projects": "id",
-    "feedback_reports": "id",
-    "improvement_suggestions": "id",
-    "retrieval_knowledge_versions": "version",
-    "eval_runs": "id",
-    "model_change_registry": "id",
-}
 
 
 class TokenError(Exception):
@@ -72,223 +37,12 @@ class TokenCapError(TokenError):
     """Raised when a per-user or global daily token cap is exceeded."""
 
 
-def _normalize_pg_url(raw_url: str) -> str:
-    clean = str(raw_url or "").strip()
-    if clean.startswith("postgres://"):
-        return "postgresql://" + clean[len("postgres://") :]
-    if clean.startswith("postgresql+"):
-        rest = clean.split("://", 1)[1]
-        return "postgresql://" + rest
-    return clean
-
-
-def get_database_url() -> str:
-    """Return configured PostgreSQL/Neon connection URL unless an explicit SQLite path is forced."""
-    explicit_db = os.environ.get("SILENT_VOICE_DB", "").strip()
-    if explicit_db:
-        lowered = explicit_db.lower()
-        if lowered.startswith(("postgres://", "postgresql://", "postgresql+")):
-            return _normalize_pg_url(explicit_db)
-        return ""
-    for var in (
-        "DATABASE_URL",
-        "NEON_DATABASE_URL",
-        "POSTGRES_URL",
-        "POSTGRES_PRISMA_URL",
-        "POSTGRES_URL_NON_POOLING",
-    ):
-        val = os.environ.get(var, "").strip()
-        if val and val.lower().startswith(("postgres://", "postgresql://", "postgresql+")):
-            return _normalize_pg_url(val)
-    return ""
-
-
-def is_postgres() -> bool:
-    return bool(get_database_url())
-
-
-def get_database_backend() -> str:
-    return "postgres" if is_postgres() else "sqlite"
-
-
 def get_db_path() -> str:
-    explicit = os.environ.get("SILENT_VOICE_DB", "").strip()
-    if explicit:
-        return explicit
-    if os.environ.get("VERCEL") or not os.access(BASE_DIR, os.W_OK):
-        return os.path.join(tempfile.gettempdir(), "silent_voice.db")
-    return DEFAULT_DB_PATH
-
-
-def parse_postgres_url(url: str) -> dict:
-    """Parse a Neon/PostgreSQL URL into pg8000-compatible keyword arguments."""
-    parsed = urlparse(_normalize_pg_url(url))
-    if not parsed.hostname:
-        raise ValueError("Invalid PostgreSQL connection URL: missing hostname.")
-    qs = parse_qs(parsed.query or "")
-    sslmode = (qs.get("sslmode") or [""])[0].strip().lower()
-    if not sslmode:
-        sslmode = "disable" if parsed.hostname in ("localhost", "127.0.0.1") else "require"
-    ssl_context = None if sslmode == "disable" else ssl.create_default_context()
-    return {
-        "user": unquote(parsed.username or "postgres"),
-        "password": unquote(parsed.password or ""),
-        "host": parsed.hostname,
-        "port": int(parsed.port or 5432),
-        "database": parsed.path.lstrip("/") or "neondb",
-        "ssl_context": ssl_context,
-        "timeout": 15,
-    }
-
-
-def _sql_to_postgres(sql: str, *, has_params: bool = False) -> str:
-    """Translate SQLite SQL placeholders and CURRENT_TIMESTAMP into PostgreSQL SQL."""
-    out = []
-    in_quote = False
-    i = 0
-    n = len(sql)
-    ts_expr = "to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')"
-    while i < n:
-        ch = sql[i]
-        if ch == "'":
-            out.append(ch)
-            if in_quote and i + 1 < n and sql[i + 1] == "'":
-                out.append("'")
-                i += 2
-                continue
-            in_quote = not in_quote
-            i += 1
-        elif not in_quote and ch == "?":
-            out.append("%s")
-            i += 1
-        elif has_params and ch == "%":
-            out.append("%%")
-            i += 1
-        elif not in_quote and sql[i : i + 17] == "CURRENT_TIMESTAMP":
-            prev_ch = sql[i - 1] if i > 0 else " "
-            next_ch = sql[i + 17] if i + 17 < n else " "
-            if not (prev_ch.isalnum() or prev_ch == "_") and not (next_ch.isalnum() or next_ch == "_"):
-                out.append(ts_expr)
-                i += 17
-                continue
-            out.append(ch)
-            i += 1
-        else:
-            out.append(ch)
-            i += 1
-    return "".join(out)
-
-
-class _PgCompatCursor:
-    """Wraps a PostgreSQL DB-API cursor to match sqlite3.Cursor/sqlite3.Row ergonomics."""
-
-    def __init__(self, raw_cursor):
-        self._cur = raw_cursor
-        self.lastrowid = getattr(raw_cursor, "lastrowid", None)
-        self.rowcount = getattr(raw_cursor, "rowcount", -1)
-
-    @property
-    def description(self):
-        return self._cur.description
-
-    def _to_dict(self, row):
-        if row is None or isinstance(row, dict):
-            return row
-        cols = [col[0] for col in (self._cur.description or [])]
-        return dict(zip(cols, row))
-
-    def fetchone(self):
-        return self._to_dict(self._cur.fetchone())
-
-    def fetchall(self):
-        rows = self._cur.fetchall() or []
-        return [self._to_dict(r) for r in rows]
-
-
-class _PgCompatConnection:
-    """Wraps a PostgreSQL DB-API connection for unified SQLite/Postgres CRUD helpers."""
-
-    def __init__(self, raw_conn):
-        self._conn = raw_conn
-
-    def execute(self, sql: str, params=()):
-        stripped = sql.strip()
-        upper = stripped.upper()
-        if upper == "BEGIN IMMEDIATE" or upper == "BEGIN":
-            cur = self._conn.cursor()
-            cur.execute(f"SELECT pg_advisory_xact_lock({_PG_ADVISORY_LOCK_KEY})")
-            return _PgCompatCursor(cur)
-        if upper in ("COMMIT", "ROLLBACK"):
-            getattr(self._conn, upper.lower())()
-            return _PgCompatCursor(self._conn.cursor())
-
-        param_seq = tuple(params) if params else ()
-        pg_sql = _sql_to_postgres(sql, has_params=bool(param_seq))
-
-        returning_col = None
-        if (
-            upper.startswith("INSERT INTO")
-            and "RETURNING" not in upper
-            and "DO NOTHING" not in upper
-        ):
-            m = re.match(r"^\s*INSERT\s+INTO\s+([a-zA-Z_][a-zA-Z0-9_]*)", sql, re.IGNORECASE)
-            if m:
-                tbl = m.group(1).lower()
-                if tbl in _PG_IDENTITY_COL:
-                    returning_col = _PG_IDENTITY_COL[tbl]
-                    pg_sql = f"{pg_sql.rstrip().rstrip(';')} RETURNING {returning_col}"
-
-        cur = self._conn.cursor()
-        if param_seq:
-            cur.execute(pg_sql, param_seq)
-        else:
-            cur.execute(pg_sql)
-
-        compat = _PgCompatCursor(cur)
-        if returning_col:
-            id_row = compat.fetchone()
-            if id_row is not None:
-                compat.lastrowid = int(id_row[returning_col])
-        return compat
-
-    def commit(self):
-        self._conn.commit()
-
-    def rollback(self):
-        self._conn.rollback()
-
-    def close(self):
-        self._conn.close()
-
-
-def _connect_postgres_raw(url: str = None):
-    target_url = _normalize_pg_url(url or get_database_url())
-    if _pg8000 is None:
-        raise RuntimeError(
-            "PostgreSQL DATABASE_URL is configured, but pg8000 is not installed. Run `pip install pg8000`."
-        )
-    kwargs = parse_postgres_url(target_url)
-    return _pg8000.connect(**kwargs)
+    return os.environ.get("SILENT_VOICE_DB", DEFAULT_DB_PATH)
 
 
 @contextmanager
 def get_connection():
-    if is_postgres():
-        raw_conn = _connect_postgres_raw()
-        conn = _PgCompatConnection(raw_conn)
-        try:
-            yield conn
-            conn.commit()
-        except Exception:
-            try:
-                conn.rollback()
-            except DBError:
-                pass
-            raise
-        finally:
-            conn.close()
-        return
-
     conn = sqlite3.connect(get_db_path(), timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -302,25 +56,8 @@ def get_connection():
 
 @contextmanager
 def atomic_token_transaction():
-    """Acquire an atomic lock and transaction across SQLite (BEGIN IMMEDIATE) or Postgres."""
+    """Acquire an in-process lock and SQLite BEGIN IMMEDIATE transaction for atomic wallet updates."""
     with _token_lock:
-        if is_postgres():
-            raw_conn = _connect_postgres_raw()
-            conn = _PgCompatConnection(raw_conn)
-            try:
-                conn.execute("BEGIN IMMEDIATE")
-                yield conn
-                conn.commit()
-            except Exception:
-                try:
-                    conn.rollback()
-                except DBError:
-                    pass
-                raise
-            finally:
-                conn.close()
-            return
-
         conn = sqlite3.connect(get_db_path(), timeout=30.0, isolation_level=None)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
@@ -339,306 +76,7 @@ def atomic_token_transaction():
             conn.close()
 
 
-def _init_postgres_db(conn: _PgCompatConnection) -> None:
-    """Create and migrate all tables, indexes, and triggers for PostgreSQL (Neon)."""
-    ts_default = "to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')"
-    statements = [
-        f"""
-        CREATE TABLE IF NOT EXISTS users (
-            id SERIAL PRIMARY KEY,
-            full_name TEXT NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL DEFAULT '',
-            auth_provider TEXT DEFAULT 'local',
-            google_sub TEXT DEFAULT '',
-            role TEXT DEFAULT 'learner',
-            preferred_voice TEXT DEFAULT '',
-            speech_rate DOUBLE PRECISION DEFAULT 1.0,
-            speech_pitch DOUBLE PRECISION DEFAULT 1.0,
-            auto_speak INTEGER DEFAULT 1,
-            high_contrast INTEGER DEFAULT 0,
-            avatar_style TEXT DEFAULT 'cyber',
-            ai_improvement_consent INTEGER DEFAULT 0,
-            ai_improvement_consent_at TEXT DEFAULT '',
-            is_admin INTEGER DEFAULT 0,
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider TEXT DEFAULT 'local'",
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub TEXT DEFAULT ''",
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_style TEXT DEFAULT 'cyber'",
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_improvement_consent INTEGER DEFAULT 0",
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_improvement_consent_at TEXT DEFAULT ''",
-        "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin INTEGER DEFAULT 0",
-        f"""
-        CREATE TABLE IF NOT EXISTS translation_history (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            direction TEXT NOT NULL,
-            source_text TEXT NOT NULL,
-            translated_text TEXT NOT NULL,
-            confidence DOUBLE PRECISION DEFAULT 1.0,
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS learning_progress (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            sign_key TEXT NOT NULL,
-            category TEXT NOT NULL,
-            attempts INTEGER DEFAULT 0,
-            successes INTEGER DEFAULT 0,
-            mastery_score INTEGER DEFAULT 0,
-            completed INTEGER DEFAULT 0,
-            last_practiced TEXT DEFAULT {ts_default},
-            UNIQUE(user_id, sign_key)
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS favorite_signs (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            sign_key TEXT NOT NULL,
-            category TEXT NOT NULL,
-            created_at TEXT DEFAULT {ts_default},
-            UNIQUE(user_id, sign_key)
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS custom_signs (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            sign_key TEXT NOT NULL,
-            label TEXT NOT NULL,
-            feature_vector_json TEXT NOT NULL,
-            created_at TEXT DEFAULT {ts_default},
-            updated_at TEXT DEFAULT {ts_default},
-            UNIQUE(user_id, sign_key)
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS contact_messages (
-            id SERIAL PRIMARY KEY,
-            name TEXT NOT NULL,
-            email TEXT NOT NULL,
-            subject TEXT NOT NULL,
-            message TEXT NOT NULL,
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS token_wallets (
-            user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-            balance INTEGER NOT NULL DEFAULT 0,
-            daily_free_granted_date TEXT NOT NULL DEFAULT '',
-            daily_free_used INTEGER NOT NULL DEFAULT 0,
-            daily_spent_date TEXT NOT NULL DEFAULT '',
-            daily_spent INTEGER NOT NULL DEFAULT 0,
-            updated_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS token_ledger (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            delta INTEGER NOT NULL,
-            balance_after INTEGER NOT NULL,
-            entry_type TEXT NOT NULL,
-            request_id TEXT DEFAULT '',
-            note TEXT DEFAULT '',
-            created_by INTEGER DEFAULT NULL,
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        """
-        CREATE OR REPLACE FUNCTION prevent_token_ledger_mutation() RETURNS trigger AS $$
-        BEGIN
-            RAISE EXCEPTION 'token_ledger is append-only';
-        END;
-        $$ LANGUAGE plpgsql
-        """,
-        "DROP TRIGGER IF EXISTS trg_token_ledger_no_update ON token_ledger",
-        "CREATE TRIGGER trg_token_ledger_no_update BEFORE UPDATE ON token_ledger FOR EACH ROW EXECUTE FUNCTION prevent_token_ledger_mutation()",
-        "DROP TRIGGER IF EXISTS trg_token_ledger_no_delete ON token_ledger",
-        "CREATE TRIGGER trg_token_ledger_no_delete BEFORE DELETE ON token_ledger FOR EACH ROW EXECUTE FUNCTION prevent_token_ledger_mutation()",
-        f"""
-        CREATE TABLE IF NOT EXISTS token_grants (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            admin_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            action TEXT NOT NULL CHECK (action IN ('grant', 'revoke')),
-            amount INTEGER NOT NULL,
-            reason TEXT DEFAULT '',
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS assistant_messages (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
-            content TEXT NOT NULL,
-            page TEXT DEFAULT '',
-            actions_json TEXT DEFAULT '[]',
-            model_used TEXT DEFAULT '',
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS sign_reviews (
-            sign_key TEXT PRIMARY KEY,
-            verification_status TEXT NOT NULL CHECK (verification_status IN ('unverified', 'verified')),
-            reference_source TEXT NOT NULL DEFAULT '',
-            reviewer_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-            reviewer_name TEXT DEFAULT '',
-            reviewer_type TEXT NOT NULL DEFAULT 'human',
-            notes TEXT DEFAULT '',
-            reviewed_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS video_projects (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-            request_id TEXT UNIQUE NOT NULL,
-            prompt TEXT NOT NULL,
-            script_text TEXT DEFAULT '',
-            sign_language TEXT NOT NULL DEFAULT 'ASL',
-            sign_keys_json TEXT DEFAULT '[]',
-            plan_json TEXT DEFAULT '{{}}',
-            has_unverified_signs INTEGER NOT NULL DEFAULT 1,
-            unverified_keys_json TEXT DEFAULT '[]',
-            include_captions INTEGER NOT NULL DEFAULT 1,
-            include_audio INTEGER NOT NULL DEFAULT 0,
-            preferred_format TEXT NOT NULL DEFAULT 'webm',
-            speed DOUBLE PRECISION NOT NULL DEFAULT 1.0,
-            reserved_tokens INTEGER NOT NULL DEFAULT 0,
-            charged_tokens INTEGER NOT NULL DEFAULT 0,
-            status TEXT NOT NULL DEFAULT 'ready' CHECK (status IN ('reserved', 'ready', 'cancelled', 'failed')),
-            is_deleted INTEGER NOT NULL DEFAULT 0,
-            created_date TEXT NOT NULL,
-            created_at TEXT DEFAULT {ts_default},
-            updated_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        "ALTER TABLE video_projects ADD COLUMN IF NOT EXISTS is_deleted INTEGER NOT NULL DEFAULT 0",
-        f"""
-        CREATE TABLE IF NOT EXISTS feedback_reports (
-            id SERIAL PRIMARY KEY,
-            user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-            target_type TEXT NOT NULL CHECK (target_type IN ('assistant_reply', 'video')),
-            target_ref TEXT DEFAULT '',
-            rating TEXT NOT NULL CHECK (rating IN ('up', 'down', 'wrong_sign')),
-            sign_key TEXT DEFAULT '',
-            sign_language TEXT DEFAULT 'ASL',
-            source_text TEXT DEFAULT '',
-            comment TEXT DEFAULT '',
-            status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'reviewed', 'resolved')),
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS improvement_suggestions (
-            id SERIAL PRIMARY KEY,
-            suggestion_type TEXT NOT NULL CHECK (suggestion_type IN ('help_doc', 'phrase_mapping')),
-            status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'rolled_back')),
-            source_sample_id TEXT DEFAULT '',
-            reviewer_model TEXT DEFAULT '',
-            reviewer_score DOUBLE PRECISION DEFAULT 0.0,
-            rationale TEXT DEFAULT '',
-            target_key TEXT NOT NULL,
-            proposed_title TEXT DEFAULT '',
-            proposed_text TEXT NOT NULL,
-            sign_language TEXT DEFAULT 'ASL',
-            keywords_json TEXT DEFAULT '[]',
-            pages_json TEXT DEFAULT '[]',
-            sample_excerpt TEXT DEFAULT '',
-            created_by_user_id INTEGER,
-            reviewed_by_user_id INTEGER,
-            review_note TEXT DEFAULT '',
-            created_at TEXT DEFAULT {ts_default},
-            reviewed_at TEXT DEFAULT ''
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS retrieval_knowledge_versions (
-            version SERIAL PRIMARY KEY,
-            action TEXT NOT NULL CHECK (action IN ('approve', 'rollback', 'baseline')),
-            suggestion_id INTEGER,
-            snapshot_json TEXT NOT NULL,
-            summary TEXT DEFAULT '',
-            actor_user_id INTEGER,
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS eval_runs (
-            id SERIAL PRIMARY KEY,
-            candidate_tag TEXT NOT NULL,
-            baseline_score DOUBLE PRECISION DEFAULT 0.0,
-            candidate_score DOUBLE PRECISION NOT NULL,
-            total_cases INTEGER NOT NULL,
-            passed_cases INTEGER NOT NULL,
-            blocked INTEGER NOT NULL DEFAULT 0,
-            block_reason TEXT DEFAULT '',
-            details_json TEXT DEFAULT '{{}}',
-            actor_user_id INTEGER,
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS model_change_registry (
-            id SERIAL PRIMARY KEY,
-            primary_model TEXT NOT NULL,
-            fallback_model TEXT DEFAULT '',
-            reviewer_model TEXT DEFAULT '',
-            system_prompt_override TEXT DEFAULT '',
-            eval_run_id INTEGER,
-            is_active INTEGER NOT NULL DEFAULT 1,
-            actor_user_id INTEGER,
-            created_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS sign_speak_cache (
-            cache_key TEXT PRIMARY KEY,
-            normalized_text TEXT NOT NULL,
-            sign_language TEXT NOT NULL DEFAULT 'ASL',
-            model TEXT NOT NULL DEFAULT '',
-            avatar TEXT NOT NULL DEFAULT '',
-            job_id TEXT NOT NULL,
-            file_id TEXT DEFAULT '',
-            video_url TEXT DEFAULT '',
-            expires_at INTEGER DEFAULT 0,
-            mime_type TEXT DEFAULT 'video/mp4',
-            duration_sec DOUBLE PRECISION DEFAULT 0.0,
-            segments_json TEXT DEFAULT '[]',
-            hit_count INTEGER NOT NULL DEFAULT 1,
-            created_at TEXT DEFAULT {ts_default},
-            updated_at TEXT DEFAULT {ts_default}
-        )
-        """,
-        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub_unique ON users(google_sub) WHERE google_sub IS NOT NULL AND google_sub <> ''",
-        "CREATE INDEX IF NOT EXISTS idx_translation_history_user_created ON translation_history(user_id, created_at DESC)",
-        "CREATE INDEX IF NOT EXISTS idx_learning_progress_user_practiced ON learning_progress(user_id, last_practiced DESC)",
-        "CREATE INDEX IF NOT EXISTS idx_favorite_signs_user ON favorite_signs(user_id, sign_key)",
-        "CREATE INDEX IF NOT EXISTS idx_custom_signs_user ON custom_signs(user_id, sign_key)",
-        "CREATE INDEX IF NOT EXISTS idx_assistant_messages_user_created ON assistant_messages(user_id, created_at DESC)",
-        "CREATE INDEX IF NOT EXISTS idx_video_projects_user_created ON video_projects(user_id, created_at DESC)",
-        "CREATE INDEX IF NOT EXISTS idx_feedback_reports_status_created ON feedback_reports(status, created_at DESC)",
-        "CREATE INDEX IF NOT EXISTS idx_sign_speak_cache_job_id ON sign_speak_cache(job_id)",
-    ]
-    for stmt in statements:
-        conn.execute(stmt)
-
-
 def init_db() -> None:
-    if is_postgres():
-        with get_connection() as conn:
-            _init_postgres_db(conn)
-        return
-
     with get_connection() as conn:
         conn.executescript(
             """
@@ -646,9 +84,7 @@ def init_db() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 full_name TEXT NOT NULL,
                 email TEXT UNIQUE NOT NULL,
-                password_hash TEXT NOT NULL DEFAULT '',
-                auth_provider TEXT DEFAULT 'local',
-                google_sub TEXT DEFAULT '',
+                password_hash TEXT NOT NULL,
                 role TEXT DEFAULT 'learner',
                 preferred_voice TEXT DEFAULT '',
                 speech_rate REAL DEFAULT 1.0,
@@ -886,24 +322,6 @@ def init_db() -> None:
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             );
 
-            CREATE TABLE IF NOT EXISTS sign_speak_cache (
-                cache_key TEXT PRIMARY KEY,
-                normalized_text TEXT NOT NULL,
-                sign_language TEXT NOT NULL DEFAULT 'ASL',
-                model TEXT NOT NULL DEFAULT '',
-                avatar TEXT NOT NULL DEFAULT '',
-                job_id TEXT NOT NULL,
-                file_id TEXT DEFAULT '',
-                video_url TEXT DEFAULT '',
-                expires_at INTEGER DEFAULT 0,
-                mime_type TEXT DEFAULT 'video/mp4',
-                duration_sec REAL DEFAULT 0.0,
-                segments_json TEXT DEFAULT '[]',
-                hit_count INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-            );
-
             CREATE INDEX IF NOT EXISTS idx_translation_history_user_created
                 ON translation_history(user_id, created_at DESC);
             CREATE INDEX IF NOT EXISTS idx_learning_progress_user_practiced
@@ -918,11 +336,9 @@ def init_db() -> None:
                 ON video_projects(user_id, created_at DESC);
             CREATE INDEX IF NOT EXISTS idx_feedback_reports_status_created
                 ON feedback_reports(status, created_at DESC);
-            CREATE INDEX IF NOT EXISTS idx_sign_speak_cache_job_id
-                ON sign_speak_cache(job_id);
             """
         )
-        # Non-destructive migration for pre-existing users tables without newer columns
+        # Non-destructive migration for pre-existing users tables without is_admin
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
         if "is_admin" not in cols:
             conn.execute("ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0")
@@ -932,20 +348,13 @@ def init_db() -> None:
             conn.execute("ALTER TABLE users ADD COLUMN ai_improvement_consent INTEGER DEFAULT 0")
         if "ai_improvement_consent_at" not in cols:
             conn.execute("ALTER TABLE users ADD COLUMN ai_improvement_consent_at TEXT DEFAULT ''")
-        if "auth_provider" not in cols:
-            conn.execute("ALTER TABLE users ADD COLUMN auth_provider TEXT DEFAULT 'local'")
-        if "google_sub" not in cols:
-            conn.execute("ALTER TABLE users ADD COLUMN google_sub TEXT DEFAULT ''")
-        conn.execute(
-            "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub_unique ON users(google_sub) WHERE google_sub IS NOT NULL AND google_sub <> ''"
-        )
         vp_cols = {row["name"] for row in conn.execute("PRAGMA table_info(video_projects)").fetchall()}
         if "is_deleted" not in vp_cols:
             conn.execute("ALTER TABLE video_projects ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0")
 
 
-def serialize_user(row) -> dict:
-    keys = set(row.keys())
+def serialize_user(row: sqlite3.Row) -> dict:
+    keys = row.keys()
     return {
         "id": row["id"],
         "full_name": row["full_name"],
@@ -961,12 +370,6 @@ def serialize_user(row) -> dict:
             if "avatar_style" in keys and row["avatar_style"] in ALLOWED_AVATAR_STYLES
             else "cyber"
         ),
-        "auth_provider": (
-            row["auth_provider"]
-            if "auth_provider" in keys and row["auth_provider"]
-            else "local"
-        ),
-        "google_linked": bool("google_sub" in keys and row["google_sub"]),
         "ai_improvement_consent": bool(row["ai_improvement_consent"]) if "ai_improvement_consent" in keys else False,
         "is_admin": bool(row["is_admin"]) if "is_admin" in keys else False,
         "created_at": row["created_at"],
@@ -993,8 +396,8 @@ def create_user(full_name: str, email: str, password: str, role: str = "learner"
     with get_connection() as conn:
         cursor = conn.execute(
             """
-            INSERT INTO users (full_name, email, password_hash, auth_provider, google_sub, role, is_admin)
-            VALUES (?, ?, ?, 'local', '', ?, ?)
+            INSERT INTO users (full_name, email, password_hash, role, is_admin)
+            VALUES (?, ?, ?, ?, ?)
             """,
             (full_name.strip(), clean_email, pw_hash, clean_role, is_admin),
         )
@@ -1007,72 +410,9 @@ def authenticate_user(email: str, password: str):
         row = conn.execute(
             "SELECT * FROM users WHERE email = ?", (email.strip().lower(),)
         ).fetchone()
-        if not row or not row["password_hash"] or not check_password_hash(row["password_hash"], password):
+        if not row or not check_password_hash(row["password_hash"], password):
             return None
         return serialize_user(row)
-
-
-def get_user_by_google_sub(google_sub: str):
-    clean_sub = str(google_sub or "").strip()
-    if not clean_sub:
-        return None
-    with get_connection() as conn:
-        row = conn.execute("SELECT * FROM users WHERE google_sub = ?", (clean_sub,)).fetchone()
-        return serialize_user(row) if row else None
-
-
-def create_google_user(full_name: str, email: str, google_sub: str, role: str = "learner") -> dict:
-    clean_sub = str(google_sub or "").strip()
-    clean_email = str(email or "").strip().lower()
-    clean_name = str(full_name or "").strip()[:100]
-    if not clean_sub or len(clean_sub) > 255:
-        raise ValueError("Invalid Google subject identifier.")
-    if not clean_email:
-        raise ValueError("Verified email is required for Google Sign-In.")
-    if len(clean_name) < 2:
-        clean_name = clean_email.split("@", 1)[0][:100] or "Silent Voice User"
-    clean_role = (role or "").strip() or "learner"
-    if clean_role not in ALLOWED_ROLES:
-        clean_role = "learner"
-    is_admin = 1 if _is_configured_admin_email(clean_email) else 0
-    with get_connection() as conn:
-        cursor = conn.execute(
-            """
-            INSERT INTO users (full_name, email, password_hash, auth_provider, google_sub, role, is_admin)
-            VALUES (?, ?, '', 'google', ?, ?, ?)
-            """,
-            (clean_name, clean_email, clean_sub, clean_role, is_admin),
-        )
-        row = conn.execute("SELECT * FROM users WHERE id = ?", (cursor.lastrowid,)).fetchone()
-        return serialize_user(row)
-
-
-def link_google_account(user_id: int, google_sub: str) -> dict:
-    clean_sub = str(google_sub or "").strip()
-    if not clean_sub or len(clean_sub) > 255:
-        raise ValueError("Invalid Google subject identifier.")
-    with get_connection() as conn:
-        existing_sub = conn.execute(
-            "SELECT id FROM users WHERE google_sub = ?", (clean_sub,)
-        ).fetchone()
-        if existing_sub and int(existing_sub["id"]) != int(user_id):
-            raise ValueError("This Google account is already linked to another Silent Voice account.")
-        user_row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
-        if not user_row:
-            raise LookupError("Account not found.")
-        next_provider = "local,google" if user_row["password_hash"] else "google"
-        conn.execute(
-            "UPDATE users SET google_sub = ?, auth_provider = ? WHERE id = ?",
-            (clean_sub, next_provider, user_id),
-        )
-        updated = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
-        return serialize_user(updated)
-
-
-def user_has_password(user_id: int) -> bool:
-    with get_connection() as conn:
-        row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user_id,)).fetchone()
-        return bool(row and row["password_hash"])
 
 
 def get_user_by_id(user_id: int):
@@ -2649,94 +1989,3 @@ def save_model_config_override(
         )
         row = conn.execute("SELECT * FROM model_change_registry WHERE id = ?", (cur.lastrowid,)).fetchone()
         return dict(row)
-
-
-def _serialize_sign_speak_cache(row: sqlite3.Row) -> dict:
-    item = dict(row)
-    try:
-        item["segments"] = json.loads(item.get("segments_json") or "[]")
-    except ValueError:
-        item["segments"] = []
-    return item
-
-
-def get_sign_speak_cache_by_key(cache_key: str):
-    with get_connection() as conn:
-        row = conn.execute(
-            "SELECT * FROM sign_speak_cache WHERE cache_key = ?",
-            (str(cache_key or "").strip(),),
-        ).fetchone()
-        return _serialize_sign_speak_cache(row) if row else None
-
-
-def get_sign_speak_cache_by_job(job_id: str):
-    with get_connection() as conn:
-        row = conn.execute(
-            "SELECT * FROM sign_speak_cache WHERE job_id = ? ORDER BY updated_at DESC LIMIT 1",
-            (str(job_id or "").strip(),),
-        ).fetchone()
-        return _serialize_sign_speak_cache(row) if row else None
-
-
-def upsert_sign_speak_cache(
-    *,
-    cache_key: str,
-    normalized_text: str,
-    sign_language: str,
-    model: str,
-    avatar: str,
-    job_id: str,
-    file_id: str = "",
-    video_url: str = "",
-    expires_at: int = 0,
-    mime_type: str = "video/mp4",
-    duration_sec: float = 0.0,
-    segments: list = None,
-) -> dict:
-    seg_json = json.dumps(segments or [])
-    with get_connection() as conn:
-        conn.execute(
-            """
-            INSERT INTO sign_speak_cache (
-                cache_key, normalized_text, sign_language, model, avatar,
-                job_id, file_id, video_url, expires_at, mime_type,
-                duration_sec, segments_json, hit_count, updated_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)
-            ON CONFLICT(cache_key) DO UPDATE SET
-                model = excluded.model,
-                avatar = excluded.avatar,
-                job_id = excluded.job_id,
-                file_id = excluded.file_id,
-                video_url = excluded.video_url,
-                expires_at = excluded.expires_at,
-                mime_type = excluded.mime_type,
-                duration_sec = excluded.duration_sec,
-                segments_json = excluded.segments_json,
-                updated_at = CURRENT_TIMESTAMP
-            """,
-            (
-                cache_key,
-                normalized_text,
-                sign_language,
-                model,
-                avatar,
-                job_id,
-                file_id or "",
-                video_url or "",
-                int(expires_at or 0),
-                mime_type or "video/mp4",
-                float(duration_sec or 0.0),
-                seg_json,
-            ),
-        )
-        row = conn.execute("SELECT * FROM sign_speak_cache WHERE cache_key = ?", (cache_key,)).fetchone()
-        return _serialize_sign_speak_cache(row)
-
-
-def increment_sign_speak_cache_hit(cache_key: str) -> None:
-    with get_connection() as conn:
-        conn.execute(
-            "UPDATE sign_speak_cache SET hit_count = hit_count + 1, updated_at = CURRENT_TIMESTAMP WHERE cache_key = ?",
-            (str(cache_key or "").strip(),),
-        )
