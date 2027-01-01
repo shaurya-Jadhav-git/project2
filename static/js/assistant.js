@@ -528,6 +528,7 @@
     let stepCleanupFn = null;
     let pendingDeferredTip = null;
     let isSending = false;
+    let lastUserQueryAt = 0;
     let stuckTimer = null;
     let lastCaptionText = "";
     let lastSignPlan = null;
@@ -1323,6 +1324,7 @@
     // ---------------------------------------------------------
     function handleCompanionEvent(eventType, detail = {}) {
       if (!eventType || state.quiet || !rulesReady) return false;
+      if (Date.now() - lastUserQueryAt < TIP_COOLDOWN_MS) return false;
       const tip = rules?.event_tips?.[eventType];
       if (!tip) return false;
       if (dismissedSet.has(tip.id || eventType)) return false;
@@ -1503,6 +1505,8 @@
       const query = String(rawText || "").trim();
       if (!query || isSending) return;
       isSending = true;
+      lastUserQueryAt = Date.now();
+      pendingDeferredTip = null;
       if (sendBtn) sendBtn.disabled = true;
       if (inputEl) inputEl.value = "";
 

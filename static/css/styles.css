@@ -963,6 +963,10 @@ main {
   max-width: calc(100vw - 16px);
 }
 
+body.modal-open .sv-assistant-root {
+  z-index: 1040;
+}
+
 .sv-companion-bubble {
   display: inline-flex;
   align-items: center;

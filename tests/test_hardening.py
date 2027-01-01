@@ -196,6 +196,9 @@ class HardeningTestCase(unittest.TestCase):
         sv_app.reset_rate_limits()
         expired_key = ("auth_login", "192.0.2.1")
         sv_app._rate_buckets[expired_key] = [time.monotonic() - 120]
+        sv_app._rate_last_cleanup = (
+            time.monotonic() - sv_app._RATE_CLEANUP_INTERVAL_SECONDS - 1
+        )
 
         token = self._get_csrf_token()
         response = self.client.post(
