@@ -57,9 +57,9 @@
     },
     "about": {
       "sign_key": "HELP",
-      "en": "Learn how Silent Voice protects camera privacy and builds honest sign tools.",
-      "hi": "जानें कि Silent Voice कैमरा गोपनीयता और सटीक संकेत कैसे सुरक्षित रखता है।",
-      "mr": "Silent Voice कॅमेरा गोपनीयता व अचूक संकेत कसे जपतो ते वाचा."
+      "en": "Learn how Signexa protects camera privacy and builds honest sign tools.",
+      "hi": "जानें कि Signexa कैमरा गोपनीयता और सटीक संकेत कैसे सुरक्षित रखता है।",
+      "mr": "Signexa कॅमेरा गोपनीयता व अचूक संकेत कसे जपतो ते वाचा."
     },
     "offline": {
       "sign_key": "STOP",

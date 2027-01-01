@@ -5,7 +5,7 @@ import unittest
 # Configure isolated temporary database before importing app
 _tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _tmp_db.close()
-os.environ["SILENT_VOICE_DB"] = _tmp_db.name
+os.environ["SIGNEXA_DB"] = _tmp_db.name
 
 import app as sv_app  # noqa: E402
 import database as db  # noqa: E402
@@ -47,7 +47,7 @@ class _CsrfTestClient:
         return self.open(*args, **kwargs)
 
 
-class SilentVoiceTestCase(unittest.TestCase):
+class SignexaTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         db.init_db()
@@ -81,7 +81,7 @@ class SilentVoiceTestCase(unittest.TestCase):
     def test_home_contains_required_branding(self):
         res = self.client.get("/")
         html = res.get_data(as_text=True)
-        self.assertIn("SILENT VOICE", html)
+        self.assertIn("SIGNEXA", html)
         self.assertIn("Breaking Communication Barriers, Connecting Every Voice.", html)
         self.assertIn("Communication is for Everyone.", html)
         self.assertIn("Start Translating", html)
@@ -125,7 +125,7 @@ class SilentVoiceTestCase(unittest.TestCase):
             json={
                 "full_name": "Maya Lin",
                 "email": "maya@example.com",
-                "password": "password123",
+                "password": "StrongPassword123!",
                 "role": "deaf",
             },
         )
@@ -143,7 +143,7 @@ class SilentVoiceTestCase(unittest.TestCase):
             json={
                 "full_name": "Maya Lin",
                 "email": "maya@example.com",
-                "password": "password123",
+                "password": "StrongPassword123!",
             },
         )
         self.assertEqual(dup.status_code, 409)
@@ -215,7 +215,7 @@ class SilentVoiceTestCase(unittest.TestCase):
 
         login_res = self.client.post(
             "/api/auth/login",
-            json={"email": "maya@example.com", "password": "password123"},
+            json={"email": "maya@example.com", "password": "StrongPassword123!"},
         )
         self.assertEqual(login_res.status_code, 200)
         self.assertEqual(login_res.get_json()["user"]["email"], "maya@example.com")
@@ -230,11 +230,11 @@ class SilentVoiceTestCase(unittest.TestCase):
                 "name": "Jordan Lee",
                 "email": "jordan@example.com",
                 "subject": "School Accessibility",
-                "message": "We would love to use Silent Voice in our classroom.",
+                "message": "We would love to use Signexa in our classroom.",
             },
         )
         self.assertEqual(ok.status_code, 201)
-        self.assertIn("Silent Voice", ok.get_json()["message"])
+        self.assertIn("Signexa", ok.get_json()["message"])
 
 
 if __name__ == "__main__":

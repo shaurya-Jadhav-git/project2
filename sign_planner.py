@@ -1,5 +1,5 @@
 """
-Unified Text-to-Sign Planner for SILENT VOICE.
+Unified Text-to-Sign Planner for SIGNEXA.
 - Plans input text strictly in a single sign_language ('ASL' or 'ISL') — never mixing languages.
 - Splits text deterministically: known phrases -> known words/numbers -> fingerspelling -> unavailable.
 - References ONLY existing sign_data.py sign keys (never creates or invents poses).

@@ -1,9 +1,9 @@
-# SILENT VOICE
+# SIGNEXA
 
 > **"Breaking Communication Barriers, Connecting Every Voice."**
 > *"Communication is for Everyone."*
 
-Silent Voice is an AI-powered, mobile-friendly two-way communication web application and installable Progressive Web App (PWA) built to bridge communication between deaf, hard-of-hearing, speech-impaired, and hearing individuals.
+Signexa is an AI-powered, mobile-friendly two-way communication web application and installable Progressive Web App (PWA) built to bridge communication between deaf, hard-of-hearing, speech-impaired, and hearing individuals.
 
 ## Core Features
 
@@ -86,8 +86,8 @@ project2/
    ```bash
    python serve.py
    ```
-   Set `SILENT_VOICE_SECRET`, `SILENT_VOICE_ENV=production`, and
-   `SILENT_VOICE_COOKIE_SECURE=true` in `.env`.
+   Set `SIGNEXA_SECRET`, `SIGNEXA_ENV=production`, and
+   `SIGNEXA_COOKIE_SECURE=true` in `.env`.
 3. **Open in your browser**:
    Navigate to `http://127.0.0.1:5000` (localhost allows camera & microphone permissions in Chrome/Edge/Safari).
 

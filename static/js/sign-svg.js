@@ -1,5 +1,5 @@
 /**
- * Dynamic Handshape SVG Diagram Generator for Silent Voice Learning Cards.
+ * Dynamic Handshape SVG Diagram Generator for Signexa Learning Cards.
  * Renders clear stylized hand illustrations reflecting finger extensions, pinches, and motion arrows.
  */
 (function () {

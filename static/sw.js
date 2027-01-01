@@ -1,4 +1,4 @@
-const CACHE_NAME = "silent-voice-v17";
+const CACHE_NAME = "signexa-v17";
 const OFFLINE_ASSETS = [
   "/",
   "/translator",

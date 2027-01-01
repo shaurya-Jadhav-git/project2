@@ -119,7 +119,7 @@
       offline: "You are viewing cached offline access; pictograms and fixed tips work locally.",
       dashboard: "Choose your avatar style, voice, high-contrast theme, tokens, and history.",
       features: "Compare real-time sign recognition, speech-to-sign, and offline tools.",
-      about: "Learn how Silent Voice protects camera privacy and builds honest sign tools.",
+      about: "Learn how Signexa protects camera privacy and builds honest sign tools.",
       contact: "Send feedback, accessibility suggestions, or support questions to our team.",
       auth: "Sign in or create a free account to sync progress, avatar, and daily tokens.",
       admin_signs: "Inspect signs from four 3D angles and record human verification sign-off.",
@@ -528,6 +528,7 @@
     let stepCleanupFn = null;
     let pendingDeferredTip = null;
     let isSending = false;
+    let lastUserQueryAt = 0;
     let stuckTimer = null;
     let lastCaptionText = "";
     let lastSignPlan = null;
@@ -1323,6 +1324,7 @@
     // ---------------------------------------------------------
     function handleCompanionEvent(eventType, detail = {}) {
       if (!eventType || state.quiet || !rulesReady) return false;
+      if (Date.now() - lastUserQueryAt < TIP_COOLDOWN_MS) return false;
       const tip = rules?.event_tips?.[eventType];
       if (!tip) return false;
       if (dismissedSet.has(tip.id || eventType)) return false;
@@ -1503,6 +1505,8 @@
       const query = String(rawText || "").trim();
       if (!query || isSending) return;
       isSending = true;
+      lastUserQueryAt = Date.now();
+      pendingDeferredTip = null;
       if (sendBtn) sendBtn.disabled = true;
       if (inputEl) inputEl.value = "";
 

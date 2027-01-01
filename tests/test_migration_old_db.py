@@ -1,4 +1,4 @@
-"""Database migration tests run against an isolated copy of the repository's original silent_voice.db."""
+"""Database migration tests run against an isolated copy of the repository's original signexa.db."""
 import contextlib
 import os
 import shutil
@@ -11,15 +11,15 @@ from werkzeug.security import generate_password_hash
 import app as sv_app
 import database as db
 
-ROOT_LEGACY_DB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "silent_voice.db")
+ROOT_LEGACY_DB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "signexa.db")
 
 
 class LegacyDatabaseMigrationTestCase(unittest.TestCase):
-    """Verify safe, idempotent in-place migration on copies of the legacy silent_voice.db."""
+    """Verify safe, idempotent in-place migration on copies of the legacy signexa.db."""
 
     def setUp(self):
-        self.assertTrue(os.path.exists(ROOT_LEGACY_DB), "Expected original silent_voice.db in project root.")
-        self._prev_db = os.environ.get("SILENT_VOICE_DB")
+        self.assertTrue(os.path.exists(ROOT_LEGACY_DB), "Expected original signexa.db in project root.")
+        self._prev_db = os.environ.get("SIGNEXA_DB")
         self._tmp_files = []
         sv_app.reset_rate_limits()
         sv_app.app.config["TESTING"] = True
@@ -27,9 +27,9 @@ class LegacyDatabaseMigrationTestCase(unittest.TestCase):
     def tearDown(self):
         sv_app.reset_rate_limits()
         if self._prev_db is None:
-            os.environ.pop("SILENT_VOICE_DB", None)
+            os.environ.pop("SIGNEXA_DB", None)
         else:
-            os.environ["SILENT_VOICE_DB"] = self._prev_db
+            os.environ["SIGNEXA_DB"] = self._prev_db
         for p in self._tmp_files:
             try:
                 if os.path.exists(p):
@@ -101,7 +101,7 @@ class LegacyDatabaseMigrationTestCase(unittest.TestCase):
         self._tmp_files.append(tmp.name)
         return tmp.name
 
-    def test_clean_copy_of_old_silent_voice_db_migrates_safely_and_idempotently(self):
+    def test_clean_copy_of_old_signexa_db_migrates_safely_and_idempotently(self):
         copy_path = self._copy_legacy_db()
 
         with contextlib.closing(sqlite3.connect(copy_path)) as conn:
@@ -119,7 +119,7 @@ class LegacyDatabaseMigrationTestCase(unittest.TestCase):
         self.assertNotIn("token_wallets", pre_tables)
         self.assertNotIn("is_admin", pre_user_cols)
 
-        os.environ["SILENT_VOICE_DB"] = copy_path
+        os.environ["SIGNEXA_DB"] = copy_path
         db.init_db()
         # Running init_db a second time must be completely idempotent
         db.init_db()
@@ -184,7 +184,7 @@ class LegacyDatabaseMigrationTestCase(unittest.TestCase):
             conn.commit()
 
         # Migrate the seeded copy
-        os.environ["SILENT_VOICE_DB"] = copy_path
+        os.environ["SIGNEXA_DB"] = copy_path
         db.init_db()
 
         migrated_user = db.get_user_by_email("legacy.user@example.com")

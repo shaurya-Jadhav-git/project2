@@ -1,4 +1,4 @@
-"""Environment-driven configuration for SILENT VOICE AI core."""
+"""Environment-driven configuration for SIGNEXA AI core."""
 from dataclasses import dataclass
 import os
 
@@ -40,9 +40,9 @@ class AIConfig:
 
     @classmethod
     def from_env(cls) -> "AIConfig":
-        provider = (os.environ.get("SILENT_VOICE_AI_PROVIDER") or "fake").strip().lower()
-        api_key = (os.environ.get("SILENT_VOICE_AI_API_KEY") or "").strip()
-        base_url = (os.environ.get("SILENT_VOICE_AI_BASE_URL") or "").strip()
+        provider = (os.environ.get("SIGNEXA_AI_PROVIDER") or "fake").strip().lower()
+        api_key = (os.environ.get("SIGNEXA_AI_API_KEY") or "").strip()
+        base_url = (os.environ.get("SIGNEXA_AI_BASE_URL") or "").strip()
 
         default_primary = "sv-primary-v1"
         default_fallback = "sv-fallback-v1"
@@ -56,9 +56,9 @@ class AIConfig:
             default_fallback = "gemini-2.5-flash-lite"
             default_reviewer = "gemini-2.5-flash-lite"
 
-        primary_model = (os.environ.get("SILENT_VOICE_AI_PRIMARY_MODEL") or default_primary).strip()
-        fallback_model = (os.environ.get("SILENT_VOICE_AI_FALLBACK_MODEL") or default_fallback).strip()
-        raw_reviewer = os.environ.get("SILENT_VOICE_AI_REVIEWER_MODEL")
+        primary_model = (os.environ.get("SIGNEXA_AI_PRIMARY_MODEL") or default_primary).strip()
+        fallback_model = (os.environ.get("SIGNEXA_AI_FALLBACK_MODEL") or default_fallback).strip()
+        raw_reviewer = os.environ.get("SIGNEXA_AI_REVIEWER_MODEL")
         if raw_reviewer is None:
             reviewer_model = default_reviewer
         elif raw_reviewer.strip().lower() in ("", "none", "off", "false", "0"):
@@ -73,7 +73,7 @@ class AIConfig:
             primary_model=primary_model,
             fallback_model=fallback_model,
             reviewer_model=reviewer_model,
-            timeout_seconds=_read_float_env("SILENT_VOICE_AI_TIMEOUT_SECONDS", 10.0, 0.1, 120.0),
-            max_retries=_read_int_env("SILENT_VOICE_AI_MAX_RETRIES", 2, 0, 5),
-            max_output_tokens=_read_int_env("SILENT_VOICE_AI_MAX_OUTPUT_TOKENS", 350, 50, 2048),
+            timeout_seconds=_read_float_env("SIGNEXA_AI_TIMEOUT_SECONDS", 10.0, 0.1, 120.0),
+            max_retries=_read_int_env("SIGNEXA_AI_MAX_RETRIES", 2, 0, 5),
+            max_output_tokens=_read_int_env("SIGNEXA_AI_MAX_OUTPUT_TOKENS", 350, 50, 2048),
         )

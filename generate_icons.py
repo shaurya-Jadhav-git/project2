@@ -1,4 +1,4 @@
-"""Generate crisp PNG icons for Silent Voice PWA manifest using pure Python."""
+"""Generate crisp PNG icons for Signexa PWA manifest using pure Python."""
 import os
 import struct
 import zlib
@@ -57,7 +57,7 @@ def make_icon(size: int) -> bytes:
                 r = int(56 * (1 - mix) + 168 * mix)
                 g = int(189 * (1 - mix) + 85 * mix)
                 b = int(248 * (1 - mix) + 247 * mix)
-            # 3 central wave bars representing Silent Voice
+            # 3 central wave bars representing Signexa
             bar_w = size * 0.055
             bars = [(-0.18, 0.20), (0.0, 0.34), (0.18, 0.20)]
             for bx, bh in bars:

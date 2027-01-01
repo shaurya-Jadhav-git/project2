@@ -77,7 +77,7 @@ def run_reviewer_scoring_sample(
         model=model_name,
         system_prompt=(
             "SCORE_IMPROVE_MODE "
-            "You are SILENT VOICE's quality reviewer. Score the anonymized consenting user interactions "
+            "You are SIGNEXA's quality reviewer. Score the anonymized consenting user interactions "
             "(0.0 to 1.0) and output strictly JSON with keys quality_score (float) and suggestions (list of objects "
             "with suggestion_type 'help_doc'|'phrase_mapping', target_key, proposed_title, proposed_text, sign_language, "
             "keywords, pages, rationale). For phrase_mapping, proposed_text MUST be an existing catalog sign key."

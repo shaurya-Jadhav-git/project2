@@ -1,5 +1,5 @@
 /**
- * SILENT VOICE Video Studio Controller
+ * SIGNEXA Video Studio Controller
  * - Token estimation + explicit confirmation + Abort/Refund
  * - AI short script generation + live editable planner breakdown
  * - Honest MediaRecorder & canvas.captureStream detection (WebM / MP4)
@@ -834,7 +834,7 @@
         const ext = actualType.includes("mp4") ? "mp4" : "webm";
         const langTag = (currentPlan?.sign_language || "ASL").toLowerCase();
         const hasUnv = playable.some((tk) => tk.verification_status !== "verified");
-        const fileName = `silent-voice-${langTag}${hasUnv ? "-unverified" : ""}.${ext}`;
+        const fileName = `signexa-${langTag}${hasUnv ? "-unverified" : ""}.${ext}`;
 
         if (outputVideoEl) outputVideoEl.src = lastBlobUrl;
         if (downloadLink) {

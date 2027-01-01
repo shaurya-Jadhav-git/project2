@@ -1,5 +1,5 @@
 /**
- * Unified Offline-Capable Text-to-Sign Planner for SILENT VOICE.
+ * Unified Offline-Capable Text-to-Sign Planner for SIGNEXA.
  * - Strictly keeps each planned sentence in a single sign_language ('ASL' or 'ISL').
  * - Priority: known phrases -> known words/numbers/aliases -> fingerspelling -> unavailable.
  * - Uses ONLY existing catalog sign keys (never invents poses).

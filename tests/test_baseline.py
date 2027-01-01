@@ -5,10 +5,10 @@ import sqlite3
 import tempfile
 import unittest
 
-# Configure isolated temporary database via SILENT_VOICE_DB BEFORE importing app
+# Configure isolated temporary database via SIGNEXA_DB BEFORE importing app
 _module_tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _module_tmp_db.close()
-os.environ["SILENT_VOICE_DB"] = _module_tmp_db.name
+os.environ["SIGNEXA_DB"] = _module_tmp_db.name
 
 
 def _cleanup_module_db():
@@ -67,19 +67,19 @@ class TempDbMixin:
     def setUp(self):
         super().setUp()
         sv_app.reset_rate_limits()
-        self._prev_db = os.environ.get("SILENT_VOICE_DB")
+        self._prev_db = os.environ.get("SIGNEXA_DB")
         tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
         tmp.close()
         self._db_path = tmp.name
-        os.environ["SILENT_VOICE_DB"] = self._db_path
+        os.environ["SIGNEXA_DB"] = self._db_path
         db.init_db()
 
     def tearDown(self):
         sv_app.reset_rate_limits()
         if self._prev_db is None:
-            os.environ.pop("SILENT_VOICE_DB", None)
+            os.environ.pop("SIGNEXA_DB", None)
         else:
-            os.environ["SILENT_VOICE_DB"] = self._prev_db
+            os.environ["SIGNEXA_DB"] = self._prev_db
         try:
             if os.path.exists(self._db_path):
                 os.unlink(self._db_path)
@@ -106,13 +106,13 @@ class BaselineDatabaseTestCase(TempDbMixin, unittest.TestCase):
             )
         )
 
-        # Temporarily unset SILENT_VOICE_DB to verify default fallback path resolution
-        saved = os.environ.pop("SILENT_VOICE_DB", None)
+        # Temporarily unset SIGNEXA_DB to verify default fallback path resolution
+        saved = os.environ.pop("SIGNEXA_DB", None)
         try:
             self.assertEqual(db.get_db_path(), db.DEFAULT_DB_PATH)
         finally:
             if saved is not None:
-                os.environ["SILENT_VOICE_DB"] = saved
+                os.environ["SIGNEXA_DB"] = saved
 
     def test_init_db_preserves_existing_data(self):
         user = db.create_user("Priya Sharma", "priya@example.com", "secret123", "learner")
@@ -251,7 +251,7 @@ class BaselineRoutesTestCase(TempDbMixin, unittest.TestCase):
         sv_app.app.config["TESTING"] = True
         self.client = _CsrfTestClient(sv_app.app.test_client())
 
-    def _register_and_login(self, email="user@example.com", password="password123", name="Test User", role="learner"):
+    def _register_and_login(self, email="user@example.com", password="StrongPassword123!", name="Test User", role="learner"):
         return self.client.post(
             "/api/auth/register",
             json={"full_name": name, "email": email, "password": password, "role": role},
@@ -259,7 +259,7 @@ class BaselineRoutesTestCase(TempDbMixin, unittest.TestCase):
 
     def test_all_page_and_pwa_routes(self):
         page_assertions = {
-            "/": ["SILENT VOICE", "heroAvatarStage", "homeDemoAvatarStage"],
+            "/": ["SIGNEXA", "heroAvatarStage", "homeDemoAvatarStage"],
             "/about": ["Privacy by Design", "Honest AI Predictions"],
             "/features": ["voiceAssistantDemo", "Quick Communication Pictograms"],
             "/translator": ["transAvatarStage", "speechToSignSection", "startCameraBtn"],
@@ -298,7 +298,7 @@ class BaselineRoutesTestCase(TempDbMixin, unittest.TestCase):
     def test_public_health_and_signs_api(self):
         health = self.client.get("/api/health")
         self.assertEqual(health.status_code, 200)
-        self.assertEqual(health.get_json(), {"status": "ok", "app": "SILENT VOICE"})
+        self.assertEqual(health.get_json(), {"status": "ok", "app": "SIGNEXA"})
         ready = self.client.get("/api/ready")
         self.assertEqual(ready.status_code, 200)
         self.assertEqual(ready.get_json()["status"], "ready")
@@ -341,14 +341,20 @@ class BaselineRoutesTestCase(TempDbMixin, unittest.TestCase):
         bad_email = self.client.post("/api/auth/register", json={"full_name": "Alice", "email": "invalid", "password": "password"})
         self.assertEqual(bad_email.status_code, 400)
 
-        bad_pw = self.client.post("/api/auth/register", json={"full_name": "Alice", "email": "a@b.com", "password": "123"})
+        bad_pw = self.client.post("/api/auth/register", json={"full_name": "Alice", "email": "a@b.com", "password": "shortpass12"})
         self.assertEqual(bad_pw.status_code, 400)
 
-        reg = self._register_and_login("alice@example.com", "password123", "Alice Ray", "deaf")
+        minimum_pw = self.client.post(
+            "/api/auth/register",
+            json={"full_name": "Alice", "email": "minimum@example.com", "password": "longpass1234"},
+        )
+        self.assertEqual(minimum_pw.status_code, 201)
+
+        reg = self._register_and_login("alice@example.com", "StrongPassword123!", "Alice Ray", "deaf")
         self.assertEqual(reg.status_code, 201)
         self.assertNotIn("password_hash", reg.get_json()["user"])
 
-        dup = self._register_and_login("ALICE@example.com", "password123", "Alice Ray", "deaf")
+        dup = self._register_and_login("ALICE@example.com", "StrongPassword123!", "Alice Ray", "deaf")
         self.assertEqual(dup.status_code, 409)
 
         me = self.client.get("/api/auth/me")
@@ -372,12 +378,12 @@ class BaselineRoutesTestCase(TempDbMixin, unittest.TestCase):
             401,
         )
 
-        ok_login = self.client.post("/api/auth/login", json={"email": "alice@example.com", "password": "password123"})
+        ok_login = self.client.post("/api/auth/login", json={"email": "alice@example.com", "password": "StrongPassword123!"})
         self.assertEqual(ok_login.status_code, 200)
         self.assertEqual(ok_login.get_json()["user"]["role"], "deaf")
 
     def test_profile_and_high_contrast_rendering(self):
-        self._register_and_login("hc@example.com", "password123", "HC User", "learner")
+        self._register_and_login("hc@example.com", "StrongPassword123!", "HC User", "learner")
 
         res = self.client.put(
             "/api/profile",
@@ -410,14 +416,14 @@ class BaselineRoutesTestCase(TempDbMixin, unittest.TestCase):
         other_client = _CsrfTestClient(sv_app.app.test_client())
         other_client.post(
             "/api/auth/register",
-            json={"full_name": "Other", "email": "other@example.com", "password": "password123"},
+            json={"full_name": "Other", "email": "other@example.com", "password": "StrongPassword123!"},
         )
         other_item = other_client.post(
             "/api/history",
             json={"direction": "pictogram", "source_text": "Yes", "translated_text": "Yes, I agree."},
         ).get_json()["item"]
 
-        self._register_and_login("hist@example.com", "password123", "Hist User")
+        self._register_and_login("hist@example.com", "StrongPassword123!", "Hist User")
 
         bad_post = self.client.post("/api/history", json={"source_text": "", "translated_text": "hi"})
         self.assertEqual(bad_post.status_code, 400)
@@ -452,7 +458,7 @@ class BaselineRoutesTestCase(TempDbMixin, unittest.TestCase):
         self.assertEqual(len(other_client.get("/api/history").get_json()["history"]), 1)
 
     def test_learning_progress_and_favorites_routes(self):
-        self._register_and_login("learn@example.com", "password123", "Learner")
+        self._register_and_login("learn@example.com", "StrongPassword123!", "Learner")
 
         self.assertEqual(self.client.post("/api/learning/progress", json={"sign_key": ""}).status_code, 400)
         prog_res = self.client.post(

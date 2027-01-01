@@ -1,5 +1,5 @@
 """
-Structured Sign Language Vocabulary & Lesson Definitions for Silent Voice.
+Structured Sign Language Vocabulary & Lesson Definitions for Signexa.
 Provides:
 - Explicit sign_language tagging ('ASL' or 'ISL') on every entry
 - Extended anatomical pose schema (finger joint angles, thumb position, palm orientation,

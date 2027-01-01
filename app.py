@@ -52,8 +52,6 @@ from sign_planner import plan_text_to_signs
 
 def _load_local_env(env_path: str) -> None:
     """Load simple KEY=VALUE pairs from a local .env file without overriding existing env vars."""
-    if not os.path.isfile(env_path):
-        return
     try:
         with open(env_path, "r", encoding="utf-8") as fh:
             for raw_line in fh:
@@ -65,8 +63,8 @@ def _load_local_env(env_path: str) -> None:
                 value = value.strip().strip('"').strip("'")
                 if key:
                     os.environ.setdefault(key, value)
-    except OSError:
-        pass
+    except FileNotFoundError:
+        return
 
 
 _load_local_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
@@ -74,25 +72,25 @@ _load_local_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 
 def is_production_env() -> bool:
     """Return True when running in a configured production environment."""
-    for var in ("SILENT_VOICE_ENV", "FLASK_ENV", "APP_ENV"):
+    for var in ("SIGNEXA_ENV", "FLASK_ENV", "APP_ENV"):
         if os.environ.get(var, "").strip().lower() == "production":
             return True
     return False
 
 
 def resolve_secret_key() -> str:
-    """Require SILENT_VOICE_SECRET in production; generate a random key in development."""
-    secret = os.environ.get("SILENT_VOICE_SECRET", "").strip()
+    """Require SIGNEXA_SECRET in production; generate a random key in development."""
+    secret = os.environ.get("SIGNEXA_SECRET", "").strip()
     if secret:
         return secret
     if is_production_env():
-        raise RuntimeError("SILENT_VOICE_SECRET environment variable must be set in production.")
+        raise RuntimeError("SIGNEXA_SECRET environment variable must be set in production.")
     return secrets.token_hex(32)
 
 
 def should_use_secure_cookies() -> bool:
     """Enable Secure cookies in production or when explicitly requested for HTTPS."""
-    override = os.environ.get("SILENT_VOICE_COOKIE_SECURE", "").strip().lower()
+    override = os.environ.get("SIGNEXA_COOKIE_SECURE", "").strip().lower()
     if override in ("1", "true", "yes"):
         return True
     if override in ("0", "false", "no"):
@@ -116,13 +114,18 @@ DEFAULT_RATE_LIMITS = {
 }
 _rate_lock = threading.Lock()
 _rate_buckets = {}
+_rate_last_cleanup = 0.0
+_RATE_CLEANUP_INTERVAL_SECONDS = 60.0
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MIN_PASSWORD_LENGTH = 12
 
 
 def reset_rate_limits() -> None:
     """Clear in-memory rate-limit counters (used by isolated tests)."""
+    global _rate_last_cleanup
     with _rate_lock:
         _rate_buckets.clear()
+        _rate_last_cleanup = 0.0
 
 
 def rate_limit(bucket_name: str):
@@ -131,6 +134,7 @@ def rate_limit(bucket_name: str):
     def decorator(fn):
         @wraps(fn)
         def wrapper(*args, **kwargs):
+            global _rate_last_cleanup
             limits = app.config.get("SV_RATE_LIMITS", DEFAULT_RATE_LIMITS)
             max_reqs, window_sec = limits.get(bucket_name, (10, 60))
             client_ip = request.remote_addr or "unknown"
@@ -138,6 +142,15 @@ def rate_limit(bucket_name: str):
             now = time.monotonic()
             cutoff = now - window_sec
             with _rate_lock:
+                if now - _rate_last_cleanup >= _RATE_CLEANUP_INTERVAL_SECONDS:
+                    for old_key, old_hits in tuple(_rate_buckets.items()):
+                        _, old_window = limits.get(old_key[0], (10, 60))
+                        active_hits = [ts for ts in old_hits if ts > now - old_window]
+                        if active_hits:
+                            _rate_buckets[old_key] = active_hits
+                        else:
+                            del _rate_buckets[old_key]
+                    _rate_last_cleanup = now
                 hits = [ts for ts in _rate_buckets.get(key, []) if ts > cutoff]
                 if len(hits) >= max_reqs:
                     retry_after = max(1, int(math.ceil(window_sec - (now - hits[0]))))
@@ -167,7 +180,7 @@ def get_csrf_token() -> str:
 @app.before_request
 def assign_request_id():
     request_id = uuid.uuid4().hex
-    request.environ["SILENT_VOICE_REQUEST_ID"] = request_id
+    request.environ["SIGNEXA_REQUEST_ID"] = request_id
     return None
 
 
@@ -196,7 +209,7 @@ def enforce_csrf_protection():
 @app.after_request
 def apply_security_headers(response):
     """Attach security headers compatible with camera, microphone, Three.js, MediaPipe, and CDNs."""
-    request_id = request.environ.get("SILENT_VOICE_REQUEST_ID") or uuid.uuid4().hex
+    request_id = request.environ.get("SIGNEXA_REQUEST_ID") or uuid.uuid4().hex
     response.headers.setdefault("X-Request-ID", request_id)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
@@ -273,6 +286,12 @@ def get_logged_in_user():
     return db.get_user_by_id(user_id)
 
 
+def _establish_authenticated_session(user: dict) -> None:
+    session.clear()
+    session["user_id"] = user["id"]
+    session["csrf_token"] = secrets.token_urlsafe(32)
+
+
 def api_login_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -299,7 +318,7 @@ def inject_globals():
     return {
         "current_user": get_logged_in_user(),
         "csrf_token": get_csrf_token(),
-        "app_name": "SILENT VOICE",
+        "app_name": "SIGNEXA",
         "tagline": "Breaking Communication Barriers, Connecting Every Voice.",
     }
 
@@ -448,7 +467,7 @@ def service_worker():
 
 @app.route("/api/health")
 def api_health():
-    return jsonify({"status": "ok", "app": "SILENT VOICE"})
+    return jsonify({"status": "ok", "app": "SIGNEXA"})
 
 
 @app.route("/api/ready")
@@ -571,8 +590,8 @@ def api_register():
         return jsonify({"error": "Please enter your full name (2 to 100 characters)."}), 400
     if len(email) > 254 or not _EMAIL_RE.match(email):
         return jsonify({"error": "Please provide a valid email address."}), 400
-    if not (6 <= len(password) <= 128):
-        return jsonify({"error": "Password must be between 6 and 128 characters long."}), 400
+    if not (MIN_PASSWORD_LENGTH <= len(password) <= 128):
+        return jsonify({"error": "Password must be between 12 and 128 characters long."}), 400
     if role not in db.ALLOWED_ROLES:
         return jsonify({"error": "Invalid communication role."}), 400
 
@@ -583,7 +602,7 @@ def api_register():
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
 
-    session["user_id"] = user["id"]
+    _establish_authenticated_session(user)
     return jsonify({"user": user, "message": "Account created successfully."}), 201
 
 
@@ -609,14 +628,14 @@ def api_login():
     if not user:
         return jsonify({"error": "Invalid email or password."}), 401
 
-    session["user_id"] = user["id"]
+    _establish_authenticated_session(user)
     return jsonify({"user": user, "message": "Signed in successfully."})
 
 
 @app.route("/api/auth/logout", methods=["POST"])
 def api_logout():
-    session.pop("user_id", None)
-    session["csrf_token"] = secrets.token_urlsafe(32)
+    session.clear()
+    get_csrf_token()
     return jsonify({"message": "Logged out successfully."})
 
 
@@ -795,7 +814,7 @@ def api_contact():
     saved = db.save_contact_message(name, email, subject, message)
     return jsonify(
         {
-            "message": "Thank you for reaching out! Your message has been received by the Silent Voice team.",
+            "message": "Thank you for reaching out! Your message has been received by the Signexa team.",
             "ticket": saved,
         }
     ), 201

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b142c">
   <meta name="csrf-token" content="{{ csrf_token }}">
-  <meta name="description" content="SILENT VOICE — Breaking Communication Barriers, Connecting Every Voice. AI-powered two-way Sign Language and Speech communication platform.">
-  <title>{% block title %}SILENT VOICE{% endblock %}</title>
+  <meta name="description" content="SIGNEXA — Breaking Communication Barriers, Connecting Every Voice. AI-powered two-way Sign Language and Speech communication platform.">
+  <title>{% block title %}SIGNEXA{% endblock %}</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
@@ -24,7 +24,7 @@
     <div class="container">
       <a class="navbar-brand sv-brand" href="/">
         <span class="sv-brand-mark" aria-hidden="true"><i class="bi bi-soundwave"></i></span>
-        <span data-i18n="brand_name">SILENT VOICE</span>
+        <span data-i18n="brand_name">SIGNEXA</span>
       </a>
       <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#svNav" aria-controls="svNav" aria-expanded="false" aria-label="Toggle navigation">
         <i class="bi bi-list fs-2"></i>
@@ -95,7 +95,7 @@
         <div class="col-lg-4">
           <div class="d-flex align-items-center gap-2 mb-3">
             <span class="sv-brand-mark" aria-hidden="true"><i class="bi bi-soundwave"></i></span>
-            <span class="fw-bold fs-5" data-i18n="brand_name">SILENT VOICE</span>
+            <span class="fw-bold fs-5" data-i18n="brand_name">SIGNEXA</span>
           </div>
           <p class="sv-text-muted small mb-2" data-i18n="footer_tagline">
             "Breaking Communication Barriers, Connecting Every Voice."
@@ -133,7 +133,7 @@
       </div>
       <hr class="border-secondary border-opacity-25 my-4">
       <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small sv-text-muted">
-        <span data-i18n="footer_copyright">&copy; 2026 SILENT VOICE. Communication is for Everyone.</span>
+        <span data-i18n="footer_copyright">&copy; 2026 SIGNEXA. Communication is for Everyone.</span>
         <span data-i18n="footer_stack">Built with MediaPipe Hands, TensorFlow.js, Web Speech API &amp; Flask</span>
       </div>
     </div>
@@ -226,7 +226,7 @@
 
       <div id="svCompanionTypeRow" class="sv-companion-type-row d-none">
         <form id="svAssistantForm" class="d-flex gap-1 align-items-center">
-          <label for="svAssistantInput" class="visually-hidden" data-i18n="ast_input_lbl">Type a question for Silent Voice</label>
+          <label for="svAssistantInput" class="visually-hidden" data-i18n="ast_input_lbl">Type a question for Signexa</label>
           <input type="text" id="svAssistantInput" class="form-control form-control-sm sv-input" maxlength="500"
                  data-i18n-placeholder="ast_input_ph" placeholder="Ask what rules cannot answer...">
           <button type="submit" id="svAssistantSendBtn" class="btn btn-sm btn-sv-primary flex-shrink-0" data-i18n="ast_send">Ask</button>

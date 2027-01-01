@@ -1,4 +1,4 @@
-# SILENT VOICE — Full Codebase & Runtime Audit
+# SIGNEXA — Full Codebase & Runtime Audit
 
 ## Post-Audit Implementation Status
 
@@ -15,7 +15,7 @@ This audit supersedes the original dated findings where the implementation has c
 
 **Audit Date:** 2026-12-14  
 **Scope:** Full read-through of `app.py`, `database.py`, `sign_data.py`, `generate_icons.py`, `requirements.txt`, `README.md`, `templates/*`, `static/*`, and `tests/test_app.py`, plus live server & headless Chromium browser verification on `http://127.0.0.1:5000` (desktop `1280×800` and mobile `375×812`).  
-*(Note: The workspace also contains an unrelated `ecommerce-store/` directory that is outside SILENT VOICE.)*
+*(Note: The workspace also contains an unrelated `ecommerce-store/` directory that is outside SIGNEXA.)*
 
 ---
 
@@ -40,7 +40,7 @@ This audit supersedes the original dated findings where the implementation has c
 | **AI Learning Mode** (`/learning`) with lessons, A–Z, 0–9, daily words, SVG guides, voice, favorites, webcam practice (`Correct!` / `Try Again`) | Tabs, 4 lessons, 26 letters, 10 numbers, 15 words, SVG previews, TTS pronunciation, and favorite toggles work. **Practice modal is broken on scrolled desktop views** due to `body { perspective: 1400px }`, and `GOOD` / `SORRY` camera practice can never succeed because they are absent from `SIGN_PROTOTYPES`. | **Broken Modal UX / Incomplete Classifier** |
 | **AI Voice Assistant** (`/features` & integrated) via `window.speechSynthesis` | Voice enumeration, speed slider (`0.6x`–`1.5x`), `.sv-wave-bars` animation, Speak/Repeat/Stop all work. Hindi/Marathi speech quality depends entirely on OS/browser voices installed (Chromium on Windows only exposed English voices during audit). | **Working** |
 | **Quick Pictograms (Offline-Ready)** (`/pictograms`, `/offline`) cached via `sw.js` + `localStorage` | 12 cards across all 8 categories, filtering in EN/HI/MR, active phrase banner, and TTS work online. **True offline resilience is incomplete**: `sw.js` does not cache external CDN dependencies (Bootstrap CSS/JS, Bootstrap Icons, Google Fonts, Three.js) or `/static/js/learning.js` & `sign-classifier.js`, and `sv_offline_pictograms` written to `localStorage` is never read. | **Works Online / Incomplete Offline** |
-| **User Dashboard & Auth** (`/dashboard`, `/auth`) with SQLite persistence, history, progress, favorites, high-contrast mode | Register, login, logout, profile updates, history CRUD, learning progress, favorites, and `high_contrast` persistence all work end-to-end with SQLite (`silent_voice.db`) and `localStorage` guest mode. Minor bugs exist in learning completion state logic, voice select restoration timing, and lack of a global high-contrast toggle. | **Working (minor bugs)** |
+| **User Dashboard & Auth** (`/dashboard`, `/auth`) with SQLite persistence, history, progress, favorites, high-contrast mode | Register, login, logout, profile updates, history CRUD, learning progress, favorites, and `high_contrast` persistence all work end-to-end with SQLite (`signexa.db`) and `localStorage` guest mode. Minor bugs exist in learning completion state logic, voice select restoration timing, and lack of a global high-contrast toggle. | **Working (minor bugs)** |
 
 ---
 
@@ -55,7 +55,7 @@ This audit supersedes the original dated findings where the implementation has c
 2. **SQLite Persistence (`database.py`)**
    - Five tables (`users`, `translation_history`, `learning_progress`, `favorite_signs`, `contact_messages`) with `PRAGMA foreign_keys = ON` and `ON DELETE CASCADE`.
    - Password hashing via `werkzeug.security.generate_password_hash` / `check_password_hash`, parameterized SQL queries everywhere (no SQL injection).
-   - `SILENT_VOICE_DB` environment variable overrides DB path cleanly on each connection.
+   - `SIGNEXA_DB` environment variable overrides DB path cleanly on each connection.
 3. **3D Avatar Engine (`static/js/sign-avatar.js`)**
    - Articulated Three.js upper-body model with blinking, eyebrow/mouth expressions, breathing, 5-finger multi-jointed hands, 360° pointer orbit, preset angles (`front`, `left`, `right`, `side`, `hands`), zoom, Auto-Orbit, Play/Pause/Replay, `0.25x`–`1.5x` speed, and `0.4x` Slow-Mo.
    - Graceful 2D canvas fallback when WebGL / `THREE` is unavailable.
@@ -121,28 +121,20 @@ This audit supersedes the original dated findings where the implementation has c
    - Only 12 of 26 ASL letters are camera-supported; 14 letters (`E, G, H, J, K, M, N, P, Q, R, S, T, X, Z`) and 3 words (`HOSPITAL`, `EMERGENCY`, `EDUCATION`) have `camera_supported: False`.
    - `sign-svg.js` diagrams cannot distinguish several letters with identical `fingers` arrays (`A, E, M, N, S, T` all use `[0,0,0,0,0]`) other than the letter printed on the palm.
 5. **Environment & Repo Hygiene**
-   - No `.gitignore`, `.env.example`, or environment loader (`python-dotenv`), while `silent_voice.db` sits directly in the project root.
-   - `tests/test_app.py` had only 6 happy-path tests: no direct `database.py` unit tests, no unauthenticated `401` route checks, no ownership/authorization boundary checks, and no validation/error-path tests.
+   - `.gitignore` and `.env.example` are present. The SQLite database is still a repository artifact; verify it contains no real user data before publishing database changes.
+   - The test suite now includes database, unauthenticated-route, ownership, validation, CSRF, and rate-limit coverage.
 
 ---
 
 ## 4. Security Risks
 
-1. **Critical — Hardcoded Fallback Session Secret (`app.py:26`)**
-   - `app.secret_key = os.environ.get("SILENT_VOICE_SECRET", "silent-voice-dev-secret-key-2026")`
-   - Without `SILENT_VOICE_SECRET` set, anyone who reads `app.py` can forge signed Flask session cookies (`session["user_id"]`) and impersonate any account.
-2. **High — Non-Dict JSON Payloads Cause HTTP 500 Crashes (`app.py:185, 209, 241, 256, 286, 307, 318`)**
-   - `data = request.get_json(silent=True) or {}` evaluates to a `list`, `str`, `int`, or `bool` if a client sends non-object JSON (e.g., `[]` or `"x"`), causing `data.get(...)` to raise `AttributeError` (`500 Internal Server Error`).
-3. **High — Unchecked Type Casting & Missing Bounds/Allowlists (`app.py`, `database.py`)**
-   - `update_user_profile()` (`database.py:154`): `float(val)` raises `ValueError`/`TypeError` (`500`) on invalid `speech_rate` or `speech_pitch` (e.g., `"abc"` or `null`), and accepts extreme/negative/NaN numbers (`-999`, `1e9`). It also permits updating `full_name` to `""` (empty string) and `role` to arbitrary values.
-   - `add_translation_history()` (`database.py:175`): `float(confidence)` raises `ValueError`/`TypeError` (`500`) on invalid types; `direction` has no allowlist; text lengths are unbounded (SQLite bloat / DoS).
-   - `api_register()` & `api_contact()`: email validation only checks `"@" not in email` / `"." not in email` (accepts invalid strings like `"@."` or newline characters); no max password length or text field length caps.
-4. **Medium — Missing CSRF Protection, Rate Limiting & Security Headers (`app.py`, `templates/*`)**
-   - No CSRF token protection on state-changing endpoints (`/api/auth/*`, `/api/profile`, `/api/history*`, `/api/learning/progress`, `/api/favorites/toggle`, `/api/contact`).
-   - No rate limiting on `/api/auth/login`, `/api/auth/register`, or `/api/contact` (allows brute-force and spam).
-   - `SESSION_COOKIE_SECURE` is not configured for HTTPS deployments.
-   - Missing HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy`).
-5. **Medium — Unpinned / Unverified External CDN Scripts (`templates/base.html`, `index.html`, `translator.html`, `learning.html`)**
-   - External `<script>` and `<link>` tags lack `integrity` (SRI) hashes, and `@mediapipe/hands/hands.js` is unpinned (tracks latest upstream version), posing supply-chain risk.
-6. **Low/Medium — Service Worker Caching Authenticated Pages (`static/sw.js:51–57`)**
-   - Same-origin `GET` caching stores `/dashboard` HTML in `silent-voice-v2` cache while logged in; after logout or offline, cached personal profile HTML may remain accessible from Cache Storage.
+The items below are current follow-ups; several risks listed in the original audit have since been addressed.
+
+1. **Medium — Permissive Content Security Policy**
+   - `app.py` still permits inline scripts and `unsafe-eval`, and the frontend relies on third-party CDNs. Tightening this needs nonce/SRI work and browser testing against the camera and ML features.
+2. **Medium — Process-local rate limiting**
+   - Expired rate-limit entries are periodically pruned, but counters are not shared across multiple workers or server instances. Use a shared limiter store before horizontal scaling.
+3. **Operational — SQLite and database handling**
+   - SQLite is suitable for local and small single-instance deployments. Use a migration plan and a shared database before scaling out. Review the tracked legacy SQLite file before publishing; never commit production user data.
+4. **Resolved controls**
+   - Production requires `SIGNEXA_SECRET`; state-changing requests require CSRF tokens; auth/contact/video endpoints are rate-limited; input validation and security headers are active; successful authentication rotates the session and CSRF token.

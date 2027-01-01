@@ -7,7 +7,7 @@ import unittest
 
 _lac_tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _lac_tmp_db.close()
-os.environ["SILENT_VOICE_DB"] = _lac_tmp_db.name
+os.environ["SIGNEXA_DB"] = _lac_tmp_db.name
 
 
 def _cleanup_lac_db():
@@ -60,20 +60,20 @@ class LiveAvatarCompanionTestCase(unittest.TestCase):
 
     def setUp(self):
         sv_app.reset_rate_limits()
-        self._prev_db = os.environ.get("SILENT_VOICE_DB")
+        self._prev_db = os.environ.get("SIGNEXA_DB")
         tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
         tmp.close()
         self._db_path = tmp.name
-        os.environ["SILENT_VOICE_DB"] = self._db_path
+        os.environ["SIGNEXA_DB"] = self._db_path
         db.init_db()
         sv_app.app.config["TESTING"] = True
 
     def tearDown(self):
         sv_app.reset_rate_limits()
         if self._prev_db is None:
-            os.environ.pop("SILENT_VOICE_DB", None)
+            os.environ.pop("SIGNEXA_DB", None)
         else:
-            os.environ["SILENT_VOICE_DB"] = self._prev_db
+            os.environ["SIGNEXA_DB"] = self._prev_db
         try:
             if os.path.exists(self._db_path):
                 os.unlink(self._db_path)
@@ -170,7 +170,7 @@ class LiveAvatarCompanionTestCase(unittest.TestCase):
         client = _CsrfTestClient(sv_app.app.test_client())
         reg = client.post(
             "/api/auth/register",
-            json={"full_name": "Avatar User", "email": "avatar@example.com", "password": "password123", "role": "learner"},
+            json={"full_name": "Avatar User", "email": "avatar@example.com", "password": "StrongPassword123!", "role": "learner"},
         )
         self.assertEqual(reg.status_code, 201)
         self.assertEqual(reg.get_json()["user"]["avatar_style"], "cyber")
