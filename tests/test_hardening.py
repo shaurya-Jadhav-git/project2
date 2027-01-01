@@ -3,11 +3,12 @@ import atexit
 import os
 import re
 import tempfile
+import time
 import unittest
 
 _hardening_tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _hardening_tmp_db.close()
-os.environ["SILENT_VOICE_DB"] = _hardening_tmp_db.name
+os.environ["SIGNEXA_DB"] = _hardening_tmp_db.name
 
 
 def _cleanup_hardening_db():
@@ -28,11 +29,11 @@ class HardeningTestCase(unittest.TestCase):
     """One failing-then-passing test per security hardening requirement."""
 
     def setUp(self):
-        self._prev_db = os.environ.get("SILENT_VOICE_DB")
+        self._prev_db = os.environ.get("SIGNEXA_DB")
         tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
         tmp.close()
         self._db_path = tmp.name
-        os.environ["SILENT_VOICE_DB"] = self._db_path
+        os.environ["SIGNEXA_DB"] = self._db_path
         db.init_db()
         sv_app.app.config["TESTING"] = True
         if hasattr(sv_app, "reset_rate_limits"):
@@ -43,9 +44,9 @@ class HardeningTestCase(unittest.TestCase):
         if hasattr(sv_app, "reset_rate_limits"):
             sv_app.reset_rate_limits()
         if self._prev_db is None:
-            os.environ.pop("SILENT_VOICE_DB", None)
+            os.environ.pop("SIGNEXA_DB", None)
         else:
-            os.environ["SILENT_VOICE_DB"] = self._prev_db
+            os.environ["SIGNEXA_DB"] = self._prev_db
         try:
             if os.path.exists(self._db_path):
                 os.unlink(self._db_path)
@@ -62,22 +63,22 @@ class HardeningTestCase(unittest.TestCase):
 
     def test_1_secret_key_required_in_production_and_random_in_dev(self):
         self.assertTrue(hasattr(sv_app, "resolve_secret_key"), "resolve_secret_key() helper missing")
-        saved_env = {k: os.environ.pop(k, None) for k in ("SILENT_VOICE_SECRET", "SILENT_VOICE_ENV", "FLASK_ENV", "APP_ENV")}
+        saved_env = {k: os.environ.pop(k, None) for k in ("SIGNEXA_SECRET", "SIGNEXA_ENV", "FLASK_ENV", "APP_ENV")}
         try:
-            # Development without SILENT_VOICE_SECRET -> random, never hardcoded fallback
+            # Development without SIGNEXA_SECRET -> random, never hardcoded fallback
             s1 = sv_app.resolve_secret_key()
             s2 = sv_app.resolve_secret_key()
-            self.assertNotEqual(s1, "silent-voice-dev-secret-key-2026")
+            self.assertNotEqual(s1, "signexa-dev-secret-key-2026")
             self.assertGreaterEqual(len(s1), 32)
             self.assertNotEqual(s1, s2)
 
-            # Production without SILENT_VOICE_SECRET -> RuntimeError
-            os.environ["SILENT_VOICE_ENV"] = "production"
+            # Production without SIGNEXA_SECRET -> RuntimeError
+            os.environ["SIGNEXA_ENV"] = "production"
             with self.assertRaises(RuntimeError):
                 sv_app.resolve_secret_key()
 
-            # Production with SILENT_VOICE_SECRET -> uses env value
-            os.environ["SILENT_VOICE_SECRET"] = "prod-super-secret-value-123456"
+            # Production with SIGNEXA_SECRET -> uses env value
+            os.environ["SIGNEXA_SECRET"] = "prod-super-secret-value-123456"
             self.assertEqual(sv_app.resolve_secret_key(), "prod-super-secret-value-123456")
         finally:
             for k, v in saved_env.items():
@@ -116,7 +117,7 @@ class HardeningTestCase(unittest.TestCase):
         reg = self.client.post(
             "/api/auth/register",
             headers={"X-CSRF-Token": token},
-            json={"full_name": "Csrf User", "email": "csrf@example.com", "password": "password123"},
+            json={"full_name": "Csrf User", "email": "csrf@example.com", "password": "StrongPassword123!"},
         )
         self.assertEqual(reg.status_code, 201)
 
@@ -131,6 +132,21 @@ class HardeningTestCase(unittest.TestCase):
         ]:
             blocked = self.client.open(path, method=method, json=body)
             self.assertEqual(blocked.status_code, 403, f"Expected 403 without CSRF for {method} {path}")
+
+        new_token = self._get_csrf_token()
+        self.assertNotEqual(token, new_token)
+        replayed = self.client.post(
+            "/api/auth/logout",
+            headers={"X-CSRF-Token": token},
+        )
+        self.assertEqual(replayed.status_code, 403)
+
+        logout = self.client.post(
+            "/api/auth/logout",
+            headers={"X-CSRF-Token": new_token},
+        )
+        self.assertEqual(logout.status_code, 200)
+        self.assertNotEqual(new_token, self._get_csrf_token())
 
     def test_3_rate_limits_on_login_register_and_contact(self):
         token = self._get_csrf_token()
@@ -155,8 +171,8 @@ class HardeningTestCase(unittest.TestCase):
         for i in range(15):
             res = self.client.post(
                 "/api/auth/register",
-                headers={"X-CSRF-Token": token},
-                json={"full_name": "Test", "email": f"r{i}@example.com", "password": "password123"},
+                headers={"X-CSRF-Token": self._get_csrf_token()},
+                json={"full_name": "Test", "email": f"r{i}@example.com", "password": "StrongPassword123!"},
             )
             reg_statuses.append(res.status_code)
             if res.status_code == 429:
@@ -168,13 +184,28 @@ class HardeningTestCase(unittest.TestCase):
         for i in range(15):
             res = self.client.post(
                 "/api/auth/login",
-                headers={"X-CSRF-Token": token},
+                headers={"X-CSRF-Token": self._get_csrf_token()},
                 json={"email": "nobody@example.com", "password": "wrongpassword"},
             )
             login_statuses.append(res.status_code)
             if res.status_code == 429:
                 break
         self.assertIn(429, login_statuses, "Expected 429 rate limit on /api/auth/login")
+
+    def test_rate_limit_prunes_expired_ip_buckets(self):
+        sv_app.reset_rate_limits()
+        expired_key = ("auth_login", "192.0.2.1")
+        sv_app._rate_buckets[expired_key] = [time.monotonic() - 120]
+
+        token = self._get_csrf_token()
+        response = self.client.post(
+            "/api/contact",
+            headers={"X-CSRF-Token": token},
+            json={"name": "Alex", "email": "alex@example.com", "subject": "Test", "message": "Hello world!"},
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertNotIn(expired_key, sv_app._rate_buckets)
 
     def test_4_invalid_input_returns_400_never_500(self):
         token = self._get_csrf_token()
@@ -185,9 +216,10 @@ class HardeningTestCase(unittest.TestCase):
         reg = self.client.post(
             "/api/auth/register",
             headers=headers,
-            json={"full_name": "Valid User", "email": "valid@example.com", "password": "password123"},
+            json={"full_name": "Valid User", "email": "valid@example.com", "password": "StrongPassword123!"},
         )
         self.assertEqual(reg.status_code, 201)
+        headers["X-CSRF-Token"] = self._get_csrf_token()
 
         # Non-object JSON and malformed JSON across endpoints
         for endpoint, method in [
@@ -274,7 +306,7 @@ class HardeningTestCase(unittest.TestCase):
                 json={
                     "full_name": "Bad Role",
                     "email": "badrole@example.com",
-                    "password": "password123",
+                    "password": "StrongPassword123!",
                     "role": bad_role,
                 },
             )
@@ -286,8 +318,9 @@ class HardeningTestCase(unittest.TestCase):
         c_a.post(
             "/api/auth/register",
             headers={"X-CSRF-Token": tok_a},
-            json={"full_name": "User A", "email": "a_role@example.com", "password": "password123", "role": "deaf"},
+            json={"full_name": "User A", "email": "a_role@example.com", "password": "StrongPassword123!", "role": "deaf"},
         )
+        tok_a = self._get_csrf_token(c_a)
         item_id = c_a.post(
             "/api/history",
             headers={"X-CSRF-Token": tok_a},
@@ -300,9 +333,10 @@ class HardeningTestCase(unittest.TestCase):
         reg_b = c_b.post(
             "/api/auth/register",
             headers={"X-CSRF-Token": tok_b},
-            json={"full_name": "User B", "email": "b_role@example.com", "password": "password123", "role": "hearing"},
+            json={"full_name": "User B", "email": "b_role@example.com", "password": "StrongPassword123!", "role": "hearing"},
         )
         self.assertEqual(reg_b.status_code, 201)
+        tok_b = self._get_csrf_token(c_b)
         self.assertEqual(c_b.put("/api/profile", headers={"X-CSRF-Token": tok_b}, json={"role": "admin"}).status_code, 400)
         self.assertEqual(c_b.delete(f"/api/history/{item_id}", headers={"X-CSRF-Token": tok_b}).status_code, 404)
 
@@ -326,12 +360,12 @@ class HardeningTestCase(unittest.TestCase):
 
         # Verify HTTPS / production secure cookie settings
         self.assertTrue(hasattr(sv_app, "should_use_secure_cookies"), "should_use_secure_cookies() missing")
-        saved_env = os.environ.get("SILENT_VOICE_ENV")
-        saved_cookie_env = os.environ.get("SILENT_VOICE_COOKIE_SECURE")
+        saved_env = os.environ.get("SIGNEXA_ENV")
+        saved_cookie_env = os.environ.get("SIGNEXA_COOKIE_SECURE")
         saved_cfg = sv_app.app.config.get("SESSION_COOKIE_SECURE")
         try:
-            os.environ["SILENT_VOICE_ENV"] = "production"
-            os.environ.pop("SILENT_VOICE_COOKIE_SECURE", None)
+            os.environ["SIGNEXA_ENV"] = "production"
+            os.environ.pop("SIGNEXA_COOKIE_SECURE", None)
             self.assertTrue(sv_app.should_use_secure_cookies())
 
             sv_app.app.config["SESSION_COOKIE_SECURE"] = True
@@ -346,13 +380,13 @@ class HardeningTestCase(unittest.TestCase):
         finally:
             sv_app.app.config["SESSION_COOKIE_SECURE"] = saved_cfg
             if saved_env is None:
-                os.environ.pop("SILENT_VOICE_ENV", None)
+                os.environ.pop("SIGNEXA_ENV", None)
             else:
-                os.environ["SILENT_VOICE_ENV"] = saved_env
+                os.environ["SIGNEXA_ENV"] = saved_env
             if saved_cookie_env is None:
-                os.environ.pop("SILENT_VOICE_COOKIE_SECURE", None)
+                os.environ.pop("SIGNEXA_COOKIE_SECURE", None)
             else:
-                os.environ["SILENT_VOICE_COOKIE_SECURE"] = saved_cookie_env
+                os.environ["SIGNEXA_COOKIE_SECURE"] = saved_cookie_env
 
 
 if __name__ == "__main__":

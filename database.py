@@ -11,7 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from ai.privacy import scrub_personal_details
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_DB_PATH = os.path.join(BASE_DIR, "silent_voice.db")
+DEFAULT_DB_PATH = os.path.join(BASE_DIR, "signexa.db")
 
 ALLOWED_ROLES = ("deaf", "hard_of_hearing", "speech_impaired", "hearing", "learner")
 ALLOWED_DIRECTIONS = ("sign_to_speech", "speech_to_sign", "pictogram")
@@ -38,7 +38,7 @@ class TokenCapError(TokenError):
 
 
 def get_db_path() -> str:
-    return os.environ.get("SILENT_VOICE_DB", DEFAULT_DB_PATH)
+    return os.environ.get("SIGNEXA_DB", DEFAULT_DB_PATH)
 
 
 @contextmanager
@@ -377,7 +377,7 @@ def serialize_user(row: sqlite3.Row) -> dict:
 
 
 def _is_configured_admin_email(email: str) -> bool:
-    raw = os.environ.get("SILENT_VOICE_ADMIN_EMAILS", "")
+    raw = os.environ.get("SIGNEXA_ADMIN_EMAILS", "")
     admins = {e.strip().lower() for e in raw.split(",") if e.strip()}
     return email.strip().lower() in admins
 

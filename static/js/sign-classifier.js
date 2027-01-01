@@ -1,5 +1,5 @@
 /**
- * Silent Voice AI Gesture Engine (Upgraded with Rich Pose Geometry)
+ * Signexa AI Gesture Engine (Upgraded with Rich Pose Geometry)
  * - Uses MediaPipe Hands 21 3D landmarks + TensorFlow.js RBF similarity scoring.
  * - Extracts 20-dim anatomical vector: finger extensions, pinch distances, per-finger
  *   3D joint bend angles (MCP/PIP/DIP), thumb-across-palm contact, spread, uprightness,

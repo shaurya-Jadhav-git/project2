@@ -19,15 +19,15 @@ def _start_isolated_server(daily_free: int = 8, sw_override: dict = None):
     prev_env = {
         k: os.environ.get(k)
         for k in (
-            "SILENT_VOICE_DB",
-            "SILENT_VOICE_AI_PROVIDER",
+            "SIGNEXA_DB",
+            "SIGNEXA_AI_PROVIDER",
             "SV_TOKENS_DAILY_FREE",
             "SV_TOKENS_USER_DAILY_CAP",
             "SV_TOKENS_PER_REQUEST_MAX",
         )
     }
-    os.environ["SILENT_VOICE_DB"] = tmp.name
-    os.environ["SILENT_VOICE_AI_PROVIDER"] = "fake"
+    os.environ["SIGNEXA_DB"] = tmp.name
+    os.environ["SIGNEXA_AI_PROVIDER"] = "fake"
     os.environ["SV_TOKENS_DAILY_FREE"] = str(daily_free)
     os.environ["SV_TOKENS_USER_DAILY_CAP"] = "100"
     os.environ["SV_TOKENS_PER_REQUEST_MAX"] = "25"
@@ -345,6 +345,25 @@ def test_pwa_offline_cache_and_service_worker_update():
             assert updated_cache in update_keys
             assert cache_name not in update_keys
 
+            browser.close()
+    finally:
+        stop_srv()
+
+
+def test_auth_network_failure_is_shown_to_user():
+    base_url, stop_srv = _start_isolated_server()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.route("**/api/auth/login", lambda route: route.abort())
+            page.goto(f"{base_url}/auth", wait_until="domcontentloaded")
+            page.fill("#loginEmail", "user@example.com")
+            page.fill("#loginPassword", "WrongPassword123!")
+            page.click("#loginForm button[type='submit']")
+            page.locator("#authAlert").wait_for(state="visible")
+            assert "Couldn't reach Signexa" in page.locator("#authAlert").inner_text()
+            assert page.locator("#loginForm button[type='submit']").is_enabled()
             browser.close()
     finally:
         stop_srv()

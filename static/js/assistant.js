@@ -119,7 +119,7 @@
       offline: "You are viewing cached offline access; pictograms and fixed tips work locally.",
       dashboard: "Choose your avatar style, voice, high-contrast theme, tokens, and history.",
       features: "Compare real-time sign recognition, speech-to-sign, and offline tools.",
-      about: "Learn how Silent Voice protects camera privacy and builds honest sign tools.",
+      about: "Learn how Signexa protects camera privacy and builds honest sign tools.",
       contact: "Send feedback, accessibility suggestions, or support questions to our team.",
       auth: "Sign in or create a free account to sync progress, avatar, and daily tokens.",
       admin_signs: "Inspect signs from four 3D angles and record human verification sign-off.",

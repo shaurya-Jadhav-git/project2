@@ -6,7 +6,7 @@ import unittest
 
 _imp_tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _imp_tmp_db.close()
-os.environ["SILENT_VOICE_DB"] = _imp_tmp_db.name
+os.environ["SIGNEXA_DB"] = _imp_tmp_db.name
 
 
 def _cleanup_imp_db():
@@ -73,11 +73,11 @@ class ImprovementLoopTestCase(unittest.TestCase):
 
     def setUp(self):
         sv_app.reset_rate_limits()
-        self._prev_db = os.environ.get("SILENT_VOICE_DB")
+        self._prev_db = os.environ.get("SIGNEXA_DB")
         tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
         tmp.close()
         self._db_path = tmp.name
-        os.environ["SILENT_VOICE_DB"] = self._db_path
+        os.environ["SIGNEXA_DB"] = self._db_path
         db.init_db()
         sv_app.app.config["TESTING"] = True
         sv_app.app.config["SV_AI_SERVICE"] = AIService(config=AIConfig(), provider=FakeAIProvider())
@@ -86,9 +86,9 @@ class ImprovementLoopTestCase(unittest.TestCase):
         sv_app.app.config.pop("SV_AI_SERVICE", None)
         sv_app.reset_rate_limits()
         if self._prev_db is None:
-            os.environ.pop("SILENT_VOICE_DB", None)
+            os.environ.pop("SIGNEXA_DB", None)
         else:
-            os.environ["SILENT_VOICE_DB"] = self._prev_db
+            os.environ["SIGNEXA_DB"] = self._prev_db
         try:
             if os.path.exists(self._db_path):
                 os.unlink(self._db_path)
@@ -472,7 +472,7 @@ class ImprovementLoopTestCase(unittest.TestCase):
         self.assertTrue(check_provider_terms_for_training("fake")["allowed"])
 
         # 5. Templates render expected UI controls cleanly without leaking API keys
-        os.environ["SILENT_VOICE_AI_API_KEY"] = "sk-never-leak-frontend-key"
+        os.environ["SIGNEXA_AI_API_KEY"] = "sk-never-leak-frontend-key"
         admin_page = c_admin.get("/admin/improvements")
         self.assertEqual(admin_page.status_code, 200)
         html_admin = admin_page.get_data(as_text=True)

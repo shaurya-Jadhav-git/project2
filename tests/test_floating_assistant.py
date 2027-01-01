@@ -4,10 +4,10 @@ import os
 import tempfile
 import unittest
 
-# Configure isolated temporary database via SILENT_VOICE_DB BEFORE importing app
+# Configure isolated temporary database via SIGNEXA_DB BEFORE importing app
 _ast_tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _ast_tmp_db.close()
-os.environ["SILENT_VOICE_DB"] = _ast_tmp_db.name
+os.environ["SIGNEXA_DB"] = _ast_tmp_db.name
 
 
 def _cleanup_ast_db():
@@ -62,11 +62,11 @@ class FloatingAssistantTestCase(unittest.TestCase):
 
     def setUp(self):
         sv_app.reset_rate_limits()
-        self._prev_db = os.environ.get("SILENT_VOICE_DB")
+        self._prev_db = os.environ.get("SIGNEXA_DB")
         tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
         tmp.close()
         self._db_path = tmp.name
-        os.environ["SILENT_VOICE_DB"] = self._db_path
+        os.environ["SIGNEXA_DB"] = self._db_path
         self._saved_env = {
             k: os.environ.pop(k, None)
             for k in ("SV_TOKENS_DAILY_FREE", "SV_TOKENS_PER_REQUEST_MAX", "SV_TOKENS_USER_DAILY_CAP")
@@ -84,9 +84,9 @@ class FloatingAssistantTestCase(unittest.TestCase):
             else:
                 os.environ[k] = v
         if self._prev_db is None:
-            os.environ.pop("SILENT_VOICE_DB", None)
+            os.environ.pop("SIGNEXA_DB", None)
         else:
-            os.environ["SILENT_VOICE_DB"] = self._prev_db
+            os.environ["SIGNEXA_DB"] = self._prev_db
         try:
             if os.path.exists(self._db_path):
                 os.unlink(self._db_path)
@@ -97,7 +97,7 @@ class FloatingAssistantTestCase(unittest.TestCase):
         c = _CsrfTestClient(sv_app.app.test_client())
         res = c.post(
             "/api/auth/register",
-            json={"full_name": name, "email": email, "password": "password123", "role": "learner"},
+            json={"full_name": name, "email": email, "password": "StrongPassword123!", "role": "learner"},
         )
         self.assertEqual(res.status_code, 201)
         return c, res.get_json()["user"]

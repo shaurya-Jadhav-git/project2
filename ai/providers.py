@@ -208,7 +208,7 @@ class FakeAIProvider(AIProvider):
             clean_fs = re.sub(r"[^A-Za-z0-9]", "", term).upper()
             fs_hint = f" You can fingerspell it as: {' - '.join(clean_fs)}." if clean_fs else ""
             return (
-                f"The sign '{term}' is not verified in SILENT VOICE's current sign_data.py vocabulary.{fs_hint} "
+                f"The sign '{term}' is not verified in SIGNEXA's current sign_data.py vocabulary.{fs_hint} "
                 "Sign lessons, pictograms, and emergency phrases remain free without AI."
             )
         elif picto_lines:
@@ -222,7 +222,7 @@ class FakeAIProvider(AIProvider):
 
         if not parts:
             return (
-                "This sign is not verified in SILENT VOICE's current sign_data.py vocabulary. "
+                "This sign is not verified in SIGNEXA's current sign_data.py vocabulary. "
                 "Please use fingerspelling (A-Z, 0-9) in Live Translator or browse free Learning Mode and Pictograms."
             )
         if context_text and not sign_lines:
@@ -326,7 +326,7 @@ class OpenAICompatibleProvider(AIProvider):
 
     def _open_request(self, payload: dict, timeout_seconds: float):
         if not self.config.api_key:
-            raise AIProviderError("SILENT_VOICE_AI_API_KEY is not configured.")
+            raise AIProviderError("SIGNEXA_AI_API_KEY is not configured.")
         body = json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(
             f"{self.base_url}/chat/completions",
@@ -406,7 +406,7 @@ class GeminiProvider(AIProvider):
 
     def generate(self, req: ProviderRequest) -> ProviderResponse:
         if not self.config.api_key:
-            raise AIProviderError("SILENT_VOICE_AI_API_KEY is not configured.")
+            raise AIProviderError("SIGNEXA_AI_API_KEY is not configured.")
         context_block = "\n".join(req.context_blocks)
         payload = {
             "system_instruction": {"parts": [{"text": req.system_prompt}]},

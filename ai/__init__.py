@@ -1,4 +1,4 @@
-"""SILENT VOICE AI core package."""
+"""SIGNEXA AI core package."""
 from ai.config import AIConfig
 from ai.evaluation import (
     evaluate_and_gate_model_or_prompt_change,

@@ -1,5 +1,5 @@
 /**
- * Futuristic 3D Motion, Ambient Particle Depth & Interactive Tilt for Silent Voice:
+ * Futuristic 3D Motion, Ambient Particle Depth & Interactive Tilt for Signexa:
  * - Subtle 3D starfield/neural depth backdrop on desktop & mobile (lightweight Canvas2D)
  * - Interactive 3D perspective tilt on hero stage & .sv-card-hover cards
  * - Smooth IntersectionObserver 3D entrance reveal on scroll

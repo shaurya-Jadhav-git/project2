@@ -21,7 +21,7 @@ APP_HELP_DOCS = [
         "title": "Home & 3D Avatar Studio (/)",
         "keywords": {"home", "hero", "3d", "studio", "rotate", "orbit", "angle", "preset"},
         "text": (
-            "Home (/) introduces SILENT VOICE and includes an Interactive 3D Virtual Human Studio where you can "
+            "Home (/) introduces SIGNEXA and includes an Interactive 3D Virtual Human Studio where you can "
             "type English, Hindi, or Marathi phrases, switch camera angles (Front, Left, Right, Side, Hands), "
             "zoom, Auto-Orbit, and enable Slow-Motion (0.4x)."
         ),
@@ -66,7 +66,7 @@ APP_HELP_DOCS = [
         "title": "Multilingual & Accessibility Settings (/dashboard)",
         "keywords": {"language", "hindi", "marathi", "english", "contrast", "high-contrast", "voice", "dashboard", "token", "tokens", "privacy", "about", "features", "contact", "auth"},
         "text": (
-            "SILENT VOICE supports English, Marathi, and Hindi from the navbar language selector, high-contrast "
+            "SIGNEXA supports English, Marathi, and Hindi from the navbar language selector, high-contrast "
             "accessibility mode, AI token balance tracking, and voice speed preferences in Dashboard (/dashboard), "
             "with local-only camera processing so raw video frames are never uploaded."
         ),

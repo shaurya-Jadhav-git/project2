@@ -1,5 +1,5 @@
 /**
- * Silent Voice Global App Utilities:
+ * Signexa Global App Utilities:
  * - Service Worker registration & PWA Install prompt
  * - Toast notifications
  * - Unified storage & backend sync helper (supports both authenticated SQLite & offline/guest localStorage)
@@ -23,7 +23,7 @@
         deferredPrompt.prompt();
         const choice = await deferredPrompt.userChoice;
         if (choice.outcome === "accepted") {
-          window.SVToast(window.SVI18n ? window.SVI18n.t("msg_pwa_installed") : "Silent Voice installed as an app!", "success");
+          window.SVToast(window.SVI18n ? window.SVI18n.t("msg_pwa_installed") : "Signexa installed as an app!", "success");
         }
         deferredPrompt = null;
         installBtn.classList.add("d-none");
